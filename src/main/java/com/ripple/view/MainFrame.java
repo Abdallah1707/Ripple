@@ -35,11 +35,14 @@ public class MainFrame extends JFrame {
     public static final String BENEFICIARIES = "Beneficiaries";
     public static final String COMMUNICATION = "Communication";
     public static final String LOOKUPS = "Lookup Management";
+    public static final String USERS = "Users";
+    public static final String REPORTS = "Reports";
 
     /** All screens in sidebar order. */
-    private static final List<String> SCREEN_NAMES =
-            List.of(DASHBOARD, DONATIONS, VOLUNTEERS, EVENTS, BENEFICIARIES, COMMUNICATION, LOOKUPS);
-
+   private static final List<String> SCREEN_NAMES =
+        List.of(DASHBOARD, DONATIONS, VOLUNTEERS, EVENTS,
+                BENEFICIARIES, COMMUNICATION, LOOKUPS, USERS, REPORTS);
+                
     private final CardLayout cards = new CardLayout();
     private final JPanel content = new JPanel(cards);
     private final StatusBar statusBar = new StatusBar();

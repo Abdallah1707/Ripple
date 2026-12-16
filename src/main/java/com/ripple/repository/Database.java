@@ -58,6 +58,16 @@ public class Database {
             addColumnIfMissing(connection, "donations", "urgent", "INTEGER NOT NULL DEFAULT 0");
             addColumnIfMissing(connection, "donations", "gift_honoree", "TEXT");
             addColumnIfMissing(connection, "donations", "anonymous", "INTEGER NOT NULL DEFAULT 0");
+
+            addColumnIfMissing(connection, "events", "status",
+                    "TEXT NOT NULL DEFAULT 'OPEN'");
+
+            addColumnIfMissing(connection, "attendees", "ticket_number",
+                    "TEXT");
+
+            addColumnIfMissing(connection, "attendees", "attended",
+                    "INTEGER NOT NULL DEFAULT 0");
+
             seedIfEmpty(connection, "donation_types",
                     "INSERT INTO donation_types (name, description, tax_deductible) VALUES (?, ?, ?)",
                     new Object[][]{
@@ -173,13 +183,17 @@ public class Database {
                 availability TEXT
             )""",
             """
-            CREATE TABLE IF NOT EXISTS events (
+            
+             CREATE TABLE IF NOT EXISTS events (
                 id          INTEGER PRIMARY KEY AUTOINCREMENT,
                 name        TEXT    NOT NULL,
                 category_id INTEGER NOT NULL REFERENCES event_categories(id),
-                event_date  TEXT    NOT NULL,
+                 event_date  TEXT    NOT NULL,
                 location    TEXT,
-                description TEXT
+                description TEXT,
+                 status      TEXT NOT NULL DEFAULT 'OPEN'
+
+
             )""",
             """
             CREATE TABLE IF NOT EXISTS event_volunteers (
@@ -188,12 +202,17 @@ public class Database {
                 PRIMARY KEY (event_id, volunteer_id)
             )""",
             """
+            
             CREATE TABLE IF NOT EXISTS attendees (
-                id       INTEGER PRIMARY KEY AUTOINCREMENT,
-                event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
-                name     TEXT    NOT NULL,
-                email    TEXT,
-                phone    TEXT
+                id            INTEGER PRIMARY KEY AUTOINCREMENT,
+                event_id      INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+                name          TEXT NOT NULL,
+                email         TEXT,
+                phone         TEXT,
+                ticket_number TEXT,
+                attended      INTEGER NOT NULL DEFAULT 0
+            
+
             )""",
             """
             CREATE TABLE IF NOT EXISTS beneficiaries (
@@ -213,6 +232,38 @@ public class Database {
                 body      TEXT NOT NULL,
                 status    TEXT NOT NULL,
                 sent_at   TEXT NOT NULL
-            )"""
+            )""",
+
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id            INTEGER PRIMARY KEY AUTOINCREMENT,
+                username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                password_hash TEXT NOT NULL,
+                role          TEXT NOT NULL,
+                active        INTEGER NOT NULL DEFAULT 1
+            )""",
+            """
+            CREATE TABLE IF NOT EXISTS distributions (
+                id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                beneficiary_id  INTEGER NOT NULL
+                    REFERENCES beneficiaries(id) ON DELETE RESTRICT,
+                item            TEXT NOT NULL,
+                quantity        INTEGER NOT NULL,
+                estimated_value REAL NOT NULL,
+                distributed_on  TEXT NOT NULL,
+                outcome         TEXT
+            )""",
+            """
+            CREATE TABLE IF NOT EXISTS volunteer_hours (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                volunteer_id INTEGER NOT NULL
+                    REFERENCES volunteers(id) ON DELETE CASCADE,
+                event_id    INTEGER
+                    REFERENCES events(id) ON DELETE SET NULL,
+                work_date   TEXT NOT NULL,
+                hours       REAL NOT NULL,
+                notes       TEXT
+            )""",
+
     };
 }

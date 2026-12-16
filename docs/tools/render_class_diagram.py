@@ -23,17 +23,27 @@ CLUSTERS = {
     "model": ("MODEL  |  ENTITIES  ·  FACTORY PRODUCTS", "#e7f7ed", "#bce6cb"),
     "repository": ("REPOSITORY  |  PERSISTENCE", "#f0f2f5", "#d5dae2"),
     "logging": ("LOGGING  |  SINGLETON", "#fff3e0", "#f9ddaa"),
+    
+    "command": ("COMMAND  |  COMMAND", "#e8f5e9", "#c8e6c9"),
+    "document": ("DOCUMENT  |  TEMPLATE METHOD", "#e3f2fd", "#bbdefb"),
+    "state": ("STATE  |  STATE", "#fff3e0", "#ffe0b2"),
+    "proxy": ("PROXY  |  PROXY", "#f3e5f5", "#e1bee7"),
+    "facade": ("FACADE  |  FACADE", "#e0f7fa", "#b2ebf2"),
+
 }
 
 # package columns from left to right, so the layout stays tidy
+
 COLUMNS = [
     ["view"],
     ["controller"],
     ["service", "logging"],
     ["observer", "repository"],
     ["communication", "receipt", "extras", "factory"],
+    ["command", "document", "state", "proxy", "facade"],
     ["model"],
 ]
+
 
 # used by many classes, so only draw one arrow into each
 HELPERS = {"ApplicationLogger", "Result"}
