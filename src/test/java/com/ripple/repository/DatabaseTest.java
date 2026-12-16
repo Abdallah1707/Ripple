@@ -173,7 +173,6 @@ void deletingEventKeepsVolunteerHours() throws SQLException {
                 VALUES ('Mona')
                 """);
 
-        
         s.executeUpdate("""
                 INSERT INTO events
                 (name, category_id, event_date)
