@@ -50,6 +50,7 @@ import com.ripple.view.MainFrame;
 import com.ripple.view.VolunteersPanel;
 
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import java.util.EnumMap;
@@ -83,6 +84,8 @@ public final class Main {
             System.exit(1);
             return;
         }
+        
+        // Phase 2 - Section 1: User authentication and session
         LookupService<DonationType> donationTypeService =
                 new LookupService<>(new DonationTypeRepository(database), "Donation type");
         LookupService<EventCategory> eventCategoryService =
@@ -90,6 +93,7 @@ public final class Main {
 
         // Section 2: donations
         // one factory per donation method
+
         Map<DonationMethod, DonationFactory> donationFactories = new EnumMap<>(DonationMethod.class);
         DonationFactory[] creators = {new CashDonationFactory(), new OnlineDonationFactory(),
                 new InKindDonationFactory(), new ChequeDonationFactory()};
@@ -111,6 +115,8 @@ public final class Main {
         EventService eventService = new EventService(eventRepository);
         BeneficiaryRepository beneficiaryRepository = new BeneficiaryRepository(database);
         // Section 5: communication
+
+        // Phase 2 - Section 5: WhatsApp adapter and reminders
         Map<ContactChannel, CommunicationStrategy> strategies =
                 Map.of(ContactChannel.EMAIL, new EmailStrategy(), ContactChannel.SMS, new SmsStrategy(),
                         ContactChannel.SOCIAL, new SocialMediaStrategy());
@@ -149,6 +155,30 @@ public final class Main {
         // Swing objects have to be created on the UI thread
         SwingUtilities.invokeLater(() -> {
             MainFrame frame = new MainFrame();
+
+
+                // Phase 2 - Section 1: Users placeholder
+                JPanel usersPlaceholder = new JPanel(new java.awt.BorderLayout());
+                usersPlaceholder.add(
+                        new javax.swing.JLabel(
+                                "User Management - Coming Soon",
+                                javax.swing.SwingConstants.CENTER
+                        ),
+                        java.awt.BorderLayout.CENTER
+                );
+                frame.addScreen(MainFrame.USERS, usersPlaceholder);
+
+                // Phase 2 - Section 6: Reports placeholder
+                JPanel reportsPlaceholder = new JPanel(new java.awt.BorderLayout());
+                reportsPlaceholder.add(
+                        new javax.swing.JLabel(
+                                "Reports - Coming Soon",
+                                javax.swing.SwingConstants.CENTER
+                        ),
+                        java.awt.BorderLayout.CENTER
+                );
+                frame.addScreen(MainFrame.REPORTS, reportsPlaceholder);
+
             // ---- Screens ----
             // Section 1
             frame.addScreen(MainFrame.LOOKUPS, new LookupPanel(lookupController, frame.getStatusBar()));
