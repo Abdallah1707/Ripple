@@ -12,7 +12,7 @@ Phase 2 adds **6 design patterns**, **admin pages** and the features the assignm
 |:-:|---|---|---|---|:-:|
 | 0 | — | Shared setup | Mireille | Abdallah | Not started |
 | 1 | Proxy | Login, roles, Users admin page | Abdallah | Mireille | Not started |
-| 2 | Command | Distributions to beneficiaries, with Undo/Redo | Sandra | Abdallah | Not started |
+| 2 | Command | Distributions to beneficiaries, with Undo/Redo | Sandra | Abdallah | In review |
 | 3 | Template Method | Volunteer hours and certificates | Nouran | Sandra | Not started |
 | 4 | State | Event stages, tickets, attendance | Sohila | Nouran | Not started |
 | 5 | Adapter | WhatsApp channel, event reminders | Habeba | Sohila | Not started |
@@ -146,20 +146,20 @@ Log in as admin → add a Staff user → log in as them → Users and Reports ar
 | Receiver | `DistributionService` |
 
 ### Steps
-- [ ] `Distribution` in `model`, and `DistributionRepository`.
-- [ ] `DistributionService` rules: the beneficiary exists, the item is filled in, the quantity is above 0, the value isn't negative, and the date isn't in the future.
-- [ ] The two commands. Each one remembers what it needs to undo itself.
-- [ ] Undoing a removal puts the row back **with its old id**. Otherwise earlier commands in the history point to a row that no longer exists.
-- [ ] `CommandHistory` keeps an undo stack and a redo stack. A new command clears the redo stack. A command that fails isn't added.
-- [ ] `DistributionController`.
-- [ ] A **Distributions** tab on the Beneficiaries screen: table, form, and **Record / Remove / Undo / Redo** buttons. Undo and Redo are disabled when there's nothing to undo or redo.
-- [ ] An **outcome** field ("family fed for a month"), which covers the assignment's "monitoring the impact of programs".
-- [ ] `BeneficiaryController`: deleting a beneficiary who has distributions shows a clear red message, not a database error.
+- [x] `Distribution` in `model`, and `DistributionRepository`.
+- [x] `DistributionService` rules: the beneficiary exists, the item is filled in, the quantity is above 0, the value isn't negative, and the date isn't in the future.
+- [x] The two commands. Each one remembers what it needs to undo itself.
+- [x] Undoing a removal puts the row back **with its old id**. Otherwise earlier commands in the history point to a row that no longer exists.
+- [x] `CommandHistory` keeps an undo stack and a redo stack. A new command clears the redo stack. A command that fails isn't added.
+- [x] `DistributionController`.
+- [x] A **Distributions** tab on the Beneficiaries screen: table, form, and **Record / Remove / Undo / Redo** buttons. Undo and Redo are disabled when there's nothing to undo or redo.
+- [x] An **outcome** field ("family fed for a month"), which covers the assignment's "monitoring the impact of programs".
+- [x] `BeneficiaryController`: deleting a beneficiary who has distributions shows a clear red message, not a database error.
 
 ### Tests
-- [ ] Record → undo → redo, and remove → undo, each leaves the right rows.
-- [ ] A new command after an undo clears redo.
-- [ ] Undo with an empty history does nothing bad.
+- [x] Record → undo → redo, and remove → undo, each leaves the right rows.
+- [x] A new command after an undo clears redo.
+- [x] Undo with an empty history does nothing bad.
 
 ### Demo
 Record a distribution → Undo, it disappears → Redo, it's back → Remove it → Undo.

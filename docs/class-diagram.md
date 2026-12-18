@@ -196,6 +196,16 @@ namespace model {
         -String address
         -String needs
     }
+    class Distribution {
+        <<record>>
+        +int id
+        +int beneficiaryId
+        +String item
+        +int quantity
+        +double estimatedValue
+        +LocalDate distributedOn
+        +String outcome
+    }
 }
 
 %% ===================== extras =====================
@@ -499,8 +509,14 @@ namespace repository {
         +findAll() List~Beneficiary~
         +insert(Beneficiary beneficiary) Beneficiary
         +update(Beneficiary beneficiary) void
-        +delete(int id) void
+        +exists(int id) boolean
+        +delete(int id) boolean
         +count() int
+    }
+    class DistributionRepository {
+        +findAll() List~Distribution~
+        +insert(Distribution distribution) Distribution
+        +delete(int id) Distribution
     }
     class MessageLogRepository {
         +save(ContactChannel channel, Message message, DeliveryResult result) void
@@ -542,6 +558,37 @@ namespace service {
         +isRegistered(EventObserver observer) boolean
         +addEvent(Event event) Event
         +updateEvent(Event event) boolean
+    }
+    class DistributionService {
+        +listDistributions() List~Distribution~
+        +record(Distribution distribution) Distribution
+        +remove(int id) Distribution
+    }
+}
+
+%% ===================== command =====================
+namespace command {
+    class Command {
+        <<interface>>
+        +execute() void
+        +undo() void
+        +describe() String
+    }
+    class CommandHistory {
+        -Deque~Command~ undoStack
+        -Deque~Command~ redoStack
+        +execute(Command command) void
+        +undo() Command
+        +redo() Command
+        +canUndo() boolean
+        +canRedo() boolean
+    }
+    class RecordDistributionCommand {
+        -Distribution distribution
+    }
+    class RemoveDistributionCommand {
+        -int id
+        -Distribution removed
     }
 }
 
@@ -617,6 +664,15 @@ namespace controller {
         +saveBeneficiary(Integer id, String name, String email, String phone, String address, String needs) Result
         +deleteBeneficiary(int id) Result
     }
+    class DistributionController {
+        +listDistributions() List~Distribution~
+        +recordDistribution(int beneficiaryId, String item, String quantity, String value, String date, String outcome) Result
+        +removeDistribution(int id) Result
+        +undo() Result
+        +redo() Result
+        +canUndo() boolean
+        +canRedo() boolean
+    }
     class CommunicationController {
         +sendToGroup(Audience audience, Integer eventId, String channel, String subject, String body) Result
         +listMessageLog() List~MessageLogEntry~
@@ -653,6 +709,9 @@ namespace view {
         +refresh() void
     }
     class BeneficiariesPanel {
+        +refresh() void
+    }
+    class DistributionsPanel {
         +refresh() void
     }
     class CommunicationPanel {
@@ -836,6 +895,24 @@ VolunteersPanel --> EventController
 EventsPanel o-- EventController
 EventsPanel --> LookupController
 BeneficiariesPanel --> BeneficiaryController
+BeneficiariesPanel *-- DistributionsPanel
+DistributionsPanel ..|> Refreshable
+DistributionsPanel --> BeneficiaryController
+DistributionsPanel --> DistributionController
+DistributionController --> DistributionService
+DistributionController --> CommandHistory
+DistributionController ..> RecordDistributionCommand : creates
+DistributionController ..> RemoveDistributionCommand : creates
+CommandHistory --> "0..*" Command
+RecordDistributionCommand ..|> Command
+RemoveDistributionCommand ..|> Command
+RecordDistributionCommand --> DistributionService
+RemoveDistributionCommand --> DistributionService
+DistributionService --> DistributionRepository
+DistributionService --> BeneficiaryRepository
+DistributionRepository --> Database
+DistributionRepository ..> Distribution
+Beneficiary "1" -- "0..*" Distribution : receives
 CommunicationPanel --> CommunicationController
 CommunicationPanel --> EventController
 LookupTablePanel --> LookupController
@@ -863,6 +940,7 @@ StatusBar ..> Result
 | `DonationType` | class | Lookup row, plus the tax-deductible flag (CR4). |
 | `EventCategory` | class | Lookup row. |
 | `Volunteer`, `Attendee`, `Beneficiary` | classes | `extend Person`. The people of the other modules, each adding only its own fields. |
+| `Distribution` | record | A beneficiary's item, quantity, estimated value, date and outcome. |
 | `Event` | class | An event of the Events module. |
 
 ### `com.ripple.factory` — Factory Method pattern
@@ -921,6 +999,7 @@ StatusBar ..> Result
 | `LookupRepository<T>` | Common contract for both lookup tables, including `countUsages` for CR2. |
 | `DonationTypeRepository`, `EventCategoryRepository` | SQL for the two lookup tables. |
 | `DonorRepository`, `DonationRepository`, `ReceiptRepository`, `VolunteerRepository`, `EventRepository`, `BeneficiaryRepository`, `MessageLogRepository` | SQL for each table group. `DonationRepository` uses the creator for each row's method to rebuild the right subclass. |
+| `DistributionRepository` | Reads, inserts and deletes distribution rows. Can restore the original row id. |
 
 ### `com.ripple.service` — business rules (Model)
 | Class | Responsibility |
@@ -928,11 +1007,21 @@ StatusBar ..> Result
 | `LookupService<T>` | One implementation of the lookup rules (CR1, CR2) used for both tables. |
 | `DonationService` | Registers donors, records donations through the creator for the chosen method, builds yearly tax statements, and is the Observer **Subject** for donations. |
 | `EventService` | Saves events and is the Observer **Subject** for events: notifies its observers when an event's date or location changes. |
+| `DistributionService` | The Command receiver. Checks distribution rules and saves or removes rows. |
+
+### `com.ripple.command` — Command pattern
+| Class | Responsibility |
+|---|---|
+| `Command` | Defines how to execute, undo and describe an action. |
+| `RecordDistributionCommand` | Saves a distribution and remembers the saved row so it can remove it on undo. |
+| `RemoveDistributionCommand` | Removes a distribution and remembers the deleted row so it can restore it on undo. |
+| `CommandHistory` | Invokes commands and manages the undo and redo stacks. |
 
 ### `com.ripple.controller` — Controllers
 | Class | Responsibility |
 |---|---|
 | `LookupController`, `DonationController`, `VolunteerController`, `EventController`, `BeneficiaryController`, `CommunicationController`, `DashboardController` | One per screen. Parse UI strings, call services/repositories, turn exceptions into `Result`. |
+| `DistributionController` | Parses the distribution form and sends commands to the history. |
 | `Result` | Success flag + message for the status bar (CR6). |
 | `DashboardSummary` | Numbers and recent activity for the Dashboard. |
 | `LookupKind`, `Audience` | Which lookup table / which recipient group the user picked. |
@@ -942,6 +1031,7 @@ StatusBar ..> Result
 |---|---|
 | `MainFrame` | `extends JFrame`. The **User Control Panel**: sidebar, `CardLayout` content area, status bar. |
 | `DashboardPanel`, `DonationsPanel`, `VolunteersPanel`, `EventsPanel`, `BeneficiariesPanel`, `CommunicationPanel`, `LookupPanel` | `extends JPanel`. One screen each. |
+| `DistributionsPanel` | Displays distribution records, the form and the four command buttons inside the Beneficiaries screen. |
 | `LookupTablePanel` | `extends JPanel`. Reusable list/add/edit/delete table, used once per `LookupKind`. |
 | `StatusBar` | `extends JLabel`. Shows a `Result` in green or red. |
 | `Refreshable` | Implemented by every screen so `MainFrame` can reload data when a screen is shown. |
@@ -1228,7 +1318,7 @@ AnonymousDonation --|> DonationDecorator
 
 **How it works:** each decorator's `render()` returns `wrapped.render()` plus its own section. `ReceiptObserver` builds the chain at runtime:
 
-```java
+```text
 Receipt receipt = new ThankYouMessageDecorator(new BasicReceipt(donation), donor.getName());
 if (donation.isTaxDeductible()) {
     receipt = new TaxInformationDecorator(receipt, donation);   // CR4
@@ -1240,7 +1330,7 @@ String text = receipt.render();
 
 **Donation extras:** when a donation is recorded, the creator builds the plain donation (Factory Method) and `DonationOptions.decorate(...)` wraps it in one decorator per ticked extra, always in the same order:
 
-```java
+```text
 Donation donation = new CashDonation(...);                 // made by CashDonationFactory
 donation = new GiftDonation(donation, "Hana Ali");          // "... (gift in honor of Hana Ali)"
 donation = new UrgentDonation(donation);                    // "URGENT: ..."
@@ -1474,3 +1564,34 @@ DonationRepository ..> Donation
 - **Problem:** if the screen, the rules and the SQL all sit in a button's click code, a rule such as "no duplicate lookup names" cannot be tested without opening a window, and two screens that need the same rule would each copy it.
 - **How Ripple solves it:** views only show things and call a controller; controllers turn text into typed values and return a `Result` for the status bar; services and repositories hold the rules and the SQL. Arrows only point one way, and a test enforces it.
 - **Why not just one big class per screen:** every change would touch the UI, the rules and the database at once, and none of it could be tested on its own. Here a rule is tested with a plain JUnit test and a screen can be redrawn without touching the rules.
+
+---
+
+### 5.7 Command — recording and removing distributions
+
+```mermaid
+classDiagram
+direction LR
+class Command {
+    <<interface>>
+    +execute() void
+    +undo() void
+    +describe() String
+}
+class CommandHistory {
+    +execute(Command command) void
+    +undo() Command
+    +redo() Command
+}
+class RecordDistributionCommand
+class RemoveDistributionCommand
+class DistributionService
+DistributionController --> CommandHistory : sends commands
+CommandHistory --> Command : executes or undoes
+RecordDistributionCommand ..|> Command
+RemoveDistributionCommand ..|> Command
+RecordDistributionCommand --> DistributionService
+RemoveDistributionCommand --> DistributionService
+```
+
+`CommandHistory` moves an action between stacks after it succeeds. The record command remembers the saved id. The remove command remembers the deleted row and restores it with the same id, so undoing the earlier record command can still find that row.

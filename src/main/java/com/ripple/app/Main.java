@@ -1,6 +1,7 @@
 package com.ripple.app;
 
 import com.formdev.flatlaf.FlatLightLaf;
+import com.ripple.command.CommandHistory;
 import com.ripple.communication.CommunicationService;
 import com.ripple.communication.CommunicationStrategy;
 import com.ripple.communication.EmailStrategy;
@@ -9,6 +10,7 @@ import com.ripple.communication.SocialMediaStrategy;
 import com.ripple.controller.BeneficiaryController;
 import com.ripple.controller.CommunicationController;
 import com.ripple.controller.DashboardController;
+import com.ripple.controller.DistributionController;
 import com.ripple.controller.DonationController;
 import com.ripple.controller.EventController;
 import com.ripple.controller.LookupController;
@@ -29,6 +31,7 @@ import com.ripple.observer.DonorNotificationObserver;
 import com.ripple.observer.ReceiptObserver;
 import com.ripple.repository.BeneficiaryRepository;
 import com.ripple.repository.Database;
+import com.ripple.repository.DistributionRepository;
 import com.ripple.repository.DonationRepository;
 import com.ripple.repository.DonationTypeRepository;
 import com.ripple.repository.DonorRepository;
@@ -38,11 +41,13 @@ import com.ripple.repository.MessageLogRepository;
 import com.ripple.repository.ReceiptRepository;
 import com.ripple.repository.VolunteerRepository;
 import com.ripple.service.DonationService;
+import com.ripple.service.DistributionService;
 import com.ripple.service.EventService;
 import com.ripple.service.LookupService;
 import com.ripple.view.BeneficiariesPanel;
 import com.ripple.view.CommunicationPanel;
 import com.ripple.view.DashboardPanel;
+import com.ripple.view.DistributionsPanel;
 import com.ripple.view.DonationsPanel;
 import com.ripple.view.EventsPanel;
 import com.ripple.view.LookupPanel;
@@ -114,6 +119,13 @@ public final class Main {
         EventRepository eventRepository = new EventRepository(database);
         EventService eventService = new EventService(eventRepository);
         BeneficiaryRepository beneficiaryRepository = new BeneficiaryRepository(database);
+
+        // Phase 2 - Section 2
+        DistributionRepository distributionRepository = new DistributionRepository(database);
+        DistributionService distributionService = new DistributionService(distributionRepository, beneficiaryRepository);
+        DistributionController distributionController =
+                new DistributionController(distributionService, new CommandHistory());
+
         // Section 5: communication
 
         // Phase 2 - Section 5: WhatsApp adapter and reminders
@@ -191,7 +203,9 @@ public final class Main {
             frame.addScreen(MainFrame.EVENTS,
                     new EventsPanel(eventController, lookupController, frame.getStatusBar()));
             frame.addScreen(MainFrame.BENEFICIARIES,
-                    new BeneficiariesPanel(beneficiaryController, frame.getStatusBar()));
+                    new BeneficiariesPanel(beneficiaryController,
+                            new DistributionsPanel(beneficiaryController, distributionController, frame.getStatusBar()),
+                            frame.getStatusBar()));
             // Section 5
             frame.addScreen(MainFrame.COMMUNICATION,
                     new CommunicationPanel(communicationController, eventController, frame.getStatusBar()));

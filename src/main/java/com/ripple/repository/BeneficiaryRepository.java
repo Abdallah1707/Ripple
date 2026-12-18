@@ -74,12 +74,29 @@ public class BeneficiaryRepository {
         }
     }
 
-    /** Deletes a beneficiary. */
-    public void delete(int id) {
+    /** Checks whether the beneficiary exists. */
+    public boolean exists(int id) {
         try (Connection c = database.getConnection();
-             PreparedStatement statement = c.prepareStatement("DELETE FROM beneficiaries WHERE id = ?")) {
+             PreparedStatement statement = c.prepareStatement("SELECT 1 FROM beneficiaries WHERE id = ?")) {
             statement.setInt(1, id);
-            statement.executeUpdate();
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next();
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Database error: " + e.getMessage(), e);
+        }
+    }
+
+    /** Deletes a beneficiary if they have no distributions. */
+    public boolean delete(int id) {
+        String sql = """
+                DELETE FROM beneficiaries WHERE id = ?
+                AND NOT EXISTS (SELECT 1 FROM distributions WHERE beneficiary_id = beneficiaries.id)
+                """;
+        try (Connection c = database.getConnection();
+             PreparedStatement statement = c.prepareStatement(sql)) {
+            statement.setInt(1, id);
+            return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             throw new IllegalStateException("Database error: " + e.getMessage(), e);
         }
