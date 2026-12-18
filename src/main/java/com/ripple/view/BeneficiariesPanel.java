@@ -7,6 +7,7 @@ import com.ripple.model.Beneficiary;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
@@ -20,12 +21,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Beneficiaries screen: table, form and buttons.
+ * The Beneficiaries screen with tabs for beneficiary details and distributions.
  */
 public class BeneficiariesPanel extends JPanel implements Refreshable {
 
     private final BeneficiaryController controller;
     private final StatusBar statusBar;
+    private final JTabbedPane tabs = new JTabbedPane();
+    private final DistributionsPanel distributionsPanel;
 
     private final DefaultTableModel tableModel;
     private final JTable table;
@@ -38,11 +41,12 @@ public class BeneficiariesPanel extends JPanel implements Refreshable {
     private List<Beneficiary> beneficiaries = new ArrayList<>();
 
     /** Builds the screen. */
-    public BeneficiariesPanel(BeneficiaryController controller, StatusBar statusBar) {
+    public BeneficiariesPanel(BeneficiaryController controller, DistributionsPanel distributionsPanel,
+                              StatusBar statusBar) {
         super(new BorderLayout(0, 8));
         this.controller = controller;
+        this.distributionsPanel = distributionsPanel;
         this.statusBar = statusBar;
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         tableModel = new DefaultTableModel(new String[]{"Name", "Email", "Phone", "Address", "Needs"}, 0) {
             @Override
@@ -65,11 +69,17 @@ public class BeneficiariesPanel extends JPanel implements Refreshable {
         FormHelper.placeholder(phoneField, "01012345678");
         FormHelper.placeholder(addressField, "e.g. 12 Tahrir St, Cairo");
         FormHelper.placeholder(needsField, "e.g. Food, school supplies");
-        phoneField.setToolTipText("Optional; 8-15 digits");
+        phoneField.setToolTipText("Optional. Enter exactly 11 digits.");
         FormHelper.onEnter(this::onSave, nameField, emailField, phoneField, addressField, needsField);
 
-        add(FormHelper.tableWithSearch(table), BorderLayout.CENTER);
-        add(buildForm(), BorderLayout.SOUTH);
+        JPanel details = new JPanel(new BorderLayout(0, 8));
+        details.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        details.add(FormHelper.tableWithSearch(table), BorderLayout.CENTER);
+        details.add(buildForm(), BorderLayout.SOUTH);
+        tabs.addTab("Beneficiaries", details);
+        tabs.addTab("Distributions", distributionsPanel);
+        tabs.addChangeListener(e -> refreshDistributionsTab());
+        add(tabs, BorderLayout.CENTER);
     }
 
     @Override
@@ -80,6 +90,13 @@ public class BeneficiariesPanel extends JPanel implements Refreshable {
             tableModel.addRow(new Object[]{b.getName(), b.getEmail(), b.getPhone(), b.getAddress(), b.getNeeds()});
         }
         clearForm();
+        refreshDistributionsTab();
+    }
+
+    private void refreshDistributionsTab() {
+        if (tabs.getSelectedComponent() == distributionsPanel) {
+            distributionsPanel.refresh();
+        }
     }
 
     private JPanel buildForm() {
