@@ -84,6 +84,7 @@ The main window (`MainFrame`) has a sidebar with one button per screen. The stat
 | Decorator | 0.5 | Donations screen: *View receipt*, and record a donation with Urgent / Anonymous / "In honor of" | `receipt/`, `observer/ReceiptObserver.java`, `extras/` | `ReceiptDecoratorTest`, `ReceiptObserverTest`, `DonationDecoratorTest` |
 | Factory | 0.5 | Donations screen: record a donation with each method | `factory/DonationFactory.java` and its 4 subclasses | `DonationFactoryTest` |
 | Singleton | 0.5 | Dashboard "Recent activity" and `logs/ripple.log` | `logging/ApplicationLogger.java` | `ApplicationLoggerTest` |
+| Command (Phase 2) | 1 | Beneficiaries → Distributions → Record, Remove, Undo and Redo | `command/`, `service/DistributionService.java` | `DistributionControllerTest` |
 | MVC structure | 0.5 | Every screen | `view` → `controller` → `service` / `repository` / `model` ([architecture](docs/architecture.md)) | `ArchitectureRulesTest` |
 | CRUD Lookup tables | 0.5 | Lookup Management screen | `service/LookupService.java` | `LookupServiceTest` |
 | client requirements | 0.5 | See the next table | — | — |

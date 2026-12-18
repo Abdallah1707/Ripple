@@ -31,8 +31,12 @@ public class BeneficiaryController {
         boolean adding = id == null;
         try {
             String cleanName = InputValidator.requireText(name, "Name", 1, 100);
-            Beneficiary beneficiary = new Beneficiary(adding ? 0 : id, cleanName,
-                    InputValidator.optionalEmail(email), InputValidator.optionalPhone(phone),
+            String validEmail = email == null || email.isBlank() ? "" : InputValidator.optionalEmail(email);
+            String validPhone = cleanPhone(phone);
+            if (validEmail.isEmpty() && validPhone.isEmpty()) {
+                return Result.fail("Please provide at least one contact method: phone number or email address.");
+            }
+            Beneficiary beneficiary = new Beneficiary(adding ? 0 : id, cleanName, validEmail, validPhone,
                     clean(address), clean(needs));
             if (adding) {
                 beneficiaryRepository.insert(beneficiary);
@@ -56,7 +60,9 @@ public class BeneficiaryController {
         try {
             String name = beneficiaryRepository.findAll().stream().filter(b -> b.getId() == id)
                     .map(Beneficiary::getName).findFirst().orElse("");
-            beneficiaryRepository.delete(id);
+            if (!beneficiaryRepository.delete(id) && beneficiaryRepository.exists(id)) {
+                return Result.fail("This beneficiary cannot be deleted while they have distributions.");
+            }
             String message = "Beneficiary '" + name + "' deleted";
             ApplicationLogger.getInstance().info(message);
             return Result.ok(message);
@@ -65,6 +71,19 @@ public class BeneficiaryController {
             return Result.fail("Could not delete the beneficiary because of a database error. "
                     + "Details are in logs/ripple.log.");
         }
+    }
+
+    private static String cleanPhone(String phone) {
+        if (phone == null || phone.isBlank()) {
+            return "";
+        }
+        if (!phone.matches("[0-9]+")) {
+            throw new ValidationException("Phone number must contain digits only.");
+        }
+        if (phone.length() != 11) {
+            throw new ValidationException("Phone number must contain exactly 11 digits.");
+        }
+        return phone;
     }
 
     private static String clean(String text) {
