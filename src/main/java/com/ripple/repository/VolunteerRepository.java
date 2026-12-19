@@ -1,7 +1,5 @@
 package com.ripple.repository;
 
-import com.ripple.model.Volunteer;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -9,6 +7,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+
+import com.ripple.model.Volunteer;
 
 /**
  * Database access for volunteers and their event assignments.
@@ -27,6 +28,10 @@ public class VolunteerRepository {
     /** All volunteers sorted by name. */
     public List<Volunteer> findAll() {
         return query("SELECT " + COLUMNS + " FROM volunteers ORDER BY name COLLATE NOCASE", null);
+    }
+    /** Finds a volunteer by id. */
+    public Optional<Volunteer> findById(int id) {
+        return query("SELECT " + COLUMNS + " FROM volunteers WHERE id = ?", id).stream().findFirst();
     }
 
     /** Saves a new volunteer and sets its id. */
