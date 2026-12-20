@@ -1,20 +1,5 @@
 package com.ripple.controller;
 
-import com.ripple.TestDatabase;
-import com.ripple.model.Attendee;
-import com.ripple.model.Event;
-import com.ripple.model.EventCategory;
-import com.ripple.repository.Database;
-import com.ripple.repository.EventCategoryRepository;
-import com.ripple.repository.EventRepository;
-import com.ripple.repository.VolunteerRepository;
-import com.ripple.service.EventService;
-import com.ripple.service.LookupService;
-import com.ripple.service.ValidationException;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.file.Path;
 import java.time.LocalDate;
 
@@ -22,6 +7,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import com.ripple.TestDatabase;
+import com.ripple.model.Attendee;
+import com.ripple.model.Event;
+import com.ripple.model.EventCategory;
+import com.ripple.repository.Database;
+import com.ripple.repository.EventCategoryRepository;
+import com.ripple.repository.EventRepository;
+import com.ripple.repository.VolunteerHoursRepository;
+import com.ripple.repository.VolunteerRepository;
+import com.ripple.service.EventService;
+import com.ripple.service.LookupService;
+import com.ripple.service.ValidationException;
+import com.ripple.service.VolunteerService;
 
 /** Tests for EventController. */
 class EventControllerTest {
@@ -40,7 +42,8 @@ class EventControllerTest {
         VolunteerRepository volunteers = new VolunteerRepository(db);
         EventRepository events = new EventRepository(db);
         controller = new EventController(new EventService(events), events, volunteers);
-        volunteerController = new VolunteerController(volunteers);
+        volunteerController = new VolunteerController(volunteers,
+        new VolunteerService(volunteers, new VolunteerHoursRepository(db), events));        
         categories = new LookupService<>(new EventCategoryRepository(db), "Event category");
         categoryId = categories.findAll().stream().filter(c -> c.getName().equals("Outreach"))
                 .findFirst().orElseThrow().getId();

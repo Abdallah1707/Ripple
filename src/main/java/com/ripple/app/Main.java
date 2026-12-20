@@ -40,10 +40,12 @@ import com.ripple.repository.EventRepository;
 import com.ripple.repository.MessageLogRepository;
 import com.ripple.repository.ReceiptRepository;
 import com.ripple.repository.VolunteerRepository;
+import com.ripple.repository.VolunteerHoursRepository;
 import com.ripple.service.DonationService;
 import com.ripple.service.DistributionService;
 import com.ripple.service.EventService;
 import com.ripple.service.LookupService;
+import com.ripple.service.VolunteerService;
 import com.ripple.view.BeneficiariesPanel;
 import com.ripple.view.CommunicationPanel;
 import com.ripple.view.DashboardPanel;
@@ -150,9 +152,12 @@ public final class Main {
         DonationController donationController =
                 new DonationController(donationService, receiptRepository, donorNotifier);
         // Section 4
-        VolunteerController volunteerController = new VolunteerController(volunteerRepository);
+        VolunteerController volunteerController = new VolunteerController(volunteerRepository, volunteerService);
         EventController eventController = new EventController(eventService, eventRepository, volunteerRepository);
         BeneficiaryController beneficiaryController = new BeneficiaryController(beneficiaryRepository);
+        // Phase 2 - Section 3: volunteer hours and certificates (Template Method)
+        VolunteerService volunteerService = new VolunteerService(volunteerRepository,
+                new VolunteerHoursRepository(database), eventRepository);
         // Section 5
         CommunicationController communicationController = new CommunicationController(communicationService,
                 strategies, donorRepository, volunteerRepository, beneficiaryRepository, eventRepository,
