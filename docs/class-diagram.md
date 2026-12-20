@@ -790,6 +790,19 @@ namespace controller {
     class DashboardController {
         +getSummary() DashboardSummary
     }
+    class ReportController {
+        +int RECENT_ACTIVITY_LIMIT$
+        +int FIRST_YEAR$
+        +int LAST_YEAR$
+        +buildReport(String year) ReportOutcome
+        +recentActivity() List~String~
+    }
+    class ReportOutcome {
+        <<record>>
+        +Result result
+        +ImpactReport report
+        +fail(String message)$ ReportOutcome
+    }
 }
 
 %% ===================== view =====================
@@ -1044,6 +1057,11 @@ VolunteerHoursRepository ..> VolunteerHours
 Volunteer "1" -- "0..*" VolunteerHours : works
 CommunicationPanel --> CommunicationController
 CommunicationPanel --> EventController
+ReportController --> "1" ImpactReportFacade
+ReportController ..> ReportOutcome : «create»
+ReportController ..> ApplicationLogger : logs reports
+ReportOutcome --> "1" Result
+ReportOutcome --> "0..1" ImpactReport
 ImpactReportFacade --> DonationRepository
 ImpactReportFacade --> EventRepository
 ImpactReportFacade --> DistributionRepository
@@ -1176,6 +1194,8 @@ StatusBar ..> Result
 |---|---|
 | `LookupController`, `DonationController`, `VolunteerController`, `EventController`, `BeneficiaryController`, `CommunicationController`, `DashboardController` | One per screen. Parse UI strings, call services/repositories, turn exceptions into `Result`. |
 | `DistributionController` | Parses the distribution form and sends commands to the history. |
+| `ReportController` | The Facade's client. Checks that the user is an Admin and that the year is valid, makes one call to `ImpactReportFacade`, and turns the outcome into a `Result`. |
+| `ReportOutcome` | A `Result` plus the `ImpactReport` (none when the request failed). |
 | `Result` | Success flag + message for the status bar (CR6). |
 | `DashboardSummary` | Numbers and recent activity for the Dashboard. |
 | `LookupKind`, `Audience` | Which lookup table / which recipient group the user picked. |
