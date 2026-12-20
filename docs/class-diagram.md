@@ -1871,3 +1871,63 @@ WhatsAppAdapter --> "1" WhatsAppGateway : adaptee
 - **How Ripple solves it:** `WhatsAppAdapter` implements the interface Ripple expects and holds the gateway. It translates each call and each answer. To Ripple it is just one more channel.
 - **Why not change `CommunicationService`:** adding `if (channel == WHATSAPP) gateway.pushText(...)` would put one vendor's details in the class every channel shares, and it would break again with the next vendor. With the adapter, the outside code and `CommunicationService` both stay as they are.
 - **Adapter or Strategy:** `WhatsAppAdapter` is also one of the strategies, because it implements `CommunicationStrategy`. The Strategy pattern lets the screen swap channels. The Adapter pattern is how this one channel can use code with a different interface.
+
+---
+
+### 5.10 Facade — the yearly impact report
+
+**Roles:** Facade = `ImpactReportFacade` · Subsystems = the donation, event, distribution and volunteer-hours repositories · Result = `ImpactReport` · Client = `ReportController`.
+
+```mermaid
+classDiagram
+direction LR
+class ReportController {
+    +buildReport(String year) ReportOutcome
+}
+class ImpactReportFacade {
+    <<Facade>>
+    +buildReport(int year) ImpactReport
+}
+class ImpactReport {
+    <<record>>
+}
+class DonationRepository {
+    <<Subsystem>>
+    +countInYear(int year) int
+    +totalValueInYear(int year) double
+    +totalValueByTypeInYear(int year) Map~String, Double~
+}
+class EventRepository {
+    <<Subsystem>>
+    +countInYear(int year) int
+}
+class DistributionRepository {
+    <<Subsystem>>
+    +countInYear(int year) int
+    +totalValueInYear(int year) double
+    +beneficiariesHelpedInYear(int year) int
+}
+class VolunteerHoursRepository {
+    <<Subsystem>>
+    +totalHoursInYear(int year) double
+}
+ReportController --> "1" ImpactReportFacade : one call
+ImpactReportFacade --> DonationRepository
+ImpactReportFacade --> EventRepository
+ImpactReportFacade --> DistributionRepository
+ImpactReportFacade --> VolunteerHoursRepository
+ImpactReportFacade ..> ImpactReport : «create»
+```
+
+**How it works:** `ReportController` checks that the user is an Admin and that the year is valid, then calls `buildReport(year)` once. The facade asks the four repositories for that year's figures and returns them in one `ImpactReport`. The screen and the controller never see the repositories.
+
+- **In the code:** [ImpactReportFacade.java](../src/main/java/com/ripple/facade/ImpactReportFacade.java), [ImpactReport.java](../src/main/java/com/ripple/facade/ImpactReport.java), [ReportController.java](../src/main/java/com/ripple/controller/ReportController.java), [ReportsPanel.java](../src/main/java/com/ripple/view/ReportsPanel.java).
+- **Demo:** Reports → *Build report* for this year. Add a donation, a distribution and some volunteer hours, then build it again: the numbers change. The controller makes one call to the facade.
+- **Test:** `ImpactReportFacadeTest` (known year, other years not counted, empty year gives zeros, new data shows up) and `ReportControllerTest` (Admin only, bad year, one call to the facade).
+
+**Presentation note**
+
+- **Problem:** the yearly report needs figures from donations, events, distributions and volunteer hours. If the screen or the controller asked each repository itself, it would depend on all of them and every new figure would change it.
+- **How Ripple solves it:** `ImpactReportFacade` is the one class that talks to those repositories. The controller gives it a year and gets back one `ImpactReport`. The facade only collects and combines; the rules stay in the services.
+- **Why not just call the repositories from the controller:** the controller would have to know four classes and how to combine them, and the same code would be copied into any other screen that wants a report.
+- **Facade or Adapter:** an Adapter changes an interface into one we already expect (`WhatsAppAdapter`). A Facade gives a simpler interface to many classes.
