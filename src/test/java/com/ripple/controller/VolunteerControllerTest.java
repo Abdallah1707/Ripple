@@ -111,4 +111,33 @@ class VolunteerControllerTest {
         Event stillThere = events.listEvents().get(0);
         assertEquals("Food drive", stillThere.getName()); // the event is still there
     }
+    @Test
+    void logHoursAndViewTheCertificate() {
+        controller.saveVolunteer(null, "Sara Hassan", "", "", "", "");
+        int volunteerId = controller.listVolunteers().get(0).getId();
+        String today = java.time.LocalDate.now().toString();
+
+        assertFalse(controller.getCertificate(volunteerId).success()); // no hours yet
+        assertTrue(controller.logHours(volunteerId, eventId, "3", today, "").success());
+        assertTrue(controller.logHours(volunteerId, 0, "5", today, "").success());
+
+        Result certificate = controller.getCertificate(volunteerId);
+        assertTrue(certificate.success());
+        assertTrue(certificate.message().contains("Total volunteer hours: 8"), certificate.message());
+        assertEquals(8, controller.totalHours(volunteerId), 0.001);
+    }
+
+    @Test
+    void wrongHoursInputShowsAMessageAndSavesNothing() {
+        controller.saveVolunteer(null, "Sara Hassan", "", "", "", "");
+        int volunteerId = controller.listVolunteers().get(0).getId();
+        String today = java.time.LocalDate.now().toString();
+
+        assertEquals("Hours must be a number", controller.logHours(volunteerId, 0, "abc", today, "").message());
+        assertFalse(controller.logHours(volunteerId, 0, "0", today, "").success());
+        assertFalse(controller.logHours(volunteerId, 0, "25", today, "").success());
+        assertEquals("Enter the date in YYYY-MM-DD format", controller.logHours(volunteerId, 0, "2", "x", "").message());
+        assertFalse(controller.logHours(0, 0, "2", today, "").success());
+        assertTrue(controller.listHours(volunteerId).isEmpty());
+    }
 }
