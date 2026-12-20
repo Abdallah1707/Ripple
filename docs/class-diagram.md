@@ -839,6 +839,9 @@ namespace view {
     class CommunicationPanel {
         +refresh() void
     }
+    class ReportsPanel {
+        +refresh() void
+    }
     class LookupPanel {
         +refresh() void
     }
@@ -1006,6 +1009,7 @@ MainFrame --> "1" VolunteersPanel
 MainFrame --> "1" EventsPanel
 MainFrame --> "1" BeneficiariesPanel
 MainFrame --> "1" CommunicationPanel
+MainFrame --> "1" ReportsPanel
 MainFrame --> "1" LookupPanel
 LookupPanel *-- "2" LookupTablePanel
 DashboardPanel ..|> Refreshable
@@ -1014,6 +1018,7 @@ VolunteersPanel ..|> Refreshable
 EventsPanel ..|> Refreshable
 BeneficiariesPanel ..|> Refreshable
 CommunicationPanel ..|> Refreshable
+ReportsPanel ..|> Refreshable
 LookupPanel ..|> Refreshable
 LookupTablePanel ..|> Refreshable
 DashboardPanel --> DashboardController
@@ -1057,6 +1062,7 @@ VolunteerHoursRepository ..> VolunteerHours
 Volunteer "1" -- "0..*" VolunteerHours : works
 CommunicationPanel --> CommunicationController
 CommunicationPanel --> EventController
+ReportsPanel --> ReportController
 ReportController --> "1" ImpactReportFacade
 ReportController ..> ReportOutcome : «create»
 ReportController ..> ApplicationLogger : logs reports
@@ -1206,6 +1212,7 @@ StatusBar ..> Result
 | `MainFrame` | `extends JFrame`. The **User Control Panel**: sidebar, `CardLayout` content area, status bar. |
 | `DashboardPanel`, `DonationsPanel`, `VolunteersPanel`, `EventsPanel`, `BeneficiariesPanel`, `CommunicationPanel`, `LookupPanel` | `extends JPanel`. One screen each. |
 | `DistributionsPanel` | Displays distribution records, the form and the four command buttons inside the Beneficiaries screen. |
+| `ReportsPanel` | `extends JPanel`. The Reports screen: year chooser, *Build report* button, the figures, donation value by type and recent activity. |
 | `LookupTablePanel` | `extends JPanel`. Reusable list/add/edit/delete table, used once per `LookupKind`. |
 | `StatusBar` | `extends JLabel`. Shows a `Result` in green or red. |
 | `Refreshable` | Implemented by every screen so `MainFrame` can reload data when a screen is shown. |
