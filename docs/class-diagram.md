@@ -673,6 +673,29 @@ namespace command {
     }
 }
 
+%% ===================== facade =====================
+namespace facade {
+    class ImpactReportFacade {
+        -DonationRepository donations
+        -EventRepository events
+        -DistributionRepository distributions
+        -VolunteerHoursRepository volunteerHours
+        +buildReport(int year) ImpactReport
+    }
+    class ImpactReport {
+        <<record>>
+        +int year
+        +int donationCount
+        +double donationTotal
+        +Map~String, Double~ donationValueByType
+        +int eventCount
+        +int distributionCount
+        +double distributionValue
+        +int beneficiariesHelped
+        +double volunteerHours
+    }
+}
+
 %% ===================== controller =====================
 namespace controller {
     class Result {
@@ -1021,6 +1044,11 @@ VolunteerHoursRepository ..> VolunteerHours
 Volunteer "1" -- "0..*" VolunteerHours : works
 CommunicationPanel --> CommunicationController
 CommunicationPanel --> EventController
+ImpactReportFacade --> DonationRepository
+ImpactReportFacade --> EventRepository
+ImpactReportFacade --> DistributionRepository
+ImpactReportFacade --> VolunteerHoursRepository
+ImpactReportFacade ..> ImpactReport : «create»
 LookupTablePanel --> LookupController
 StatusBar ..> Result
 
@@ -1136,6 +1164,12 @@ StatusBar ..> Result
 | `RecordDistributionCommand` | Saves a distribution and remembers the saved row so it can remove it on undo. |
 | `RemoveDistributionCommand` | Removes a distribution and remembers the deleted row so it can restore it on undo. |
 | `CommandHistory` | Invokes commands and manages the undo and redo stacks. |
+
+### `com.ripple.facade` — Facade pattern
+| Class | Responsibility |
+|---|---|
+| `ImpactReportFacade` | The Facade. `buildReport(year)` asks the donation, event, distribution and volunteer-hours repositories for their figures and combines them. Collects only; the rules stay in the services. |
+| `ImpactReport` | The result: one year's counts, values, donation value per type, beneficiaries helped and volunteer hours. |
 
 ### `com.ripple.controller` — Controllers
 | Class | Responsibility |
