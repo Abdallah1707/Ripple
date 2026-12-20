@@ -5,11 +5,15 @@ import com.ripple.controller.Result;
 import com.ripple.controller.VolunteerController;
 import com.ripple.model.Event;
 import com.ripple.model.Volunteer;
+import com.ripple.model.VolunteerHours;
 
 import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
@@ -18,12 +22,16 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Dimension;
 import java.awt.Insets;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * The Volunteers screen: table, form, and assigning to events.
+ * The Volunteers screen: table, form, assigning to events, and the hours / certificate tab.
  */
 public class VolunteersPanel extends JPanel implements Refreshable {
 
@@ -39,6 +47,21 @@ public class VolunteersPanel extends JPanel implements Refreshable {
     private final JTextField skillsField = new JTextField(24);
     private final JTextField availabilityField = new JTextField(24);
     private final JComboBox<Event> eventBox = new JComboBox<>();
+    // hours tab
+    private final JComboBox<Object> hoursEventBox = new JComboBox<>();
+    private final JTextField hoursField = new JTextField(6);
+    private final JTextField hoursDateField = new JTextField(10);
+    private final JTextField hoursNotesField = new JTextField(20);
+    private final DefaultTableModel hoursModel = new DefaultTableModel(
+            new String[]{"Date", "Hours", "Event", "Notes"}, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+    private final JLabel hoursTotalLabel = new JLabel("Total hours: 0");
+    /** Event names by id, for the hours table. */
+    private final Map<Integer, String> eventNames = new HashMap<>();
     /** Volunteers in the same order as the table. */
     private List<Volunteer> volunteers = new ArrayList<>();
 
@@ -75,9 +98,17 @@ public class VolunteersPanel extends JPanel implements Refreshable {
         phoneField.setToolTipText("Optional; 8-15 digits");
         FormHelper.onEnter(this::onSave, nameField, emailField, phoneField, skillsField, availabilityField);
 
-        JPanel south = new JPanel(new BorderLayout(0, 8));
-        south.add(buildForm(), BorderLayout.CENTER);
-        south.add(buildAssignPanel(), BorderLayout.SOUTH);
+        FormHelper.placeholder(hoursField, "e.g. 3.5");
+        FormHelper.placeholder(hoursDateField, "YYYY-MM-DD");
+        FormHelper.placeholder(hoursNotesField, "Optional notes");
+        FormHelper.onEnter(this::onLogHours, hoursField, hoursDateField, hoursNotesField);
+
+        JPanel details = new JPanel(new BorderLayout(0, 8));
+        details.add(buildForm(), BorderLayout.CENTER);
+        details.add(buildAssignPanel(), BorderLayout.SOUTH);
+        JTabbedPane south = new JTabbedPane();
+        south.addTab("Volunteer details", details);
+        south.addTab("Hours & certificate", buildHoursPanel());
         add(FormHelper.tableWithSearch(table), BorderLayout.CENTER);
         add(south, BorderLayout.SOUTH);
     }
@@ -91,8 +122,13 @@ public class VolunteersPanel extends JPanel implements Refreshable {
                     v.getAvailability()});
         }
         eventBox.removeAllItems();
+        hoursEventBox.removeAllItems();
+        hoursEventBox.addItem("(No event)");
+        eventNames.clear();
         for (Event event : eventController.listEvents()) {
             eventBox.addItem(event);
+            hoursEventBox.addItem(event);
+            eventNames.put(event.getId(), event.getName());
         }
         clearForm();
     }
@@ -127,6 +163,35 @@ public class VolunteersPanel extends JPanel implements Refreshable {
         panel.add(eventBox);
         panel.add(FormHelper.button("Assign to event", "Assign the selected volunteer to the chosen event",
                 this::onAssign));
+        return panel;
+    }
+
+    private JPanel buildHoursPanel() {
+        JPanel panel = new JPanel(new BorderLayout(0, 6));
+        panel.setBorder(BorderFactory.createTitledBorder("Hours of the selected volunteer"));
+        JTable hoursTable = new JTable(hoursModel);
+        hoursTable.setRowHeight(22);
+        JScrollPane scroll = new JScrollPane(hoursTable);
+        scroll.setPreferredSize(new Dimension(400, 110));
+
+        JPanel entry = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
+        entry.add(new JLabel("Event:"));
+        entry.add(hoursEventBox);
+        entry.add(new JLabel("Hours:"));
+        entry.add(hoursField);
+        entry.add(new JLabel("Date:"));
+        entry.add(hoursDateField);
+        entry.add(new JLabel("Notes:"));
+        entry.add(hoursNotesField);
+        entry.add(FormHelper.button("Log hours", "Save these hours for the selected volunteer", this::onLogHours));
+        entry.add(FormHelper.button("View certificate", "Show the selected volunteer's certificate",
+                this::onViewCertificate));
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.add(entry, BorderLayout.CENTER);
+        top.add(hoursTotalLabel, BorderLayout.SOUTH);
+        panel.add(top, BorderLayout.NORTH);
+        panel.add(scroll, BorderLayout.CENTER);
         return panel;
     }
 
@@ -201,6 +266,54 @@ public class VolunteersPanel extends JPanel implements Refreshable {
         statusBar.showResult(volunteerController.assignToEvent(selected.getId(), event == null ? 0 : event.getId()));
     }
 
+    private void onLogHours() {
+        Volunteer selected = selectedVolunteer();
+        if (selected == null) {
+            statusBar.showResult(Result.fail("Select a volunteer in the table first."));
+            return;
+        }
+        Object chosen = hoursEventBox.getSelectedItem();
+        int eventId = chosen instanceof Event event ? event.getId() : 0;
+        Result result = volunteerController.logHours(selected.getId(), eventId, hoursField.getText(),
+                hoursDateField.getText(), hoursNotesField.getText());
+        statusBar.showResult(result);
+        if (result.success()) {
+            hoursField.setText("");
+            hoursNotesField.setText("");
+            refreshHours();
+        }
+    }
+
+    private void onViewCertificate() {
+        Volunteer selected = selectedVolunteer();
+        if (selected == null) {
+            statusBar.showResult(Result.fail("Select a volunteer in the table first."));
+            return;
+        }
+        Result result = volunteerController.getCertificate(selected.getId());
+        if (result.success()) {
+            JOptionPane.showMessageDialog(this, result.message(), "Certificate – " + selected.getName(),
+                    JOptionPane.PLAIN_MESSAGE);
+        } else {
+            statusBar.showResult(result);
+        }
+    }
+
+    /** Reloads the hours table for the selected volunteer. */
+    private void refreshHours() {
+        hoursModel.setRowCount(0);
+        Volunteer selected = selectedVolunteer();
+        if (selected == null) {
+            hoursTotalLabel.setText("Total hours: 0");
+            return;
+        }
+        for (VolunteerHours entry : volunteerController.listHours(selected.getId())) {
+            String event = entry.eventId() == null ? "" : eventNames.getOrDefault(entry.eventId(), "");
+            hoursModel.addRow(new Object[]{entry.workDate(), entry.hours(), event, entry.notes()});
+        }
+        hoursTotalLabel.setText("Total hours: " + volunteerController.totalHours(selected.getId()));
+    }
+
     /** Shows the result and reloads the table if it worked. */
     private void showAndRefresh(Result result) {
         statusBar.showResult(result);
@@ -215,10 +328,12 @@ public class VolunteersPanel extends JPanel implements Refreshable {
     }
 
     private void fillFormFromSelection() {
+        refreshHours();
         Volunteer selected = selectedVolunteer();
         if (selected == null) {
             return;
         }
+        hoursDateField.setText(LocalDate.now().toString());
         nameField.setText(selected.getName());
         emailField.setText(selected.getEmail());
         phoneField.setText(selected.getPhone());

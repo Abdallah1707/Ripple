@@ -1,22 +1,24 @@
 package com.ripple.controller;
 
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import com.ripple.TestDatabase;
 import com.ripple.model.Event;
 import com.ripple.model.Volunteer;
 import com.ripple.repository.Database;
 import com.ripple.repository.EventCategoryRepository;
 import com.ripple.repository.EventRepository;
+import com.ripple.repository.VolunteerHoursRepository;
 import com.ripple.repository.VolunteerRepository;
 import com.ripple.service.EventService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.ripple.service.VolunteerService;
 
 /** Tests for VolunteerController. */
 class VolunteerControllerTest {
@@ -34,7 +36,8 @@ class VolunteerControllerTest {
         Database db = TestDatabase.create(tempDir);
         volunteers = new VolunteerRepository(db);
         EventRepository eventRepository = new EventRepository(db);
-        controller = new VolunteerController(volunteers);
+        controller = new VolunteerController(volunteers,
+        new VolunteerService(volunteers, new VolunteerHoursRepository(db), eventRepository));
         events = new EventController(new EventService(eventRepository), eventRepository, volunteers);
         int categoryId = new EventCategoryRepository(db).findAll().get(0).getId();
         assertTrue(events.saveEvent(null, "Food drive", categoryId, "2026-12-15", "Cairo", "").success());
@@ -107,5 +110,34 @@ class VolunteerControllerTest {
         assertTrue(events.listVolunteers(eventId).isEmpty());
         Event stillThere = events.listEvents().get(0);
         assertEquals("Food drive", stillThere.getName()); // the event is still there
+    }
+    @Test
+    void logHoursAndViewTheCertificate() {
+        controller.saveVolunteer(null, "Sara Hassan", "", "", "", "");
+        int volunteerId = controller.listVolunteers().get(0).getId();
+        String today = java.time.LocalDate.now().toString();
+
+        assertFalse(controller.getCertificate(volunteerId).success()); // no hours yet
+        assertTrue(controller.logHours(volunteerId, eventId, "3", today, "").success());
+        assertTrue(controller.logHours(volunteerId, 0, "5", today, "").success());
+
+        Result certificate = controller.getCertificate(volunteerId);
+        assertTrue(certificate.success());
+        assertTrue(certificate.message().contains("Total volunteer hours: 8"), certificate.message());
+        assertEquals(8, controller.totalHours(volunteerId), 0.001);
+    }
+
+    @Test
+    void wrongHoursInputShowsAMessageAndSavesNothing() {
+        controller.saveVolunteer(null, "Sara Hassan", "", "", "", "");
+        int volunteerId = controller.listVolunteers().get(0).getId();
+        String today = java.time.LocalDate.now().toString();
+
+        assertEquals("Hours must be a number", controller.logHours(volunteerId, 0, "abc", today, "").message());
+        assertFalse(controller.logHours(volunteerId, 0, "0", today, "").success());
+        assertFalse(controller.logHours(volunteerId, 0, "25", today, "").success());
+        assertEquals("Enter the date in YYYY-MM-DD format", controller.logHours(volunteerId, 0, "2", "x", "").message());
+        assertFalse(controller.logHours(0, 0, "2", today, "").success());
+        assertTrue(controller.listHours(volunteerId).isEmpty());
     }
 }

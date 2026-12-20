@@ -1,5 +1,15 @@
 package com.ripple.controller;
 
+import java.nio.file.Path;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import com.ripple.TestDatabase;
 import com.ripple.TestFactories;
 import com.ripple.factory.DonationFactory;
@@ -15,19 +25,11 @@ import com.ripple.repository.DonationTypeRepository;
 import com.ripple.repository.DonorRepository;
 import com.ripple.repository.EventCategoryRepository;
 import com.ripple.repository.EventRepository;
+import com.ripple.repository.VolunteerHoursRepository;
 import com.ripple.repository.VolunteerRepository;
 import com.ripple.service.DonationService;
 import com.ripple.service.EventService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.ripple.service.VolunteerService;
 
 /** Tests the dashboard numbers and recent activity. */
 class DashboardControllerTest {
@@ -56,7 +58,8 @@ class DashboardControllerTest {
 
         dashboard = new DashboardController(donors, donations, volunteers, events, beneficiaries);
         donationService = new DonationService(factories, donors, donations, donationTypes);
-        volunteerController = new VolunteerController(volunteers);
+        volunteerController = new VolunteerController(volunteers,
+        new VolunteerService(volunteers, new VolunteerHoursRepository(db), events));        
         eventController = new EventController(new EventService(events), events, volunteers);
         beneficiaryController = new BeneficiaryController(beneficiaries);
     }

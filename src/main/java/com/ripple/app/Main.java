@@ -1,5 +1,14 @@
 package com.ripple.app;
 
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+
 import com.formdev.flatlaf.FlatLightLaf;
 import com.ripple.command.CommandHistory;
 import com.ripple.communication.CommunicationService;
@@ -39,11 +48,13 @@ import com.ripple.repository.EventCategoryRepository;
 import com.ripple.repository.EventRepository;
 import com.ripple.repository.MessageLogRepository;
 import com.ripple.repository.ReceiptRepository;
+import com.ripple.repository.VolunteerHoursRepository;
 import com.ripple.repository.VolunteerRepository;
-import com.ripple.service.DonationService;
 import com.ripple.service.DistributionService;
+import com.ripple.service.DonationService;
 import com.ripple.service.EventService;
 import com.ripple.service.LookupService;
+import com.ripple.service.VolunteerService;
 import com.ripple.view.BeneficiariesPanel;
 import com.ripple.view.CommunicationPanel;
 import com.ripple.view.DashboardPanel;
@@ -53,14 +64,6 @@ import com.ripple.view.EventsPanel;
 import com.ripple.view.LookupPanel;
 import com.ripple.view.MainFrame;
 import com.ripple.view.VolunteersPanel;
-
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Starts the app and creates all the main objects.
@@ -125,6 +128,8 @@ public final class Main {
         DistributionService distributionService = new DistributionService(distributionRepository, beneficiaryRepository);
         DistributionController distributionController =
                 new DistributionController(distributionService, new CommandHistory());
+        VolunteerService volunteerService = new VolunteerService(volunteerRepository,
+                new VolunteerHoursRepository(database), eventRepository);
 
         // Section 5: communication
 
@@ -150,7 +155,7 @@ public final class Main {
         DonationController donationController =
                 new DonationController(donationService, receiptRepository, donorNotifier);
         // Section 4
-        VolunteerController volunteerController = new VolunteerController(volunteerRepository);
+        VolunteerController volunteerController = new VolunteerController(volunteerRepository, volunteerService);
         EventController eventController = new EventController(eventService, eventRepository, volunteerRepository);
         BeneficiaryController beneficiaryController = new BeneficiaryController(beneficiaryRepository);
         // Section 5

@@ -1,17 +1,22 @@
 package com.ripple.receipt;
 
-import com.ripple.model.Donation;
-import com.ripple.model.Donor;
-
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
+import com.ripple.document.OrganizationDocument;
+import com.ripple.model.Donation;
+import com.ripple.model.Donor;
 
 /**
  * A donor's yearly tax statement: their donations to tax-deductible types in one year
  * and the total deductible amount.
+ * <p>
+ * Template Method pattern, Concrete Class: extends {@link OrganizationDocument} and writes the
+ * four steps. The text is the same as before the pattern was added.
  */
-public class TaxStatement {
+public class TaxStatement extends OrganizationDocument {
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -43,21 +48,33 @@ public class TaxStatement {
         return donations.stream().mapToDouble(Donation::getValue).sum();
     }
 
-    /** The statement as text. */
-    public String render() {
-        StringBuilder text = new StringBuilder(String.format(Locale.US, "Tax statement %d%nDonor: %s%n",
-                year, donor.getName())); // real name, the statement is for the donor
+    @Override
+    protected String title() {
+        return "Tax statement " + year;
+    }
+
+    @Override
+    protected String recipient() {
+        return "Donor: " + donor.getName(); // real name, the statement is for the donor
+    }
+
+    @Override
+    protected String body() {
         if (donations.isEmpty()) {
-            text.append(String.format("No tax-deductible donations in %d.%n", year));
-        } else {
-            text.append(String.format("Tax-deductible donations:%n"));
-            for (Donation donation : donations) {
-                text.append(String.format(Locale.US, "%s  %s  %s  %s  EGP %,.2f%n",
-                        donation.getReceiptNumber(), donation.getCreatedAt().format(DATE_FORMAT),
-                        donation.getDonationType().getName(), donation.getMethod().getLabel(), donation.getValue()));
-            }
+            return String.format("No tax-deductible donations in %d.", year);
         }
-        text.append(String.format(Locale.US, "Total deductible amount: EGP %,.2f", getTotalDeductible()));
-        return text.toString();
+        List<String> lines = new ArrayList<>();
+        lines.add("Tax-deductible donations:");
+        for (Donation donation : donations) {
+            lines.add(String.format(Locale.US, "%s  %s  %s  %s  EGP %,.2f",
+                    donation.getReceiptNumber(), donation.getCreatedAt().format(DATE_FORMAT),
+                    donation.getDonationType().getName(), donation.getMethod().getLabel(), donation.getValue()));
+        }
+        return String.join(System.lineSeparator(), lines);
+    }
+
+    @Override
+    protected String summary() {
+        return String.format(Locale.US, "Total deductible amount: EGP %,.2f", getTotalDeductible());
     }
 }
