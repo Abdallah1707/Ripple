@@ -25,7 +25,9 @@ import com.ripple.controller.DistributionController;
 import com.ripple.controller.DonationController;
 import com.ripple.controller.EventController;
 import com.ripple.controller.LookupController;
+import com.ripple.controller.ReportController;
 import com.ripple.controller.VolunteerController;
+import com.ripple.facade.ImpactReportFacade;
 import com.ripple.factory.CashDonationFactory;
 import com.ripple.factory.ChequeDonationFactory;
 import com.ripple.factory.DonationFactory;
@@ -66,6 +68,7 @@ import com.ripple.view.DonationsPanel;
 import com.ripple.view.EventsPanel;
 import com.ripple.view.LookupPanel;
 import com.ripple.view.MainFrame;
+import com.ripple.view.ReportsPanel;
 import com.ripple.view.VolunteersPanel;
 
 /**
@@ -131,8 +134,9 @@ public final class Main {
         DistributionService distributionService = new DistributionService(distributionRepository, beneficiaryRepository);
         DistributionController distributionController =
                 new DistributionController(distributionService, new CommandHistory());
+        VolunteerHoursRepository volunteerHoursRepository = new VolunteerHoursRepository(database);
         VolunteerService volunteerService = new VolunteerService(volunteerRepository,
-                new VolunteerHoursRepository(database), eventRepository);
+                volunteerHoursRepository, eventRepository);
 
         // Section 5: communication
 
@@ -172,6 +176,11 @@ public final class Main {
         // Section 6
         DashboardController dashboardController = new DashboardController(donorRepository, donationRepository,
                 volunteerRepository, eventRepository, beneficiaryRepository);
+        // Phase 2 - Section 6: the facade collects the figures, the report is for Admins only
+        ReportController reportController = new ReportController(
+                new ImpactReportFacade(donationRepository, eventRepository, distributionRepository,
+                        volunteerHoursRepository),
+                () -> true); // becomes the logged-in session's Admin check when the login section is merged
 
         // log this before the window opens so it shows on the dashboard
         ApplicationLogger.getInstance().info("Ripple started");
@@ -192,16 +201,8 @@ public final class Main {
                 );
                 frame.addScreen(MainFrame.USERS, usersPlaceholder);
 
-                // Phase 2 - Section 6: Reports placeholder
-                JPanel reportsPlaceholder = new JPanel(new java.awt.BorderLayout());
-                reportsPlaceholder.add(
-                        new javax.swing.JLabel(
-                                "Reports - Coming Soon",
-                                javax.swing.SwingConstants.CENTER
-                        ),
-                        java.awt.BorderLayout.CENTER
-                );
-                frame.addScreen(MainFrame.REPORTS, reportsPlaceholder);
+                // Phase 2 - Section 6: Reports
+                frame.addScreen(MainFrame.REPORTS, new ReportsPanel(reportController, frame.getStatusBar()));
 
             // ---- Screens ----
             // Section 1
