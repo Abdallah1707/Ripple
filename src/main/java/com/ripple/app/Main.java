@@ -16,6 +16,8 @@ import com.ripple.communication.CommunicationStrategy;
 import com.ripple.communication.EmailStrategy;
 import com.ripple.communication.SmsStrategy;
 import com.ripple.communication.SocialMediaStrategy;
+import com.ripple.communication.WhatsAppAdapter;
+import com.ripple.communication.WhatsAppGateway;
 import com.ripple.controller.BeneficiaryController;
 import com.ripple.controller.CommunicationController;
 import com.ripple.controller.DashboardController;
@@ -54,6 +56,7 @@ import com.ripple.service.DistributionService;
 import com.ripple.service.DonationService;
 import com.ripple.service.EventService;
 import com.ripple.service.LookupService;
+import com.ripple.service.ReminderService;
 import com.ripple.service.VolunteerService;
 import com.ripple.view.BeneficiariesPanel;
 import com.ripple.view.CommunicationPanel;
@@ -134,9 +137,11 @@ public final class Main {
         // Section 5: communication
 
         // Phase 2 - Section 5: WhatsApp adapter and reminders
+        // WhatsApp is the outside gateway wrapped in an adapter, so it plugs in like any other strategy
         Map<ContactChannel, CommunicationStrategy> strategies =
                 Map.of(ContactChannel.EMAIL, new EmailStrategy(), ContactChannel.SMS, new SmsStrategy(),
-                        ContactChannel.SOCIAL, new SocialMediaStrategy());
+                        ContactChannel.SOCIAL, new SocialMediaStrategy(),
+                        ContactChannel.WHATSAPP, new WhatsAppAdapter(new WhatsAppGateway()));
         MessageLogRepository messageLogRepository = new MessageLogRepository(database);
         CommunicationService communicationService = new CommunicationService(messageLogRepository);
         // donor thank-you is on by default, the checkbox can turn it off
@@ -161,7 +166,9 @@ public final class Main {
         // Section 5
         CommunicationController communicationController = new CommunicationController(communicationService,
                 strategies, donorRepository, volunteerRepository, beneficiaryRepository, eventRepository,
-                messageLogRepository);
+                messageLogRepository,
+                // its own CommunicationService, so reminders don't change the channel chosen on the screen
+                new ReminderService(eventRepository, new CommunicationService(messageLogRepository)));
         // Section 6
         DashboardController dashboardController = new DashboardController(donorRepository, donationRepository,
                 volunteerRepository, eventRepository, beneficiaryRepository);

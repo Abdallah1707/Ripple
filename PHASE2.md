@@ -10,12 +10,12 @@ Phase 2 adds **6 design patterns**, **admin pages** and the features the assignm
 
 | Section | Pattern | What it builds | Owner | Reviewer | Status |
 |:-:|---|---|---|---|:-:|
-| 0 | — | Shared setup | Mireille | Abdallah | Not started |
+| 0 | — | Shared setup | Mireille | Abdallah | Done |
 | 1 | Proxy | Login, roles, Users admin page | Abdallah | Mireille | Not started |
-| 2 | Command | Distributions to beneficiaries, with Undo/Redo | Sandra | Abdallah | In review |
-| 3 | Template Method | Volunteer hours and certificates | Nouran | Sandra | Not started |
+| 2 | Command | Distributions to beneficiaries, with Undo/Redo | Sandra | Abdallah | Done |
+| 3 | Template Method | Volunteer hours and certificates | Nouran | Sandra | Done |
 | 4 | State | Event stages, tickets, attendance | Sohila | Nouran | Not started |
-| 5 | Adapter | WhatsApp channel, event reminders | Habeba | Sohila | Not started |
+| 5 | Adapter | WhatsApp channel, event reminders | Habeba | Sohila | In review |
 | 6 | Facade | Impact report, Reports admin page | Mireille | Habeba | Not started |
 | 7 | — | Integration and oral practice | everyone | everyone | Not started |
 
@@ -71,7 +71,7 @@ Status values: Not started, In progress, In review, Done.
 **In short:** change the shared files once, so the other sections don't clash.
 
 **1. Database** (in `Database.java`)
-- [ ] Add three tables:
+- [x] Add three tables:
 
 | Table | Columns | Used by |
 |---|---|:-:|
@@ -79,8 +79,8 @@ Status values: Not started, In progress, In review, Done.
 | `distributions` | id, beneficiary_id, item, quantity, estimated_value, distributed_on, outcome | 2, 6 |
 | `volunteer_hours` | id, volunteer_id, event_id (optional), work_date, hours, notes | 3, 6 |
 
-- [ ] Foreign keys: deleting a volunteer deletes their hours. Deleting an event keeps the hours and clears `event_id`. A beneficiary with distributions **can't** be deleted.
-- [ ] Add three columns, both in the `CREATE TABLE` text and with `addColumnIfMissing` for older databases:
+- [x] Foreign keys: deleting a volunteer deletes their hours. Deleting an event keeps the hours and clears `event_id`. A beneficiary with distributions **can't** be deleted.
+- [x] Add three columns, both in the `CREATE TABLE` text and with `addColumnIfMissing` for older databases:
 
 | Column | Type | Used by |
 |---|---|:-:|
@@ -91,13 +91,13 @@ Status values: Not started, In progress, In review, Done.
   The default is `OPEN` so events that already exist keep accepting registrations.
 
 **2. Window and packages**
-- [ ] Add **Reports** and **Users** to the sidebar in `MainFrame`, with a simple placeholder for each.
-- [ ] Add the packages `command`, `document`, `state`, `proxy` and `facade`, each with a `package-info.java`.
-- [ ] Add those packages to `CLUSTERS` and `COLUMNS` in `docs/tools/render_class_diagram.py`.
-- [ ] Add the `// Phase 2 - Section N` comments to `Main.java`.
+- [x] Add **Reports** and **Users** to the sidebar in `MainFrame`, with a simple placeholder for each.
+- [x] Add the packages `command`, `document`, `state`, `proxy` and `facade`, each with a `package-info.java`.
+- [x] Add those packages to `CLUSTERS` and `COLUMNS` in `docs/tools/render_class_diagram.py`.
+- [x] Add the `// Phase 2 - Section N` comments to `Main.java`.
 
 **3. Tests**
-- [ ] Extend `DatabaseTest`: the new tables exist, and an older database gets the new columns without losing data.
+- [x] Extend `DatabaseTest`: the new tables exist, and an older database gets the new columns without losing data.
 
 ---
 
@@ -178,18 +178,18 @@ Record a distribution → Undo, it disappears → Redo, it's back → Remove it 
 | Optional hook | `footer()`, empty by default |
 
 ### Steps
-- [ ] `VolunteerHours` in `model`, and `VolunteerHoursRepository`.
-- [ ] `VolunteerService` rules: hours are above 0 and at most 24 per entry, the date isn't in the future, and the volunteer exists.
-- [ ] `OrganizationDocument` in the `document` package. `render()` is `final`, so subclasses can't change the order of the steps.
-- [ ] Make `TaxStatement` extend it. Its text must stay **exactly the same**, so `TaxStatementTest` passes without changes.
-- [ ] `VolunteerCertificate`: name, total hours, the events they helped at, and a signature line using the `footer()` hook.
-- [ ] No certificate for a volunteer with 0 hours; show a red message.
-- [ ] On the Volunteers screen: **Log hours**, a list of that volunteer's hours, and **View certificate**.
+- [x] `VolunteerHours` in `model`, and `VolunteerHoursRepository`.
+- [x] `VolunteerService` rules: hours are above 0 and at most 24 per entry, the date isn't in the future, and the volunteer exists.
+- [x] `OrganizationDocument` in the `document` package. `render()` is `final`, so subclasses can't change the order of the steps.
+- [x] Make `TaxStatement` extend it. Its text must stay **exactly the same**, so `TaxStatementTest` passes without changes.
+- [x] `VolunteerCertificate`: name, total hours, the events they helped at, and a signature line using the `footer()` hook.
+- [x] No certificate for a volunteer with 0 hours; show a red message.
+- [x] On the Volunteers screen: **Log hours**, a list of that volunteer's hours, and **View certificate**.
 
 ### Tests
-- [ ] The steps always run in the same order, and the footer is missing unless a subclass adds it.
-- [ ] The certificate total matches the logged hours.
-- [ ] Invalid hours are rejected.
+- [x] The steps always run in the same order, and the footer is missing unless a subclass adds it.
+- [x] The certificate total matches the logged hours.
+- [x] Invalid hours are rejected.
 
 ### Demo
 Log 3 + 5 hours → open the certificate, it says 8 → open a tax statement → show that both use the same `render()`.
@@ -249,23 +249,23 @@ Create an event → registering is refused → Open it → register, ticket appe
 | Client | `CommunicationService` (no changes) |
 
 ### Steps
-- [ ] `WhatsAppGateway` must look like someone else's code. Example: `int pushText(String internationalNumber, String text)`, where `0` means sent and other numbers are errors. It has no subject and knows nothing about our classes.
-- [ ] `WhatsAppAdapter` does the translation:
+- [x] `WhatsAppGateway` must look like someone else's code. Example: `int pushText(String internationalNumber, String text)`, where `0` means sent and other numbers are errors. It has no subject and knows nothing about our classes.
+- [x] `WhatsAppAdapter` does the translation:
   - local phone number → international format (`010...` → `+2010...`)
   - subject + body → one text
   - number code → `DeliveryResult`
-- [ ] Add `WHATSAPP` to `ContactChannel`, and add the adapter to the strategies map in `Main.java`.
-- [ ] Donors who prefer WhatsApp need a valid phone number (the donor checks in `DonationService`).
-- [ ] Check the hints and limits on the Communication screen for the new channel.
-- [ ] `ReminderService` and a **Send reminder** button on the Communication screen: choose an event, and every attendee gets its name, date and location. Refuse past events and events with no attendees.
-- [ ] Give `ReminderService` its own `CommunicationService` object, like the attendee observer has, so it doesn't change the channel chosen on the screen.
+- [x] Add `WHATSAPP` to `ContactChannel`, and add the adapter to the strategies map in `Main.java`.
+- [x] Donors who prefer WhatsApp need a valid phone number (the donor checks in `DonationService`).
+- [x] Check the hints and limits on the Communication screen for the new channel.
+- [x] `ReminderService` and a **Send reminder** button on the Communication screen: choose an event, and every attendee gets its name, date and location. Refuse past events and events with no attendees.
+- [x] Give `ReminderService` its own `CommunicationService` object, like the attendee observer has, so it doesn't change the channel chosen on the screen.
 - [ ] After Section 4 is merged, also refuse Completed and Cancelled events.
-- [ ] Sending stays **simulated**, and the screen says so.
+- [x] Sending stays **simulated**, and the screen says so.
 
 ### Tests
-- [ ] Number format, joined text, and each gateway code → the right result.
-- [ ] A donor who prefers WhatsApp gets their thank-you on WhatsApp.
-- [ ] Reminder for a future event, a past event, and an event with no attendees.
+- [x] Number format, joined text, and each gateway code → the right result.
+- [x] A donor who prefers WhatsApp gets their thank-you on WhatsApp.
+- [x] Reminder for a future event, a past event, and an event with no attendees.
 
 ### Demo
 Send a WhatsApp message to donors → see it in the message log → send an event reminder → show that `CommunicationService` didn't change.

@@ -103,6 +103,7 @@ namespace model {
         EMAIL
         SMS
         SOCIAL
+        WHATSAPP
         +getAddressLabel() String
     }
     class DonationMethod {
@@ -429,6 +430,25 @@ namespace communication {
         +isValidAddress(String address) boolean
         +send(Message message) DeliveryResult
     }
+    class WhatsAppAdapter {
+        <<Adapter>>
+        +String COUNTRY_CODE$
+        -WhatsAppGateway gateway
+        +getChannel() ContactChannel
+        +addressOf(Contactable recipient) String
+        +isValidAddress(String address) boolean
+        +send(Message message) DeliveryResult
+        ~toInternational(String phone)$ String
+        ~toText(String subject, String body)$ String
+    }
+    class WhatsAppGateway {
+        <<Adaptee>>
+        +int OK$
+        +int INVALID_NUMBER$
+        +int INVALID_TEXT$
+        +int MAX_TEXT_LENGTH$
+        +pushText(String internationalNumber, String text) int
+    }
     class CommunicationService {
         <<Context>>
         -CommunicationStrategy strategy
@@ -614,6 +634,9 @@ namespace service {
         +totalHours(int volunteerId) double
         +buildCertificate(int volunteerId) VolunteerCertificate
     }
+    class ReminderService {
+        +sendReminder(Integer eventId, CommunicationStrategy strategy) List~DeliveryResult~
+    }
 }
 
 %% ===================== command =====================
@@ -729,6 +752,7 @@ namespace controller {
     }
     class CommunicationController {
         +sendToGroup(Audience audience, Integer eventId, String channel, String subject, String body) Result
+        +sendReminder(Integer eventId, String channel) Result
         +listMessageLog() List~MessageLogEntry~
         +getMessageLimit(ContactChannel channel) int
     }
@@ -820,7 +844,7 @@ DonationService "1" o-- "0..*" DonationObserver : observers
 DonationLogObserver --> "1" ApplicationLogger
 ReceiptObserver --> "1" ReceiptRepository
 DonorNotificationObserver --> "1" CommunicationService
-DonorNotificationObserver --> "3" CommunicationStrategy : strategies
+DonorNotificationObserver --> "4" CommunicationStrategy : strategies
 EventService ..|> EventSubject
 EventService "1" o-- "0..*" EventObserver : observers
 AttendeeNotificationObserver ..|> EventObserver
@@ -863,6 +887,12 @@ SmsStrategy ..|> CommunicationStrategy
 SocialMediaStrategy ..|> CommunicationStrategy
 CommunicationService o-- "0..1" CommunicationStrategy : strategy
 CommunicationService --> "1" MessageLogRepository
+
+%% ---------- Adapter ----------
+WhatsAppAdapter ..|> CommunicationStrategy
+WhatsAppAdapter --> "1" WhatsAppGateway : adaptee
+ReminderService --> "1" EventRepository
+ReminderService --> "1" CommunicationService : own instance
 CommunicationService ..> Message
 CommunicationService ..> DeliveryResult
 CommunicationStrategy ..> Contactable
@@ -904,7 +934,8 @@ EventController --> "1" EventRepository
 EventController --> "1" VolunteerRepository
 BeneficiaryController --> "1" BeneficiaryRepository
 CommunicationController --> "1" CommunicationService
-CommunicationController --> "3" CommunicationStrategy : strategies
+CommunicationController --> "4" CommunicationStrategy : strategies
+CommunicationController --> "1" ReminderService
 CommunicationController --> "1" MessageLogRepository
 CommunicationController ..> Audience
 CommunicationController ..> SmsStrategy : reads MAX_LENGTH
@@ -998,7 +1029,7 @@ StatusBar ..> Result
 |---|---|---|
 | `Contactable` | interface | Anything Ripple can message: name, email, phone. Lets communication treat donors, volunteers, attendees and beneficiaries the same way (polymorphism). |
 | `Person` | abstract class | The fields every person shares (id, name, email, phone) and their getters; implements `Contactable`. `Donor`, `Volunteer`, `Attendee` and `Beneficiary` extend it instead of repeating them. |
-| `ContactChannel` | enum | `EMAIL`, `SMS`, `SOCIAL`. |
+| `ContactChannel` | enum | `EMAIL`, `SMS`, `SOCIAL`, `WHATSAPP`. |
 | `DonationMethod` | enum | `CASH`, `ONLINE`, `IN_KIND`, `CHEQUE` — the key of the creators map built in `Main`. |
 | `Donor` | class | `extends Person`. A person or company that donates; has a preferred channel (CR5). |
 | `Donation` | abstract class | Common donation data (donor, type, timestamp — CR3) and the abstract operations each kind must define. |
@@ -1052,6 +1083,8 @@ StatusBar ..> Result
 |---|---|---|
 | `CommunicationStrategy` | interface | One way of sending a message: which address to use, how to validate it, how to send. |
 | `EmailStrategy`, `SmsStrategy`, `SocialMediaStrategy` | classes | Simulated email / SMS / social media message (status `SIMULATED`; the message log is the visible output). Social media uses the donor's handle (only donors have one) and allows 280 characters. |
+| `WhatsAppAdapter` | class | **Adapter** (Phase 2): a `CommunicationStrategy` that sends through `WhatsAppGateway`. Turns local numbers into international ones, joins subject and body, and turns the gateway's code into a `DeliveryResult`. |
+| `WhatsAppGateway` | class | **Adaptee** (Phase 2): a simulated outside WhatsApp service with its own interface (`pushText(number, text)` returns a number code). Knows nothing about Ripple. |
 | `CommunicationService` | class | Context: holds the current strategy, validates, sends, writes the message log. |
 | `Message`, `DeliveryResult`, `MessageLogEntry` | records | Data passed in and out. |
 
@@ -1077,6 +1110,7 @@ StatusBar ..> Result
 | `DonationService` | Registers donors, records donations through the creator for the chosen method, builds yearly tax statements, and is the Observer **Subject** for donations. |
 | `EventService` | Saves events and is the Observer **Subject** for events: notifies its observers when an event's date or location changes. |
 | `DistributionService` | The Command receiver. Checks distribution rules and saves or removes rows. |
+| `ReminderService` | Reminds all attendees of an event on one channel. Refuses missing or past events and events with no attendees. Has its own `CommunicationService`, so it never changes the channel chosen on the screen. |
 | `VolunteerService` | Checks the hours rules (above 0, at most 24, not in the future, volunteer and event exist) and builds a volunteer's certificate. |
 
 ### `com.ripple.document` — Template Method pattern
@@ -1165,6 +1199,7 @@ One small diagram per design pattern (sized for a slide), cut out of the complet
 | Singleton | 0.5 | `logging` | Exactly one shared application log | 1 |
 | MVC | 2 | all | Keep UI, coordination and business rules apart | all, checked in 6 |
 | Template Method | 1 | `document`, `receipt` | Certificates and tax statements share one document layout; each only writes its own parts | 3 |
+| Adapter | 1 | `communication` | Use an outside WhatsApp service whose interface doesn't match ours, without changing it or `CommunicationService` | 5 |
 ### 5.1 Strategy — communication channels
 
 **Roles:** Strategy = `CommunicationStrategy` · Concrete strategies = `EmailStrategy`, `SmsStrategy`, `SocialMediaStrategy` · Context = `CommunicationService` · Clients = `CommunicationController`, `DonorNotificationObserver`.
@@ -1716,3 +1751,53 @@ TaxStatement --|> OrganizationDocument
 - **Problem:** a certificate and a tax statement are both "title, who it's for, main content, closing figure". Copying that layout into each class lets them drift apart.
 - **How Ripple solves it:** `OrganizationDocument.render()` is `final` and fixes the order. Subclasses only write the steps. `footer()` is a hook that is empty unless a subclass overrides it (the certificate adds a signature line).
 - **Why not Strategy:** Template Method changes single steps by inheritance and keeps the order fixed. Strategy swaps a whole algorithm by composition.
+
+---
+
+### 5.9 Adapter — WhatsApp through an outside service
+
+**Roles:** Target = `CommunicationStrategy` · Adapter = `WhatsAppAdapter` · Adaptee = `WhatsAppGateway` · Client = `CommunicationService`.
+
+```mermaid
+classDiagram
+direction LR
+class CommunicationService {
+    <<Context>>
+    +setStrategy(CommunicationStrategy strategy) void
+    +send(Contactable recipient, String subject, String body) DeliveryResult
+}
+class CommunicationStrategy {
+    <<interface>>
+    +getChannel() ContactChannel
+    +addressOf(Contactable recipient) String
+    +isValidAddress(String address) boolean
+    +send(Message message) DeliveryResult
+}
+class WhatsAppAdapter {
+    <<Adapter>>
+    -WhatsAppGateway gateway
+    +send(Message message) DeliveryResult
+    ~toInternational(String phone)$ String
+    ~toText(String subject, String body)$ String
+}
+class WhatsAppGateway {
+    <<Adaptee>>
+    +pushText(String internationalNumber, String text) int
+}
+CommunicationService o-- "0..1" CommunicationStrategy : strategy
+WhatsAppAdapter ..|> CommunicationStrategy
+WhatsAppAdapter --> "1" WhatsAppGateway : adaptee
+```
+
+**How it works:** `CommunicationService` calls `send(message)` on its current strategy, as it always has. When that strategy is `WhatsAppAdapter`, the adapter turns `01012345678` into `+201012345678`, puts the subject on the first line of one text, calls `gateway.pushText(number, text)`, and turns the code it gets back (`0` sent, `1` bad number, `2` bad text) into a `DeliveryResult`.
+
+- **In the code:** [WhatsAppAdapter.java](../src/main/java/com/ripple/communication/WhatsAppAdapter.java), [WhatsAppGateway.java](../src/main/java/com/ripple/communication/WhatsAppGateway.java), and one map entry in `Main`. `CommunicationService` did not change. Event reminders: [ReminderService.java](../src/main/java/com/ripple/service/ReminderService.java).
+- **Demo:** give a donor the preferred channel WhatsApp and record a donation: the thank-you is in the message log on WhatsApp. On the Communication screen send to *All donors* by WhatsApp, then use *Remind an event's attendees* with WhatsApp.
+- **Test:** `WhatsAppAdapterTest` (number format, joined text, every gateway code), `DonorNotificationObserverTest` (a WhatsApp donor's thank-you), `ReminderServiceTest` and `CommunicationControllerTest` (reminders).
+
+**Presentation note**
+
+- **Problem:** we want to send WhatsApp messages through an outside service. Its method is `pushText(internationalNumber, text)` and it answers with a number code, but Ripple expects a `CommunicationStrategy` with `send(Message)` that returns a `DeliveryResult`. We can't change the outside code.
+- **How Ripple solves it:** `WhatsAppAdapter` implements the interface Ripple expects and holds the gateway. It translates each call and each answer. To Ripple it is just one more channel.
+- **Why not change `CommunicationService`:** adding `if (channel == WHATSAPP) gateway.pushText(...)` would put one vendor's details in the class every channel shares, and it would break again with the next vendor. With the adapter, the outside code and `CommunicationService` both stay as they are.
+- **Adapter or Strategy:** `WhatsAppAdapter` is also one of the strategies, because it implements `CommunicationStrategy`. The Strategy pattern lets the screen swap channels. The Adapter pattern is how this one channel can use code with a different interface.

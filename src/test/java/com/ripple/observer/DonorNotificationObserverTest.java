@@ -7,6 +7,8 @@ import com.ripple.communication.EmailStrategy;
 import com.ripple.communication.MessageLogEntry;
 import com.ripple.communication.SmsStrategy;
 import com.ripple.communication.SocialMediaStrategy;
+import com.ripple.communication.WhatsAppAdapter;
+import com.ripple.communication.WhatsAppGateway;
 import com.ripple.factory.DonationFactory;
 import com.ripple.factory.DonationRequest;
 import com.ripple.model.ContactChannel;
@@ -50,7 +52,8 @@ class DonorNotificationObserverTest {
         log = new MessageLogRepository(db);
         notifier = new DonorNotificationObserver(new CommunicationService(log),
                 Map.of(ContactChannel.EMAIL, new EmailStrategy(), ContactChannel.SMS, new SmsStrategy(),
-                        ContactChannel.SOCIAL, new SocialMediaStrategy()));
+                        ContactChannel.SOCIAL, new SocialMediaStrategy(),
+                        ContactChannel.WHATSAPP, new WhatsAppAdapter(new WhatsAppGateway())));
         service.registerObserver(notifier);
         typeId = types.findAll().get(0).getId();
     }
@@ -87,6 +90,18 @@ class DonorNotificationObserverTest {
         MessageLogEntry entry = log.findAll().get(0);
         assertEquals(ContactChannel.SOCIAL, entry.channel());
         assertEquals("Sara <@sara_s>", entry.recipient());
+        assertEquals("SIMULATED", entry.status());
+    }
+
+    @Test
+    void whatsAppDonorIsThankedOnWhatsAppThroughTheAdapter() {
+        Donor donor = service.registerDonor("Omar Samy", "", "01012345678", "", ContactChannel.WHATSAPP);
+
+        donate(donor);
+
+        MessageLogEntry entry = log.findAll().get(0);
+        assertEquals(ContactChannel.WHATSAPP, entry.channel());
+        assertEquals("Omar Samy <01012345678>", entry.recipient());
         assertEquals("SIMULATED", entry.status());
     }
 

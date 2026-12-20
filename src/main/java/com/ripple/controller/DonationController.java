@@ -173,6 +173,6 @@ public class DonationController {
                 }
             }
         }
-        throw new ValidationException("Preferred channel must be Email, SMS or Social");
+        throw new ValidationException("Preferred channel must be Email, SMS, Social or WhatsApp");
     }
 }

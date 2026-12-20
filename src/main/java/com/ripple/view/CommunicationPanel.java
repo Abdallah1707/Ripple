@@ -28,9 +28,11 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 /**
- * The Communication screen: send a message to a group and see the message log.
+ * The Communication screen: send a message to a group, remind an event's attendees,
+ * and see the message log.
  */
 public class CommunicationPanel extends JPanel implements Refreshable {
 
@@ -46,6 +48,8 @@ public class CommunicationPanel extends JPanel implements Refreshable {
     private final JTextField subjectField = new JTextField(30);
     private final JTextArea bodyArea = new JTextArea(4, 30);
     private final JLabel lengthLabel = new JLabel();
+    private final JComboBox<Event> reminderEventBox = new JComboBox<>();
+    private final JComboBox<ContactChannel> reminderChannelBox = new JComboBox<>(ContactChannel.values());
     private final DefaultTableModel tableModel;
 
     /** Builds the screen. */
@@ -57,7 +61,10 @@ public class CommunicationPanel extends JPanel implements Refreshable {
         this.statusBar = statusBar;
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
-        add(buildForm(), BorderLayout.NORTH);
+        JPanel forms = new JPanel(new BorderLayout(0, 8));
+        forms.add(buildForm(), BorderLayout.CENTER);
+        forms.add(buildReminderForm(), BorderLayout.SOUTH);
+        add(forms, BorderLayout.NORTH);
 
         tableModel = new DefaultTableModel(
                 new String[]{"Sent at", "Channel", "Recipient", "Subject", "Message", "Status"}, 0) {
@@ -115,16 +122,37 @@ public class CommunicationPanel extends JPanel implements Refreshable {
         channelBox.setToolTipText("SMS messages are limited to "
                 + communicationController.getMessageLimit(ContactChannel.SMS) + " characters, social media "
                 + "messages to " + communicationController.getMessageLimit(ContactChannel.SOCIAL)
-                + "; only donors have a social handle");
+                + "; only donors have a social handle; WhatsApp uses the phone number");
         FormHelper.onEnter(this::send, subjectField);
         addRow(form, 6, new JLabel(), FormHelper.button("Send",
                 "Send this message to everyone in the chosen group", this::send));
 
-        JLabel simulatedNote = new JLabel("Simulated — no real email or SMS is sent.");
+        JLabel simulatedNote = new JLabel("Simulated — no real email, SMS, social media or WhatsApp message is sent.");
         simulatedNote.setForeground(new Color(180, 90, 0));
         simulatedNote.setFont(simulatedNote.getFont().deriveFont(Font.BOLD));
         addRow(form, 7, new JLabel(), simulatedNote);
         return form;
+    }
+
+    /** The event reminder form: pick an event and a channel, and every attendee is reminded. */
+    private JPanel buildReminderForm() {
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBorder(BorderFactory.createTitledBorder("Remind an event's attendees"));
+        reminderEventBox.setToolTipText("Only events that are not over yet can get a reminder");
+        reminderChannelBox.setToolTipText("The reminder has the event's name, date and location");
+        addRow(form, 0, new JLabel("Event"), reminderEventBox);
+        addRow(form, 1, new JLabel("Channel"), reminderChannelBox);
+        addRow(form, 2, new JLabel(), FormHelper.button("Send reminder",
+                "Send the event's name, date and location to all its attendees", this::sendReminder));
+        return form;
+    }
+
+    private void sendReminder() {
+        Event event = (Event) reminderEventBox.getSelectedItem();
+        ContactChannel channel = (ContactChannel) reminderChannelBox.getSelectedItem();
+        statusBar.showResult(communicationController.sendReminder(event == null ? null : event.getId(),
+                channel == null ? null : channel.name()));
+        refresh(); // the reminders are in the log
     }
 
     /** Adds a label and field row. */
@@ -167,17 +195,24 @@ public class CommunicationPanel extends JPanel implements Refreshable {
         refresh(); // skipped messages are logged too
     }
 
+    /** Puts the events in a box and keeps the old selection. */
+    private static void fillEvents(JComboBox<Event> box, List<Event> events) {
+        Event selected = (Event) box.getSelectedItem();
+        box.removeAllItems();
+        for (Event event : events) {
+            box.addItem(event);
+            if (selected != null && event.getId() == selected.getId()) {
+                box.setSelectedItem(event);
+            }
+        }
+    }
+
     /** Reloads the events and message log. */
     @Override
     public void refresh() {
-        Event selectedEvent = (Event) eventBox.getSelectedItem();
-        eventBox.removeAllItems();
-        for (Event event : eventController.listEvents()) {
-            eventBox.addItem(event);
-            if (selectedEvent != null && event.getId() == selectedEvent.getId()) {
-                eventBox.setSelectedItem(event); // keep the old selection
-            }
-        }
+        List<Event> events = eventController.listEvents();
+        fillEvents(eventBox, events);
+        fillEvents(reminderEventBox, events);
 
         tableModel.setRowCount(0);
         for (MessageLogEntry entry : communicationController.listMessageLog()) {
