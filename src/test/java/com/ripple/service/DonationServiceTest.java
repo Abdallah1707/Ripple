@@ -142,6 +142,17 @@ class DonationServiceTest {
     }
 
     @Test
+    void whatsAppDonorNeedsAValidPhone() {
+        assertThrows(ValidationException.class,
+                () -> service.registerDonor("Omar", "omar@example.com", "", "", ContactChannel.WHATSAPP));
+        assertThrows(ValidationException.class,
+                () -> service.registerDonor("Omar", "omar@example.com", "abc", "", ContactChannel.WHATSAPP));
+
+        Donor saved = service.registerDonor("Omar", "", "01012345678", "", ContactChannel.WHATSAPP);
+        assertEquals(ContactChannel.WHATSAPP, saved.getPreferredChannel());
+    }
+
+    @Test
     void socialDonorNeedsAValidHandle() {
         assertThrows(ValidationException.class,
                 () -> service.registerDonor("Sara", "", "", "", ContactChannel.SOCIAL));

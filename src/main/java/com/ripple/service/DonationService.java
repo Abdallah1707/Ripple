@@ -131,6 +131,9 @@ public class DonationService implements DonationSubject {
         if (channel == ContactChannel.SMS && !InputValidator.isValidPhone(cleanPhone)) {
             throw new ValidationException("A valid phone number is required when the donor prefers SMS");
         }
+        if (channel == ContactChannel.WHATSAPP && !InputValidator.isValidPhone(cleanPhone)) {
+            throw new ValidationException("A valid phone number is required when the donor prefers WhatsApp");
+        }
         // handle is optional for other channels but must be valid if typed
         if (!cleanHandle.isEmpty() && !InputValidator.isValidSocialHandle(cleanHandle)) {
             throw new ValidationException("Social handle must start with @ (example: @mona_ali)");

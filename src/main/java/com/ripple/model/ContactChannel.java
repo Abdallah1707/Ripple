@@ -4,7 +4,8 @@ package com.ripple.model;
 public enum ContactChannel {
     EMAIL("email address"),
     SMS("phone number"),
-    SOCIAL("social media handle");
+    SOCIAL("social media handle"),
+    WHATSAPP("WhatsApp number");
 
     private final String addressLabel;
 

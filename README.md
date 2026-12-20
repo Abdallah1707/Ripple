@@ -69,7 +69,7 @@ The main window (`MainFrame`) has a sidebar with one button per screen. The stat
 | Volunteers | Add, edit and delete volunteers, and assign a volunteer to an event |
 | Events | Add, edit and delete events, register attendees, and see each event's attendees and volunteers. Attendees get a message when an event's date or location changes |
 | Beneficiaries | Add, edit and delete beneficiaries |
-| Communication | Send a message to a group (donors, volunteers, beneficiaries or an event's attendees) by Email, SMS or Social media, and read the message log. Sending is **simulated**, nothing is really sent |
+| Communication | Send a message to a group (donors, volunteers, beneficiaries or an event's attendees) by Email, SMS, Social media or WhatsApp, remind an event's attendees, and read the message log. Sending is **simulated**, nothing is really sent |
 | Lookup Management | Add, edit and delete Donation Types and Event Categories |
 
 ---
@@ -85,6 +85,8 @@ The main window (`MainFrame`) has a sidebar with one button per screen. The stat
 | Factory | 0.5 | Donations screen: record a donation with each method | `factory/DonationFactory.java` and its 4 subclasses | `DonationFactoryTest` |
 | Singleton | 0.5 | Dashboard "Recent activity" and `logs/ripple.log` | `logging/ApplicationLogger.java` | `ApplicationLoggerTest` |
 | Command (Phase 2) | 1 | Beneficiaries → Distributions → Record, Remove, Undo and Redo | `command/`, `service/DistributionService.java` | `DistributionControllerTest` |
+| Template Method (Phase 2) | 1 | Volunteers → Hours & certificate → *View certificate*, and a donor's tax statement | `document/OrganizationDocument.java` (`final render()`), `document/VolunteerCertificate.java`, `receipt/TaxStatement.java` | `OrganizationDocumentTest`, `VolunteerServiceTest`, `TaxStatementTest` |
+| Adapter (Phase 2) | 1 | Communication screen: send by WhatsApp, and *Remind an event's attendees*. A donor who prefers WhatsApp is thanked on WhatsApp | `communication/WhatsAppAdapter.java` wrapping `communication/WhatsAppGateway.java`, `service/ReminderService.java` | `WhatsAppAdapterTest`, `ReminderServiceTest`, `DonorNotificationObserverTest` |
 | MVC structure | 0.5 | Every screen | `view` → `controller` → `service` / `repository` / `model` ([architecture](docs/architecture.md)) | `ArchitectureRulesTest` |
 | CRUD Lookup tables | 0.5 | Lookup Management screen | `service/LookupService.java` | `LookupServiceTest` |
 | client requirements | 0.5 | See the next table | — | — |

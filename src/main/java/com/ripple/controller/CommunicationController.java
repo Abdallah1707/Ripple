@@ -15,6 +15,7 @@ import com.ripple.repository.EventRepository;
 import com.ripple.repository.MessageLogRepository;
 import com.ripple.repository.VolunteerRepository;
 import com.ripple.service.InputValidator;
+import com.ripple.service.ReminderService;
 import com.ripple.service.ValidationException;
 
 import java.util.LinkedHashSet;
@@ -35,13 +36,14 @@ public class CommunicationController {
     private final BeneficiaryRepository beneficiaryRepository;
     private final EventRepository eventRepository;
     private final MessageLogRepository messageLogRepository;
+    private final ReminderService reminderService;
 
     /** Creates the controller. */
     public CommunicationController(CommunicationService communicationService,
                                    Map<ContactChannel, CommunicationStrategy> strategies,
                                    DonorRepository donorRepository, VolunteerRepository volunteerRepository,
                                    BeneficiaryRepository beneficiaryRepository, EventRepository eventRepository,
-                                   MessageLogRepository messageLogRepository) {
+                                   MessageLogRepository messageLogRepository, ReminderService reminderService) {
         this.communicationService = communicationService;
         this.strategies = strategies;
         this.donorRepository = donorRepository;
@@ -49,6 +51,7 @@ public class CommunicationController {
         this.beneficiaryRepository = beneficiaryRepository;
         this.eventRepository = eventRepository;
         this.messageLogRepository = messageLogRepository;
+        this.reminderService = reminderService;
     }
 
     /** Sends a message to a whole group on one channel. */
@@ -78,6 +81,24 @@ public class CommunicationController {
         } catch (IllegalStateException e) {
             ApplicationLogger.getInstance().error(e.getMessage());
             return Result.fail("Could not send the message because of a database error. Details are in logs/ripple.log.");
+        }
+    }
+
+    /** Reminds all attendees of an event on one channel. */
+    public Result sendReminder(Integer eventId, String channel) {
+        try {
+            CommunicationStrategy strategy = strategies.get(parseChannel(channel));
+            List<DeliveryResult> results = reminderService.sendReminder(eventId, strategy);
+            String summary = "Reminder: " + summarize(results);
+            ApplicationLogger.getInstance().info(strategy.getChannel() + " reminder for event #" + eventId + ": "
+                    + summary);
+            boolean anySent = results.stream().anyMatch(DeliveryResult::success);
+            return anySent ? Result.ok(summary) : Result.fail(summary);
+        } catch (ValidationException e) {
+            return Result.fail(e.getMessage());
+        } catch (IllegalStateException e) {
+            ApplicationLogger.getInstance().error(e.getMessage());
+            return Result.fail("Could not send the reminder because of a database error. Details are in logs/ripple.log.");
         }
     }
 
@@ -135,6 +156,6 @@ public class CommunicationController {
                 }
             }
         }
-        throw new ValidationException("Channel must be Email, SMS or Social");
+        throw new ValidationException("Channel must be Email, SMS, Social or WhatsApp");
     }
 }

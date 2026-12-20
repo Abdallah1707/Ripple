@@ -6,6 +6,8 @@ import com.ripple.communication.EmailStrategy;
 import com.ripple.communication.MessageLogEntry;
 import com.ripple.communication.SmsStrategy;
 import com.ripple.communication.SocialMediaStrategy;
+import com.ripple.communication.WhatsAppAdapter;
+import com.ripple.communication.WhatsAppGateway;
 import com.ripple.model.Attendee;
 import com.ripple.model.Beneficiary;
 import com.ripple.model.ContactChannel;
@@ -19,6 +21,7 @@ import com.ripple.repository.EventCategoryRepository;
 import com.ripple.repository.EventRepository;
 import com.ripple.repository.MessageLogRepository;
 import com.ripple.repository.VolunteerRepository;
+import com.ripple.service.ReminderService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -51,8 +54,10 @@ class CommunicationControllerTest {
         events = new EventRepository(db);
         MessageLogRepository log = new MessageLogRepository(db);
         controller = new CommunicationController(new CommunicationService(log),
-                Map.of(ContactChannel.EMAIL, new EmailStrategy(), ContactChannel.SMS, new SmsStrategy()),
-                donors, volunteers, beneficiaries, events, log);
+                Map.of(ContactChannel.EMAIL, new EmailStrategy(), ContactChannel.SMS, new SmsStrategy(),
+                        ContactChannel.WHATSAPP, new WhatsAppAdapter(new WhatsAppGateway())),
+                donors, volunteers, beneficiaries, events, log,
+                new ReminderService(events, new CommunicationService(log), () -> LocalDate.of(2026, 12, 1)));
 
         // one donor with only email, one with only phone
         donors.insert(new Donor(0, "Mona Ali", "mona@example.com", "", ContactChannel.EMAIL));
@@ -118,6 +123,34 @@ class CommunicationControllerTest {
         Result result = controller.sendToGroup(Audience.VOLUNTEERS, null, "SMS", "Hi", "x".repeat(161));
         assertFalse(result.success());
         assertEquals("Sent 0, skipped 1 (message is longer than 160 characters)", result.message());
+    }
+
+    @Test
+    void whatsAppReachesEveryoneWithAPhoneNumber() {
+        Result result = controller.sendToGroup(Audience.DONORS, null, "WHATSAPP", "Update", "Thanks for your support");
+
+        assertEquals("Sent 1, skipped 1 (no valid WhatsApp number)", result.message());
+        assertTrue(controller.listMessageLog().stream().anyMatch(e -> e.channel() == ContactChannel.WHATSAPP
+                && e.recipient().equals("Omar Samy <01012345678>") && e.status().equals("SIMULATED")));
+    }
+
+    @Test
+    void aReminderGoesToTheEventsAttendeesOnTheChosenChannel() {
+        Result result = controller.sendReminder(eventId, "EMAIL");
+
+        assertTrue(result.success());
+        assertEquals("Reminder: Sent 1, skipped 0", result.message());
+        MessageLogEntry entry = controller.listMessageLog().get(0);
+        assertEquals("Laila <laila@example.com>", entry.recipient());
+        assertEquals("Reminder: Winter drive", entry.subject());
+        assertEquals("Reminder: Winter drive is on 2026-12-15 at Cairo. See you there! - Ripple", entry.body());
+    }
+
+    @Test
+    void aReminderNeedsAnEventAndAKnownChannel() {
+        assertEquals("Choose an event to send a reminder for", controller.sendReminder(null, "EMAIL").message());
+        assertFalse(controller.sendReminder(eventId, "FAX").success());
+        assertTrue(controller.listMessageLog().isEmpty());
     }
 
     @Test
