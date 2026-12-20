@@ -538,6 +538,9 @@ namespace repository {
         +findAll() List~Donation~
         +count() int
         +totalValue() double
+        +countInYear(int year) int
+        +totalValueInYear(int year) double
+        +totalValueByTypeInYear(int year) Map~String, Double~
     }
     class ReceiptRepository {
         +save(int donationId, String content) void
@@ -557,6 +560,7 @@ namespace repository {
         +insert(VolunteerHours entry) VolunteerHours
         +findByVolunteer(int volunteerId) List~VolunteerHours~
         +totalHours(int volunteerId) double
+        +totalHoursInYear(int year) double
         +findEventNames(int volunteerId) List~String~
     }
     class EventRepository {
@@ -566,6 +570,7 @@ namespace repository {
         +update(Event event) void
         +delete(int id) void
         +count() int
+        +countInYear(int year) int
         +addAttendee(Attendee attendee) Attendee
         +findAttendees(int eventId) List~Attendee~
     }
@@ -581,6 +586,9 @@ namespace repository {
         +findAll() List~Distribution~
         +insert(Distribution distribution) Distribution
         +delete(int id) Distribution
+        +countInYear(int year) int
+        +totalValueInYear(int year) double
+        +beneficiariesHelpedInYear(int year) int
     }
     class MessageLogRepository {
         +save(ContactChannel channel, Message message, DeliveryResult result) void
@@ -1102,6 +1110,7 @@ StatusBar ..> Result
 | `DonorRepository`, `DonationRepository`, `ReceiptRepository`, `VolunteerRepository`, `EventRepository`, `BeneficiaryRepository`, `MessageLogRepository` | SQL for each table group. `DonationRepository` uses the creator for each row's method to rebuild the right subclass. |
 | `DistributionRepository` | Reads, inserts and deletes distribution rows. Can restore the original row id. |
 | `VolunteerHoursRepository` | Saves a volunteer's hours, lists them, adds them up and finds the events they worked at. |
+| Year figures for the report | `DonationRepository`, `EventRepository`, `DistributionRepository` and `VolunteerHoursRepository` each have `...InYear(year)` methods that count or add up one calendar year. `ImpactReportFacade` is their only caller. |
 
 ### `com.ripple.service` — business rules (Model)
 | Class | Responsibility |

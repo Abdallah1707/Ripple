@@ -122,6 +122,21 @@ public class EventRepository {
         }
     }
 
+    /** Number of events held in a year. */
+    public int countInYear(int year) {
+        String sql = "SELECT COUNT(*) FROM events WHERE event_date >= ? AND event_date < ?";
+        try (Connection c = database.getConnection();
+             PreparedStatement statement = c.prepareStatement(sql)) {
+            statement.setString(1, LocalDate.of(year, 1, 1).toString());
+            statement.setString(2, LocalDate.of(year + 1, 1, 1).toString());
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Database error: " + e.getMessage(), e);
+        }
+    }
+
     /** Adds an attendee to an event and sets its id. */
     public Attendee addAttendee(Attendee attendee) {
         String sql = "INSERT INTO attendees (event_id, name, email, phone) VALUES (?, ?, ?, ?)";

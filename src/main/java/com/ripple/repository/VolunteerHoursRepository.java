@@ -86,6 +86,21 @@ public class VolunteerHoursRepository {
         }
     }
 
+    /** Total hours all volunteers worked in a year. 0 if there are none. */
+    public double totalHoursInYear(int year) {
+        String sql = "SELECT COALESCE(SUM(hours), 0) FROM volunteer_hours WHERE work_date >= ? AND work_date < ?";
+        try (Connection c = database.getConnection();
+             PreparedStatement statement = c.prepareStatement(sql)) {
+            statement.setString(1, LocalDate.of(year, 1, 1).toString());
+            statement.setString(2, LocalDate.of(year + 1, 1, 1).toString());
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.getDouble(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Database error: " + e.getMessage(), e);
+        }
+    }
+
     /** Names of the events this volunteer logged hours at, each once, sorted by name. */
     public List<String> findEventNames(int volunteerId) {
         String sql = "SELECT DISTINCT e.name FROM volunteer_hours h JOIN events e ON e.id = h.event_id "
