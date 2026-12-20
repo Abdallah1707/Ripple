@@ -35,6 +35,34 @@ public class DistributionRepository {
         }
     }
 
+    /** Number of distributions made in a year. */
+    public int countInYear(int year) {
+        return queryYear("SELECT COUNT(*) FROM distributions WHERE distributed_on >= ? AND distributed_on < ?",
+                year);
+    }
+
+    /** Total estimated value of the distributions made in a year. */
+    public double totalValueInYear(int year) {
+        String sql = "SELECT COALESCE(SUM(estimated_value), 0) FROM distributions "
+                + "WHERE distributed_on >= ? AND distributed_on < ?";
+        try (Connection connection = database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, LocalDate.of(year, 1, 1).toString());
+            statement.setString(2, LocalDate.of(year + 1, 1, 1).toString());
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.getDouble(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not add up the distributions", e);
+        }
+    }
+
+    /** How many different beneficiaries received something in a year. */
+    public int beneficiariesHelpedInYear(int year) {
+        return queryYear("SELECT COUNT(DISTINCT beneficiary_id) FROM distributions "
+                + "WHERE distributed_on >= ? AND distributed_on < ?", year);
+    }
+
     /** Uses a new id on the first save and the original id when restoring a row. */
     public Distribution insert(Distribution distribution) {
         String sql = """
@@ -74,6 +102,20 @@ public class DistributionRepository {
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Could not remove the distribution", e);
+        }
+    }
+
+    /** Runs a count query whose two parameters are the first day of the year and of the next year. */
+    private int queryYear(String sql, int year) {
+        try (Connection connection = database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, LocalDate.of(year, 1, 1).toString());
+            statement.setString(2, LocalDate.of(year + 1, 1, 1).toString());
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not count the distributions", e);
         }
     }
 

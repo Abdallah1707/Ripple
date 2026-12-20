@@ -87,6 +87,7 @@ The main window (`MainFrame`) has a sidebar with one button per screen. The stat
 | Command (Phase 2) | 1 | Beneficiaries → Distributions → Record, Remove, Undo and Redo | `command/`, `service/DistributionService.java` | `DistributionControllerTest` |
 | Template Method (Phase 2) | 1 | Volunteers → Hours & certificate → *View certificate*, and a donor's tax statement | `document/OrganizationDocument.java` (`final render()`), `document/VolunteerCertificate.java`, `receipt/TaxStatement.java` | `OrganizationDocumentTest`, `VolunteerServiceTest`, `TaxStatementTest` |
 | Adapter (Phase 2) | 1 | Communication screen: send by WhatsApp, and *Remind an event's attendees*. A donor who prefers WhatsApp is thanked on WhatsApp | `communication/WhatsAppAdapter.java` wrapping `communication/WhatsAppGateway.java`, `service/ReminderService.java` | `WhatsAppAdapterTest`, `ReminderServiceTest`, `DonorNotificationObserverTest` |
+| Facade (Phase 2) | 1 | Reports → choose a year → *Build report*, then add a donation or distribution and build it again | `facade/ImpactReportFacade.java`, `facade/ImpactReport.java`, `controller/ReportController.java`, `view/ReportsPanel.java` | `ImpactReportFacadeTest`, `ReportControllerTest` |
 | MVC structure | 0.5 | Every screen | `view` → `controller` → `service` / `repository` / `model` ([architecture](docs/architecture.md)) | `ArchitectureRulesTest` |
 | CRUD Lookup tables | 0.5 | Lookup Management screen | `service/LookupService.java` | `LookupServiceTest` |
 | client requirements | 0.5 | See the next table | — | — |

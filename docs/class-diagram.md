@@ -538,6 +538,9 @@ namespace repository {
         +findAll() List~Donation~
         +count() int
         +totalValue() double
+        +countInYear(int year) int
+        +totalValueInYear(int year) double
+        +totalValueByTypeInYear(int year) Map~String, Double~
     }
     class ReceiptRepository {
         +save(int donationId, String content) void
@@ -557,6 +560,7 @@ namespace repository {
         +insert(VolunteerHours entry) VolunteerHours
         +findByVolunteer(int volunteerId) List~VolunteerHours~
         +totalHours(int volunteerId) double
+        +totalHoursInYear(int year) double
         +findEventNames(int volunteerId) List~String~
     }
     class EventRepository {
@@ -566,6 +570,7 @@ namespace repository {
         +update(Event event) void
         +delete(int id) void
         +count() int
+        +countInYear(int year) int
         +addAttendee(Attendee attendee) Attendee
         +findAttendees(int eventId) List~Attendee~
     }
@@ -581,6 +586,9 @@ namespace repository {
         +findAll() List~Distribution~
         +insert(Distribution distribution) Distribution
         +delete(int id) Distribution
+        +countInYear(int year) int
+        +totalValueInYear(int year) double
+        +beneficiariesHelpedInYear(int year) int
     }
     class MessageLogRepository {
         +save(ContactChannel channel, Message message, DeliveryResult result) void
@@ -662,6 +670,29 @@ namespace command {
     class RemoveDistributionCommand {
         -int id
         -Distribution removed
+    }
+}
+
+%% ===================== facade =====================
+namespace facade {
+    class ImpactReportFacade {
+        -DonationRepository donations
+        -EventRepository events
+        -DistributionRepository distributions
+        -VolunteerHoursRepository volunteerHours
+        +buildReport(int year) ImpactReport
+    }
+    class ImpactReport {
+        <<record>>
+        +int year
+        +int donationCount
+        +double donationTotal
+        +Map~String, Double~ donationValueByType
+        +int eventCount
+        +int distributionCount
+        +double distributionValue
+        +int beneficiariesHelped
+        +double volunteerHours
     }
 }
 
@@ -759,6 +790,19 @@ namespace controller {
     class DashboardController {
         +getSummary() DashboardSummary
     }
+    class ReportController {
+        +int RECENT_ACTIVITY_LIMIT$
+        +int FIRST_YEAR$
+        +int LAST_YEAR$
+        +buildReport(String year) ReportOutcome
+        +recentActivity() List~String~
+    }
+    class ReportOutcome {
+        <<record>>
+        +Result result
+        +ImpactReport report
+        +fail(String message)$ ReportOutcome
+    }
 }
 
 %% ===================== view =====================
@@ -793,6 +837,9 @@ namespace view {
         +refresh() void
     }
     class CommunicationPanel {
+        +refresh() void
+    }
+    class ReportsPanel {
         +refresh() void
     }
     class LookupPanel {
@@ -962,6 +1009,7 @@ MainFrame --> "1" VolunteersPanel
 MainFrame --> "1" EventsPanel
 MainFrame --> "1" BeneficiariesPanel
 MainFrame --> "1" CommunicationPanel
+MainFrame --> "1" ReportsPanel
 MainFrame --> "1" LookupPanel
 LookupPanel *-- "2" LookupTablePanel
 DashboardPanel ..|> Refreshable
@@ -970,6 +1018,7 @@ VolunteersPanel ..|> Refreshable
 EventsPanel ..|> Refreshable
 BeneficiariesPanel ..|> Refreshable
 CommunicationPanel ..|> Refreshable
+ReportsPanel ..|> Refreshable
 LookupPanel ..|> Refreshable
 LookupTablePanel ..|> Refreshable
 DashboardPanel --> DashboardController
@@ -1013,6 +1062,17 @@ VolunteerHoursRepository ..> VolunteerHours
 Volunteer "1" -- "0..*" VolunteerHours : works
 CommunicationPanel --> CommunicationController
 CommunicationPanel --> EventController
+ReportsPanel --> ReportController
+ReportController --> "1" ImpactReportFacade
+ReportController ..> ReportOutcome : «create»
+ReportController ..> ApplicationLogger : logs reports
+ReportOutcome --> "1" Result
+ReportOutcome --> "0..1" ImpactReport
+ImpactReportFacade --> DonationRepository
+ImpactReportFacade --> EventRepository
+ImpactReportFacade --> DistributionRepository
+ImpactReportFacade --> VolunteerHoursRepository
+ImpactReportFacade ..> ImpactReport : «create»
 LookupTablePanel --> LookupController
 StatusBar ..> Result
 
@@ -1102,6 +1162,7 @@ StatusBar ..> Result
 | `DonorRepository`, `DonationRepository`, `ReceiptRepository`, `VolunteerRepository`, `EventRepository`, `BeneficiaryRepository`, `MessageLogRepository` | SQL for each table group. `DonationRepository` uses the creator for each row's method to rebuild the right subclass. |
 | `DistributionRepository` | Reads, inserts and deletes distribution rows. Can restore the original row id. |
 | `VolunteerHoursRepository` | Saves a volunteer's hours, lists them, adds them up and finds the events they worked at. |
+| Year figures for the report | `DonationRepository`, `EventRepository`, `DistributionRepository` and `VolunteerHoursRepository` each have `...InYear(year)` methods that count or add up one calendar year. `ImpactReportFacade` is their only caller. |
 
 ### `com.ripple.service` — business rules (Model)
 | Class | Responsibility |
@@ -1128,11 +1189,19 @@ StatusBar ..> Result
 | `RemoveDistributionCommand` | Removes a distribution and remembers the deleted row so it can restore it on undo. |
 | `CommandHistory` | Invokes commands and manages the undo and redo stacks. |
 
+### `com.ripple.facade` — Facade pattern
+| Class | Responsibility |
+|---|---|
+| `ImpactReportFacade` | The Facade. `buildReport(year)` asks the donation, event, distribution and volunteer-hours repositories for their figures and combines them. Collects only; the rules stay in the services. |
+| `ImpactReport` | The result: one year's counts, values, donation value per type, beneficiaries helped and volunteer hours. |
+
 ### `com.ripple.controller` — Controllers
 | Class | Responsibility |
 |---|---|
 | `LookupController`, `DonationController`, `VolunteerController`, `EventController`, `BeneficiaryController`, `CommunicationController`, `DashboardController` | One per screen. Parse UI strings, call services/repositories, turn exceptions into `Result`. |
 | `DistributionController` | Parses the distribution form and sends commands to the history. |
+| `ReportController` | The Facade's client. Checks that the user is an Admin and that the year is valid, makes one call to `ImpactReportFacade`, and turns the outcome into a `Result`. |
+| `ReportOutcome` | A `Result` plus the `ImpactReport` (none when the request failed). |
 | `Result` | Success flag + message for the status bar (CR6). |
 | `DashboardSummary` | Numbers and recent activity for the Dashboard. |
 | `LookupKind`, `Audience` | Which lookup table / which recipient group the user picked. |
@@ -1143,6 +1212,7 @@ StatusBar ..> Result
 | `MainFrame` | `extends JFrame`. The **User Control Panel**: sidebar, `CardLayout` content area, status bar. |
 | `DashboardPanel`, `DonationsPanel`, `VolunteersPanel`, `EventsPanel`, `BeneficiariesPanel`, `CommunicationPanel`, `LookupPanel` | `extends JPanel`. One screen each. |
 | `DistributionsPanel` | Displays distribution records, the form and the four command buttons inside the Beneficiaries screen. |
+| `ReportsPanel` | `extends JPanel`. The Reports screen: year chooser, *Build report* button, the figures, donation value by type and recent activity. |
 | `LookupTablePanel` | `extends JPanel`. Reusable list/add/edit/delete table, used once per `LookupKind`. |
 | `StatusBar` | `extends JLabel`. Shows a `Result` in green or red. |
 | `Refreshable` | Implemented by every screen so `MainFrame` can reload data when a screen is shown. |
@@ -1801,3 +1871,63 @@ WhatsAppAdapter --> "1" WhatsAppGateway : adaptee
 - **How Ripple solves it:** `WhatsAppAdapter` implements the interface Ripple expects and holds the gateway. It translates each call and each answer. To Ripple it is just one more channel.
 - **Why not change `CommunicationService`:** adding `if (channel == WHATSAPP) gateway.pushText(...)` would put one vendor's details in the class every channel shares, and it would break again with the next vendor. With the adapter, the outside code and `CommunicationService` both stay as they are.
 - **Adapter or Strategy:** `WhatsAppAdapter` is also one of the strategies, because it implements `CommunicationStrategy`. The Strategy pattern lets the screen swap channels. The Adapter pattern is how this one channel can use code with a different interface.
+
+---
+
+### 5.10 Facade — the yearly impact report
+
+**Roles:** Facade = `ImpactReportFacade` · Subsystems = the donation, event, distribution and volunteer-hours repositories · Result = `ImpactReport` · Client = `ReportController`.
+
+```mermaid
+classDiagram
+direction LR
+class ReportController {
+    +buildReport(String year) ReportOutcome
+}
+class ImpactReportFacade {
+    <<Facade>>
+    +buildReport(int year) ImpactReport
+}
+class ImpactReport {
+    <<record>>
+}
+class DonationRepository {
+    <<Subsystem>>
+    +countInYear(int year) int
+    +totalValueInYear(int year) double
+    +totalValueByTypeInYear(int year) Map~String, Double~
+}
+class EventRepository {
+    <<Subsystem>>
+    +countInYear(int year) int
+}
+class DistributionRepository {
+    <<Subsystem>>
+    +countInYear(int year) int
+    +totalValueInYear(int year) double
+    +beneficiariesHelpedInYear(int year) int
+}
+class VolunteerHoursRepository {
+    <<Subsystem>>
+    +totalHoursInYear(int year) double
+}
+ReportController --> "1" ImpactReportFacade : one call
+ImpactReportFacade --> DonationRepository
+ImpactReportFacade --> EventRepository
+ImpactReportFacade --> DistributionRepository
+ImpactReportFacade --> VolunteerHoursRepository
+ImpactReportFacade ..> ImpactReport : «create»
+```
+
+**How it works:** `ReportController` checks that the user is an Admin and that the year is valid, then calls `buildReport(year)` once. The facade asks the four repositories for that year's figures and returns them in one `ImpactReport`. The screen and the controller never see the repositories.
+
+- **In the code:** [ImpactReportFacade.java](../src/main/java/com/ripple/facade/ImpactReportFacade.java), [ImpactReport.java](../src/main/java/com/ripple/facade/ImpactReport.java), [ReportController.java](../src/main/java/com/ripple/controller/ReportController.java), [ReportsPanel.java](../src/main/java/com/ripple/view/ReportsPanel.java).
+- **Demo:** Reports → *Build report* for this year. Add a donation, a distribution and some volunteer hours, then build it again: the numbers change. The controller makes one call to the facade.
+- **Test:** `ImpactReportFacadeTest` (known year, other years not counted, empty year gives zeros, new data shows up) and `ReportControllerTest` (Admin only, bad year, one call to the facade).
+
+**Presentation note**
+
+- **Problem:** the yearly report needs figures from donations, events, distributions and volunteer hours. If the screen or the controller asked each repository itself, it would depend on all of them and every new figure would change it.
+- **How Ripple solves it:** `ImpactReportFacade` is the one class that talks to those repositories. The controller gives it a year and gets back one `ImpactReport`. The facade only collects and combines; the rules stay in the services.
+- **Why not just call the repositories from the controller:** the controller would have to know four classes and how to combine them, and the same code would be copied into any other screen that wants a report.
+- **Facade or Adapter:** an Adapter changes an interface into one we already expect (`WhatsAppAdapter`). A Facade gives a simpler interface to many classes.

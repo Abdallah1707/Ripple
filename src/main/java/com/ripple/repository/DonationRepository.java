@@ -19,7 +19,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -135,6 +137,64 @@ public class DonationRepository {
              Statement statement = c.createStatement();
              ResultSet rows = statement.executeQuery(sql)) {
             return rows.getDouble(1);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Database error: " + e.getMessage(), e);
+        }
+    }
+
+    /** Number of donations made in a year. */
+    public int countInYear(int year) {
+        String sql = "SELECT COUNT(*) FROM donations WHERE created_at >= ? AND created_at < ?";
+        try (Connection c = database.getConnection();
+             PreparedStatement statement = c.prepareStatement(sql)) {
+            statement.setString(1, LocalDate.of(year, 1, 1).toString());
+            statement.setString(2, LocalDate.of(year + 1, 1, 1).toString());
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Database error: " + e.getMessage(), e);
+        }
+    }
+
+    /** Total value of the donations made in a year in EGP. */
+    public double totalValueInYear(int year) {
+        String sql = "SELECT COALESCE(SUM(CASE WHEN method = 'IN_KIND' THEN estimated_value ELSE amount END), 0) "
+                + "FROM donations WHERE created_at >= ? AND created_at < ?";
+        try (Connection c = database.getConnection();
+             PreparedStatement statement = c.prepareStatement(sql)) {
+            statement.setString(1, LocalDate.of(year, 1, 1).toString());
+            statement.setString(2, LocalDate.of(year + 1, 1, 1).toString());
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.getDouble(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Database error: " + e.getMessage(), e);
+        }
+    }
+
+    /** Value of the donations made in a year for every donation type, sorted by type name. */
+    public Map<String, Double> totalValueByTypeInYear(int year) {
+        String sql = """
+                SELECT t.name,
+                       COALESCE(SUM(CASE WHEN d.method = 'IN_KIND' THEN d.estimated_value ELSE d.amount END), 0)
+                FROM donation_types t
+                LEFT JOIN donations d ON d.donation_type_id = t.id
+                     AND d.created_at >= ? AND d.created_at < ?
+                GROUP BY t.id, t.name
+                ORDER BY t.name COLLATE NOCASE
+                """;
+        try (Connection c = database.getConnection();
+             PreparedStatement statement = c.prepareStatement(sql)) {
+            statement.setString(1, LocalDate.of(year, 1, 1).toString());
+            statement.setString(2, LocalDate.of(year + 1, 1, 1).toString());
+            try (ResultSet rows = statement.executeQuery()) {
+                Map<String, Double> result = new LinkedHashMap<>();
+                while (rows.next()) {
+                    result.put(rows.getString(1), rows.getDouble(2));
+                }
+                return result;
+            }
         } catch (SQLException e) {
             throw new IllegalStateException("Database error: " + e.getMessage(), e);
         }
