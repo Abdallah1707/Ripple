@@ -206,6 +206,15 @@ namespace model {
         +LocalDate distributedOn
         +String outcome
     }
+        class VolunteerHours {
+        <<record>>
+        +int id
+        +int volunteerId
+        +Integer eventId
+        +LocalDate workDate
+        +double hours
+        +String notes
+    }
 }
 
 %% ===================== extras =====================
@@ -354,9 +363,37 @@ namespace receipt {
         +render() String
     }
     class TaxStatement {
+        <<Concrete Class>>
         -int year
         +getTotalDeductible() double
+        #title() String
+        #recipient() String
+        #body() String
+        #summary() String
+    }
+}
+
+%% ===================== document =====================
+namespace document {
+    class OrganizationDocument {
+        <<abstract>>
         +render() String
+        #title() String
+        #recipient() String
+        #body() String
+        #summary() String
+        #footer() String
+    }
+    class VolunteerCertificate {
+        <<Concrete Class>>
+        -double totalHours
+        -List~String~ eventNames
+        -LocalDate issuedOn
+        #title() String
+        #recipient() String
+        #body() String
+        #summary() String
+        #footer() String
     }
 }
 
@@ -487,6 +524,7 @@ namespace repository {
         +findByDonationId(int donationId) Optional~String~
     }
     class VolunteerRepository {
+        +findById(int id) Optional~Volunteer~
         +findAll() List~Volunteer~
         +insert(Volunteer volunteer) Volunteer
         +update(Volunteer volunteer) void
@@ -494,6 +532,12 @@ namespace repository {
         +count() int
         +assignToEvent(int volunteerId, int eventId) void
         +findByEvent(int eventId) List~Volunteer~
+    }
+    class VolunteerHoursRepository {
+        +insert(VolunteerHours entry) VolunteerHours
+        +findByVolunteer(int volunteerId) List~VolunteerHours~
+        +totalHours(int volunteerId) double
+        +findEventNames(int volunteerId) List~String~
     }
     class EventRepository {
         +findAll() List~Event~
@@ -563,6 +607,12 @@ namespace service {
         +listDistributions() List~Distribution~
         +record(Distribution distribution) Distribution
         +remove(int id) Distribution
+    }
+    class VolunteerService {
+        +logHours(int volunteerId, Integer eventId, double amount, LocalDate date, String notes) VolunteerHours
+        +listHours(int volunteerId) List~VolunteerHours~
+        +totalHours(int volunteerId) double
+        +buildCertificate(int volunteerId) VolunteerCertificate
     }
 }
 
@@ -649,7 +699,11 @@ namespace controller {
         +listVolunteers() List~Volunteer~
         +saveVolunteer(Integer id, String name, String email, String phone, String skills, String availability) Result
         +deleteVolunteer(int id) Result
-        +assignToEvent(int volunteerId, int eventId) Result
+        +assignToEvent(int volunteerId, int eventId) 
+        +listHours(int volunteerId) List~VolunteerHours~
+        +totalHours(int volunteerId) double
+        +logHours(int volunteerId, int eventId, String hours, String date, String notes) Result
+        +getCertificate(int volunteerId) Result
     }
     class EventController {
         +listEvents() List~Event~
@@ -913,6 +967,19 @@ DistributionService --> BeneficiaryRepository
 DistributionRepository --> Database
 DistributionRepository ..> Distribution
 Beneficiary "1" -- "0..*" Distribution : receives
+TaxStatement --|> OrganizationDocument
+VolunteerCertificate --|> OrganizationDocument
+VolunteerCertificate --> "1" Volunteer
+VolunteerController --> VolunteerService
+VolunteerController ..> VolunteerCertificate
+VolunteerController ..> VolunteerHours
+VolunteerService --> VolunteerRepository
+VolunteerService --> VolunteerHoursRepository
+VolunteerService --> EventRepository
+VolunteerService ..> VolunteerCertificate : «create»
+VolunteerHoursRepository --> Database
+VolunteerHoursRepository ..> VolunteerHours
+Volunteer "1" -- "0..*" VolunteerHours : works
 CommunicationPanel --> CommunicationController
 CommunicationPanel --> EventController
 LookupTablePanel --> LookupController
@@ -942,6 +1009,7 @@ StatusBar ..> Result
 | `Volunteer`, `Attendee`, `Beneficiary` | classes | `extend Person`. The people of the other modules, each adding only its own fields. |
 | `Distribution` | record | A beneficiary's item, quantity, estimated value, date and outcome. |
 | `Event` | class | An event of the Events module. |
+| `VolunteerHours` | record | One entry of volunteer work: volunteer, optional event, date, hours and notes. |
 
 ### `com.ripple.factory` — Factory Method pattern
 | Class | Kind | Responsibility |
@@ -970,7 +1038,7 @@ StatusBar ..> Result
 | `ReceiptDecorator` | abstract class | Holds a wrapped `Receipt` and delegates to it. |
 | `ThankYouMessageDecorator` | class | Appends a personal thank-you. |
 | `TaxInformationDecorator` | class | Appends the tax-deductible statement and amount. |
-| `TaxStatement` | class | Not part of the pattern: a donor's yearly tax document, listing their donations to tax-deductible types and the total deductible amount. Built by `DonationService.buildTaxStatement(...)`. |
+| `TaxStatement` | class | Not part of the Decorator pattern. It is a Template Method concrete class (extends OrganizationDocument): a donor's yearly tax document, Built by `DonationService.buildTaxStatement(...)`. |
 
 ### `com.ripple.extras` — Decorator pattern (donation extras)
 | Class | Kind | Responsibility |
@@ -1000,6 +1068,7 @@ StatusBar ..> Result
 | `DonationTypeRepository`, `EventCategoryRepository` | SQL for the two lookup tables. |
 | `DonorRepository`, `DonationRepository`, `ReceiptRepository`, `VolunteerRepository`, `EventRepository`, `BeneficiaryRepository`, `MessageLogRepository` | SQL for each table group. `DonationRepository` uses the creator for each row's method to rebuild the right subclass. |
 | `DistributionRepository` | Reads, inserts and deletes distribution rows. Can restore the original row id. |
+| `VolunteerHoursRepository` | Saves a volunteer's hours, lists them, adds them up and finds the events they worked at. |
 
 ### `com.ripple.service` — business rules (Model)
 | Class | Responsibility |
@@ -1008,7 +1077,15 @@ StatusBar ..> Result
 | `DonationService` | Registers donors, records donations through the creator for the chosen method, builds yearly tax statements, and is the Observer **Subject** for donations. |
 | `EventService` | Saves events and is the Observer **Subject** for events: notifies its observers when an event's date or location changes. |
 | `DistributionService` | The Command receiver. Checks distribution rules and saves or removes rows. |
+| `VolunteerService` | Checks the hours rules (above 0, at most 24, not in the future, volunteer and event exist) and builds a volunteer's certificate. |
 
+### `com.ripple.document` — Template Method pattern
+| Class | Kind | Responsibility |
+|---|---|---|
+| `OrganizationDocument` | abstract class | The template: `final render()` runs `title()`, `recipient()`, `body()`, `summary()` and then the `footer()` hook, always in that order. |
+| `VolunteerCertificate` | class | Concrete class: a volunteer's name, total hours and events. Overrides the `footer()` hook with a signature line. |
+
+(`TaxStatement`, in `receipt`, is the other concrete class.)
 ### `com.ripple.command` — Command pattern
 | Class | Responsibility |
 |---|---|
@@ -1087,6 +1164,7 @@ One small diagram per design pattern (sized for a slide), cut out of the complet
 | Factory Method | 0.5 | `factory` | Each creator subclass decides which `Donation` subclass to build and validates it; new kinds need no edits | 1 |
 | Singleton | 0.5 | `logging` | Exactly one shared application log | 1 |
 | MVC | 2 | all | Keep UI, coordination and business rules apart | all, checked in 6 |
+| Template Method | 1 | `document`, `receipt` | Certificates and tax statements share one document layout; each only writes its own parts | 3 |
 ### 5.1 Strategy — communication channels
 
 **Roles:** Strategy = `CommunicationStrategy` · Concrete strategies = `EmailStrategy`, `SmsStrategy`, `SocialMediaStrategy` · Context = `CommunicationService` · Clients = `CommunicationController`, `DonorNotificationObserver`.
@@ -1595,3 +1673,46 @@ RemoveDistributionCommand --> DistributionService
 ```
 
 `CommandHistory` moves an action between stacks after it succeeds. The record command remembers the saved id. The remove command remembers the deleted row and restores it with the same id, so undoing the earlier record command can still find that row.
+
+---
+
+### 5.8 Template Method — volunteer certificates and tax statements
+
+```mermaid
+classDiagram
+direction TB
+class OrganizationDocument {
+    <<abstract>>
+    +render() String
+    #title() String
+    #recipient() String
+    #body() String
+    #summary() String
+    #footer() String
+}
+class VolunteerCertificate {
+    #title() String
+    #recipient() String
+    #body() String
+    #summary() String
+    #footer() String
+}
+class TaxStatement {
+    #title() String
+    #recipient() String
+    #body() String
+    #summary() String
+}
+VolunteerCertificate --|> OrganizationDocument
+TaxStatement --|> OrganizationDocument
+```
+
+- **In the code:** `document/OrganizationDocument.java` (`final render()`), `document/VolunteerCertificate.java`, `receipt/TaxStatement.java`.
+- **Demo:** Volunteers → *Hours & certificate* → log 3 and 5 hours → *View certificate* (total 8). Then Donations → *Donors* → tax statement. Both come from the same `render()`.
+- **Test:** `OrganizationDocumentTest` (step order, optional footer, `render()` is final), `VolunteerServiceTest`, `TaxStatementTest`.
+
+**Presentation note**
+
+- **Problem:** a certificate and a tax statement are both "title, who it's for, main content, closing figure". Copying that layout into each class lets them drift apart.
+- **How Ripple solves it:** `OrganizationDocument.render()` is `final` and fixes the order. Subclasses only write the steps. `footer()` is a hook that is empty unless a subclass overrides it (the certificate adds a signature line).
+- **Why not Strategy:** Template Method changes single steps by inheritance and keeps the order fixed. Strategy swaps a whole algorithm by composition.
