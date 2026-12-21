@@ -1,7 +1,5 @@
 package com.ripple.view;
 
-import com.ripple.controller.Result;
-
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -20,6 +18,7 @@ import java.awt.Font;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The main window: sidebar on the left, the current screen in the middle,
@@ -42,7 +41,11 @@ public class MainFrame extends JFrame {
    private static final List<String> SCREEN_NAMES =
         List.of(DASHBOARD, DONATIONS, VOLUNTEERS, EVENTS,
                 BENEFICIARIES, COMMUNICATION, LOOKUPS, USERS, REPORTS);
+    /** Screens only an Admin gets. */
+    private static final Set<String> ADMIN_SCREENS = Set.of(USERS, REPORTS);
                 
+    /** The screens in this window's sidebar. */
+    private final List<String> screenNames;
     private final CardLayout cards = new CardLayout();
     private final JPanel content = new JPanel(cards);
     private final StatusBar statusBar = new StatusBar();
@@ -52,9 +55,14 @@ public class MainFrame extends JFrame {
     private final Map<String, Refreshable> screens = new HashMap<>();
     private String currentScreen;
 
-    /** Builds the empty window. Screens are added by Main. */
-    public MainFrame() {
+    /**
+     * Builds the empty window. Screens are added by Main.
+     *
+     * @param admin true to show the Admin screens in the sidebar
+     */
+    public MainFrame(boolean admin) {
         super("Ripple — NGO Management System");
+        screenNames = screensFor(admin);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(1000, 650));
 
@@ -64,9 +72,16 @@ public class MainFrame extends JFrame {
         add(statusBar, BorderLayout.SOUTH);
 
         showScreen(DASHBOARD);
-        statusBar.showResult(Result.ok("Ripple started."));
         pack();
         setLocationRelativeTo(null); // center on screen
+    }
+
+    /**
+     * The screens a role gets, in sidebar order. Hiding a button isn't security:
+     * the proxy and ReportController still check every request.
+     */
+    static List<String> screensFor(boolean admin) {
+        return SCREEN_NAMES.stream().filter(name -> admin || !ADMIN_SCREENS.contains(name)).toList();
     }
 
     /** The sidebar with one button per screen. */
@@ -87,7 +102,7 @@ public class MainFrame extends JFrame {
 
         // only one button pressed at a time
         ButtonGroup group = new ButtonGroup();
-        for (String name : SCREEN_NAMES) {
+        for (String name : screenNames) {
             JToggleButton button = new JToggleButton(name);
             button.setAlignmentX(Component.LEFT_ALIGNMENT);
             button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
@@ -107,7 +122,7 @@ public class MainFrame extends JFrame {
      * Refreshable screens reload every time they're opened.
      */
     public void addScreen(String name, JPanel screen) {
-        if (!SCREEN_NAMES.contains(name)) {
+        if (!screenNames.contains(name)) {
             throw new IllegalArgumentException("Unknown screen: " + name);
         }
         JPanel old = cardsByName.put(name, screen);

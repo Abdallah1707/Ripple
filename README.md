@@ -46,6 +46,18 @@ java -jar target/ripple.jar
 
 On first run the app creates `data/ripple.db` (the database, with some starting lookup data) and `logs/ripple.log` (the activity log) in the folder you start it from. Delete `data/ripple.db` to start over with an empty database.
 
+### Logging in
+
+When there are no users yet, the app creates one Admin account:
+
+| Username | Password |
+|---|---|
+| `admin` | `admin123` |
+
+> **Demo only.** Everyone who reads this file knows the password, so change it before you use Ripple with real data.
+
+An **Admin** sees every screen. **Staff** don't see Users and Reports.
+
 ### Configuration
 
 There is only one setting, and it is optional:

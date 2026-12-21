@@ -865,6 +865,9 @@ namespace controller {
         +ImpactReport report
         +fail(String message)$ ReportOutcome
     }
+    class LoginController {
+        +logIn(String username, char[] password) Result
+    }
     class UserController {
         +listUsers() List~User~
         +addUser(String username, char[] password, UserRole role) Result
@@ -882,6 +885,9 @@ namespace view {
     }
     class StatusBar {
         +showResult(Result result) void
+    }
+    class LoginDialog {
+        +showAndWait() Result
     }
     class MainFrame {
         +addScreen(String name, JPanel screen) void
@@ -1085,12 +1091,18 @@ VolunteerController ..> Result
 EventController ..> Result
 BeneficiaryController ..> Result
 CommunicationController ..> Result
+LoginController --> "1" AuthenticationService
+LoginController --> "1" Session
+LoginController ..> Result
+LoginController ..> ApplicationLogger : logs logins
 UserController --> "1" UserManagement
 UserController --> "1" Session
 UserController ..> Result
 UserController ..> ApplicationLogger : logs errors
 
 %% ---------- views ----------
+LoginDialog --> "1" LoginController
+LoginDialog *-- "1" StatusBar
 MainFrame *-- "1" StatusBar
 MainFrame --> "1" DashboardPanel
 MainFrame --> "1" DonationsPanel
@@ -1304,6 +1316,7 @@ StatusBar ..> Result
 | `DistributionController` | Parses the distribution form and sends commands to the history. |
 | `ReportController` | The Facade's client. Checks that the user is an Admin and that the year is valid, makes one call to `ImpactReportFacade`, and turns the outcome into a `Result`. |
 | `ReportOutcome` | A `Result` plus the `ImpactReport` (none when the request failed). |
+| `LoginController` | Checks a login through `AuthenticationService` and saves the user in the `Session`. |
 | `UserController` | The Proxy's client. Turns the Users screen's actions into `Result`s, and updates the `Session` when Admins change themselves. |
 | `Result` | Success flag + message for the status bar (CR6). |
 | `DashboardSummary` | Numbers and recent activity for the Dashboard. |
@@ -1312,7 +1325,8 @@ StatusBar ..> Result
 ### `com.ripple.view` — Views (Swing)
 | Class | Responsibility |
 |---|---|
-| `MainFrame` | `extends JFrame`. The **User Control Panel**: sidebar, `CardLayout` content area, status bar. |
+| `LoginDialog` | `extends JDialog`. The login window, shown before `MainFrame`. Closing it closes the app. |
+| `MainFrame` | `extends JFrame`. The **User Control Panel**: sidebar, `CardLayout` content area, status bar. Staff don't get the Users and Reports buttons. |
 | `DashboardPanel`, `DonationsPanel`, `VolunteersPanel`, `EventsPanel`, `BeneficiariesPanel`, `CommunicationPanel`, `LookupPanel` | `extends JPanel`. One screen each. |
 | `DistributionsPanel` | Displays distribution records, the form and the four command buttons inside the Beneficiaries screen. |
 | `ReportsPanel` | `extends JPanel`. The Reports screen: year chooser, *Build report* button, the figures, donation value by type and recent activity. |

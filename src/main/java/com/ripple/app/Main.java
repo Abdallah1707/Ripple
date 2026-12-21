@@ -24,8 +24,10 @@ import com.ripple.controller.DashboardController;
 import com.ripple.controller.DistributionController;
 import com.ripple.controller.DonationController;
 import com.ripple.controller.EventController;
+import com.ripple.controller.LoginController;
 import com.ripple.controller.LookupController;
 import com.ripple.controller.ReportController;
+import com.ripple.controller.Result;
 import com.ripple.controller.VolunteerController;
 import com.ripple.facade.ImpactReportFacade;
 import com.ripple.factory.CashDonationFactory;
@@ -52,13 +54,18 @@ import com.ripple.repository.EventCategoryRepository;
 import com.ripple.repository.EventRepository;
 import com.ripple.repository.MessageLogRepository;
 import com.ripple.repository.ReceiptRepository;
+import com.ripple.repository.UserRepository;
 import com.ripple.repository.VolunteerHoursRepository;
 import com.ripple.repository.VolunteerRepository;
+import com.ripple.service.AuthenticationService;
 import com.ripple.service.DistributionService;
 import com.ripple.service.DonationService;
 import com.ripple.service.EventService;
 import com.ripple.service.LookupService;
+import com.ripple.service.PasswordHasher;
 import com.ripple.service.ReminderService;
+import com.ripple.service.Session;
+import com.ripple.service.UserService;
 import com.ripple.service.VolunteerService;
 import com.ripple.view.BeneficiariesPanel;
 import com.ripple.view.CommunicationPanel;
@@ -66,6 +73,7 @@ import com.ripple.view.DashboardPanel;
 import com.ripple.view.DistributionsPanel;
 import com.ripple.view.DonationsPanel;
 import com.ripple.view.EventsPanel;
+import com.ripple.view.LoginDialog;
 import com.ripple.view.LookupPanel;
 import com.ripple.view.MainFrame;
 import com.ripple.view.ReportsPanel;
@@ -98,8 +106,17 @@ public final class Main {
             System.exit(1);
             return;
         }
-        
-        // Phase 2 - Section 1: User authentication and session
+
+        // Phase 2 - Section 1: login, roles and users
+        PasswordHasher passwordHasher = new PasswordHasher();
+        UserRepository userRepository = new UserRepository(database);
+        UserService userService = new UserService(userRepository, passwordHasher);
+        userService.createDemoAdminIfNoUsers(); // so someone can log in on the first run
+        Session session = new Session();
+        LoginController loginController =
+                new LoginController(new AuthenticationService(userRepository, passwordHasher), session);
+
+        // Section 1: lookups
         LookupService<DonationType> donationTypeService =
                 new LookupService<>(new DonationTypeRepository(database), "Donation type");
         LookupService<EventCategory> eventCategoryService =
@@ -180,16 +197,23 @@ public final class Main {
         ReportController reportController = new ReportController(
                 new ImpactReportFacade(donationRepository, eventRepository, distributionRepository,
                         volunteerHoursRepository),
-                () -> true); // becomes the logged-in session's Admin check when the login section is merged
+                session::isAdmin);
 
         // log this before the window opens so it shows on the dashboard
         ApplicationLogger.getInstance().info("Ripple started");
 
         // Swing objects have to be created on the UI thread
         SwingUtilities.invokeLater(() -> {
-            MainFrame frame = new MainFrame();
+            // Phase 2 - Section 1: log in before the main window opens
+            Result login = new LoginDialog(loginController).showAndWait();
+            if (login == null) {
+                System.exit(0); // the login window was closed
+                return;
+            }
+            MainFrame frame = new MainFrame(session.isAdmin());
+            frame.getStatusBar().showResult(login);
 
-
+            if (session.isAdmin()) {
                 // Phase 2 - Section 1: Users placeholder
                 JPanel usersPlaceholder = new JPanel(new java.awt.BorderLayout());
                 usersPlaceholder.add(
@@ -203,6 +227,7 @@ public final class Main {
 
                 // Phase 2 - Section 6: Reports
                 frame.addScreen(MainFrame.REPORTS, new ReportsPanel(reportController, frame.getStatusBar()));
+            }
 
             // ---- Screens ----
             // Section 1
