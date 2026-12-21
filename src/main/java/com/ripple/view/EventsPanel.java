@@ -158,16 +158,16 @@ public class EventsPanel extends JPanel implements Refreshable {
 
     private JPanel buildEventForm() {
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Add or edit an event"));
+        form.setBorder(BorderFactory.createTitledBorder("Add or edit an event (* required)"));
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(4, 6, 4, 6);
         c.anchor = GridBagConstraints.WEST;
 
         dateField.setToolTipText("Year-month-day, e.g. 2026-12-15");
         // one field per row, two columns don't fit in the left half
-        addRow(form, c, 0, "Name:", nameField);
-        addRow(form, c, 1, "Category:", categoryBox);
-        addRow(form, c, 2, "Date (yyyy-MM-dd):", dateField);
+        addRow(form, c, 0, "Name: *", nameField);
+        addRow(form, c, 1, "Category: *", categoryBox);
+        addRow(form, c, 2, "Date (yyyy-MM-dd): *", dateField);
         addRow(form, c, 3, "Location:", locationField);
         addRow(form, c, 4, "Description:", descriptionField);
 
@@ -248,7 +248,7 @@ public class EventsPanel extends JPanel implements Refreshable {
 
         JPanel attendeeForm = new JPanel(new java.awt.GridLayout(4, 2, 4, 2));
         attendeeForm.setAlignmentX(LEFT_ALIGNMENT);
-        attendeeForm.add(new JLabel("Name:"));
+        attendeeForm.add(new JLabel("Name: *"));
         attendeeForm.add(attendeeNameField);
         attendeeForm.add(new JLabel("Email:"));
         attendeeForm.add(attendeeEmailField);

@@ -87,10 +87,10 @@ public class UsersPanel extends JPanel implements Refreshable {
         FormHelper.placeholder(passwordField, "8+ characters");
         FormHelper.onEnter(this::onAdd, usernameField, passwordField);
 
-        JPanel form = row(new JLabel("Username:"), usernameField, new JLabel("Password:"), passwordField,
+        JPanel form = row(new JLabel("Username: *"), usernameField, new JLabel("Password: *"), passwordField,
                 new JLabel("Role:"), newRoleBox,
                 FormHelper.button("Add user", "Save a new user who can log in", this::onAdd));
-        form.setBorder(BorderFactory.createTitledBorder("Add a user"));
+        form.setBorder(BorderFactory.createTitledBorder("Add a user (* required)"));
         return form;
     }
 

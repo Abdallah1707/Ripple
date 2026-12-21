@@ -101,12 +101,12 @@ public class BeneficiariesPanel extends JPanel implements Refreshable {
 
     private JPanel buildForm() {
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Add or edit a beneficiary"));
+        form.setBorder(BorderFactory.createTitledBorder("Add or edit a beneficiary (* required, and at least an email or a phone)"));
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(4, 6, 4, 6);
         c.anchor = GridBagConstraints.WEST;
 
-        addRow(form, c, 0, "Name:", nameField, "Email:", emailField);
+        addRow(form, c, 0, "Name: *", nameField, "Email:", emailField);
         addRow(form, c, 1, "Phone:", phoneField, "Address:", addressField);
         addRow(form, c, 2, "Needs:", needsField, null, null);
 

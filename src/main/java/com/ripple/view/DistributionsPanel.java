@@ -61,15 +61,15 @@ public class DistributionsPanel extends JPanel implements Refreshable {
         add(FormHelper.tableWithSearch(table), BorderLayout.CENTER);
 
         JPanel fields = new JPanel(new GridLayout(0, 2, 6, 4));
-        fields.add(new JLabel("Beneficiary:"));
+        fields.add(new JLabel("Beneficiary: *"));
         fields.add(beneficiaryBox);
-        fields.add(new JLabel("Item:"));
+        fields.add(new JLabel("Item: *"));
         fields.add(itemField);
-        fields.add(new JLabel("Quantity:"));
+        fields.add(new JLabel("Quantity: *"));
         fields.add(quantityField);
-        fields.add(new JLabel("Estimated value:"));
+        fields.add(new JLabel("Estimated value: *"));
         fields.add(valueField);
-        fields.add(new JLabel("Date (YYYY-MM-DD):"));
+        fields.add(new JLabel("Date (YYYY-MM-DD): *"));
         fields.add(dateField);
         fields.add(new JLabel("Outcome:"));
         fields.add(outcomeField);
@@ -84,7 +84,7 @@ public class DistributionsPanel extends JPanel implements Refreshable {
         buttons.add(redoButton);
 
         JPanel form = new JPanel(new BorderLayout(0, 6));
-        form.setBorder(BorderFactory.createTitledBorder("Record a distribution"));
+        form.setBorder(BorderFactory.createTitledBorder("Record a distribution (* required)"));
         form.add(fields, BorderLayout.CENTER);
         form.add(buttons, BorderLayout.SOUTH);
         add(form, BorderLayout.SOUTH);

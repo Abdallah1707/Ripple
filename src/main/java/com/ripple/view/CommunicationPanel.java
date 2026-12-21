@@ -103,15 +103,15 @@ public class CommunicationPanel extends JPanel implements Refreshable {
     /** The send form. */
     private JPanel buildForm() {
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Send a message to a group"));
+        form.setBorder(BorderFactory.createTitledBorder("Send a message to a group (* required)"));
         bodyArea.setLineWrap(true);
         bodyArea.setWrapStyleWord(true);
 
         addRow(form, 0, new JLabel("Send to"), audienceBox);
         addRow(form, 1, new JLabel("Event"), eventBox);
         addRow(form, 2, new JLabel("Channel"), channelBox);
-        addRow(form, 3, new JLabel("Subject"), subjectField);
-        addRow(form, 4, new JLabel("Message"), new JScrollPane(bodyArea));
+        addRow(form, 3, new JLabel("Subject *"), subjectField);
+        addRow(form, 4, new JLabel("Message *"), new JScrollPane(bodyArea));
         addRow(form, 5, new JLabel(), lengthLabel);
 
         FormHelper.placeholder(subjectField, "e.g. Thank you for your support");
