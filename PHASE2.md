@@ -15,8 +15,8 @@ Phase 2 adds **6 design patterns**, **admin pages** and the features the assignm
 | 2 | Command | Distributions to beneficiaries, with Undo/Redo | Sandra | Abdallah | Done |
 | 3 | Template Method | Volunteer hours and certificates | Nouran | Sandra | Done |
 | 4 | State | Event stages, tickets, attendance | Sohila | Nouran | Done |
-| 5 | Adapter | WhatsApp channel, event reminders | Habeba | Sohila | In review |
-| 6 | Facade | Impact report, Reports admin page | Mireille | Habeba | In review |
+| 5 | Adapter | WhatsApp channel, event reminders | Habeba | Sohila | Done |
+| 6 | Facade | Impact report, Reports admin page | Mireille | Habeba | Done |
 | 7 | — | Integration and oral practice | everyone | everyone | Not started |
 
 Status values: Not started, In progress, In review, Done.
