@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
@@ -28,6 +27,7 @@ import com.ripple.controller.LoginController;
 import com.ripple.controller.LookupController;
 import com.ripple.controller.ReportController;
 import com.ripple.controller.Result;
+import com.ripple.controller.UserController;
 import com.ripple.controller.VolunteerController;
 import com.ripple.facade.ImpactReportFacade;
 import com.ripple.factory.CashDonationFactory;
@@ -44,6 +44,7 @@ import com.ripple.observer.AttendeeNotificationObserver;
 import com.ripple.observer.DonationLogObserver;
 import com.ripple.observer.DonorNotificationObserver;
 import com.ripple.observer.ReceiptObserver;
+import com.ripple.proxy.UserManagementProxy;
 import com.ripple.repository.BeneficiaryRepository;
 import com.ripple.repository.Database;
 import com.ripple.repository.DistributionRepository;
@@ -77,6 +78,7 @@ import com.ripple.view.LoginDialog;
 import com.ripple.view.LookupPanel;
 import com.ripple.view.MainFrame;
 import com.ripple.view.ReportsPanel;
+import com.ripple.view.UsersPanel;
 import com.ripple.view.VolunteersPanel;
 
 /**
@@ -115,6 +117,9 @@ public final class Main {
         Session session = new Session();
         LoginController loginController =
                 new LoginController(new AuthenticationService(userRepository, passwordHasher), session);
+        // the controller only gets the proxy, never the real service
+        UserController userController =
+                new UserController(new UserManagementProxy(userService, session), session);
 
         // Section 1: lookups
         LookupService<DonationType> donationTypeService =
@@ -214,16 +219,8 @@ public final class Main {
             frame.getStatusBar().showResult(login);
 
             if (session.isAdmin()) {
-                // Phase 2 - Section 1: Users placeholder
-                JPanel usersPlaceholder = new JPanel(new java.awt.BorderLayout());
-                usersPlaceholder.add(
-                        new javax.swing.JLabel(
-                                "User Management - Coming Soon",
-                                javax.swing.SwingConstants.CENTER
-                        ),
-                        java.awt.BorderLayout.CENTER
-                );
-                frame.addScreen(MainFrame.USERS, usersPlaceholder);
+                // Phase 2 - Section 1: Users
+                frame.addScreen(MainFrame.USERS, new UsersPanel(userController, frame.getStatusBar()));
 
                 // Phase 2 - Section 6: Reports
                 frame.addScreen(MainFrame.REPORTS, new ReportsPanel(reportController, frame.getStatusBar()));

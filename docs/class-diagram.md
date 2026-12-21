@@ -917,6 +917,9 @@ namespace view {
     class ReportsPanel {
         +refresh() void
     }
+    class UsersPanel {
+        +refresh() void
+    }
     class LookupPanel {
         +refresh() void
     }
@@ -1111,6 +1114,7 @@ MainFrame --> "1" EventsPanel
 MainFrame --> "1" BeneficiariesPanel
 MainFrame --> "1" CommunicationPanel
 MainFrame --> "1" ReportsPanel
+MainFrame --> "0..1" UsersPanel : Admin only
 MainFrame --> "1" LookupPanel
 LookupPanel *-- "2" LookupTablePanel
 DashboardPanel ..|> Refreshable
@@ -1120,6 +1124,7 @@ EventsPanel ..|> Refreshable
 BeneficiariesPanel ..|> Refreshable
 CommunicationPanel ..|> Refreshable
 ReportsPanel ..|> Refreshable
+UsersPanel ..|> Refreshable
 LookupPanel ..|> Refreshable
 LookupTablePanel ..|> Refreshable
 DashboardPanel --> DashboardController
@@ -1164,6 +1169,7 @@ Volunteer "1" -- "0..*" VolunteerHours : works
 CommunicationPanel --> CommunicationController
 CommunicationPanel --> EventController
 ReportsPanel --> ReportController
+UsersPanel --> UserController
 ReportController --> "1" ImpactReportFacade
 ReportController ..> ReportOutcome : «create»
 ReportController ..> ApplicationLogger : logs reports
@@ -1330,6 +1336,7 @@ StatusBar ..> Result
 | `DashboardPanel`, `DonationsPanel`, `VolunteersPanel`, `EventsPanel`, `BeneficiariesPanel`, `CommunicationPanel`, `LookupPanel` | `extends JPanel`. One screen each. |
 | `DistributionsPanel` | Displays distribution records, the form and the four command buttons inside the Beneficiaries screen. |
 | `ReportsPanel` | `extends JPanel`. The Reports screen: year chooser, *Build report* button, the figures, donation value by type and recent activity. |
+| `UsersPanel` | `extends JPanel`. The Users screen, for Admins only: the user list, a form to add a user, and buttons to change the selected one. |
 | `LookupTablePanel` | `extends JPanel`. Reusable list/add/edit/delete table, used once per `LookupKind`. |
 | `StatusBar` | `extends JLabel`. Shows a `Result` in green or red. |
 | `Refreshable` | Implemented by every screen so `MainFrame` can reload data when a screen is shown. |
@@ -2089,7 +2096,7 @@ UserManagementProxy --> "1" Session : checks isAdmin()
 
 **How it works:** `Main` gives `UserController` a `UserManagementProxy` that wraps the real `UserService`. Every call first asks the `Session` whether an Admin is logged in. If so, the proxy passes the call on unchanged. If not, it logs the attempt and throws a `ValidationException`, which becomes a red message, and `UserService` is never called.
 
-- **In the code:** [UserManagement.java](../src/main/java/com/ripple/service/UserManagement.java), [UserManagementProxy.java](../src/main/java/com/ripple/proxy/UserManagementProxy.java), [UserService.java](../src/main/java/com/ripple/service/UserService.java), [UserController.java](../src/main/java/com/ripple/controller/UserController.java), [Session.java](../src/main/java/com/ripple/service/Session.java).
+- **In the code:** [UserManagement.java](../src/main/java/com/ripple/service/UserManagement.java), [UserManagementProxy.java](../src/main/java/com/ripple/proxy/UserManagementProxy.java), [UserService.java](../src/main/java/com/ripple/service/UserService.java), [UserController.java](../src/main/java/com/ripple/controller/UserController.java), [Session.java](../src/main/java/com/ripple/service/Session.java), [UsersPanel.java](../src/main/java/com/ripple/view/UsersPanel.java).
 - **Demo:** log in as Admin and add a Staff user. Log in as them: Users and Reports are gone from the sidebar. The proxy test shows that a Staff user is refused even without the screen.
 - **Test:** `UserManagementProxyTest` (Admin passed on, Staff and logged out refused, the real service never called, refusals logged) and `UserControllerTest`.
 

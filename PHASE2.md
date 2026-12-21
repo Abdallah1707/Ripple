@@ -11,7 +11,7 @@ Phase 2 adds **6 design patterns**, **admin pages** and the features the assignm
 | Section | Pattern | What it builds | Owner | Reviewer | Status |
 |:-:|---|---|---|---|:-:|
 | 0 | — | Shared setup | Mireille | Abdallah | Done |
-| 1 | Proxy | Login, roles, Users admin page | Abdallah | Mireille | Not started |
+| 1 | Proxy | Login, roles, Users admin page | Abdallah | Mireille | In review |
 | 2 | Command | Distributions to beneficiaries, with Undo/Redo | Sandra | Abdallah | Done |
 | 3 | Template Method | Volunteer hours and certificates | Nouran | Sandra | Done |
 | 4 | State | Event stages, tickets, attendance | Sohila | Nouran | Not started |
@@ -113,21 +113,21 @@ Status values: Not started, In progress, In review, Done.
 | Client | `UserController` |
 
 ### Steps
-- [ ] `User` and `UserRole` (ADMIN, STAFF) in `model`, and `UserRepository`.
-- [ ] `PasswordHasher`: salted PBKDF2, which is built into Java. Never save or log the plain password.
-- [ ] `Session` holds the logged-in user. Pass it through constructors; don't make it a Singleton.
-- [ ] `UserManagement`: list users, add a user, change a role, activate or deactivate, reset a password.
-- [ ] `UserService` does the real work. Rules: usernames are unique, and the last active Admin can't be deactivated or made Staff.
-- [ ] `UserManagementProxy` has the same interface. It checks the session, then passes the call on, or refuses and logs the attempt.
-- [ ] `AuthenticationService` checks the username and password. Deactivated users can't log in.
-- [ ] `LoginDialog` opens before the main window. Closing it closes the app.
-- [ ] `UsersPanel` replaces the placeholder.
-- [ ] Staff don't see **Users** or **Reports** in the sidebar. Hiding a button isn't security, so the proxy still checks every call.
-- [ ] On first run, create a demo account `admin` / `admin123`. Put it in the README and mark it as **demo only**.
+- [x] `User` and `UserRole` (ADMIN, STAFF) in `model`, and `UserRepository`.
+- [x] `PasswordHasher`: salted PBKDF2, which is built into Java. Never save or log the plain password.
+- [x] `Session` holds the logged-in user. Pass it through constructors; don't make it a Singleton.
+- [x] `UserManagement`: list users, add a user, change a role, activate or deactivate, reset a password.
+- [x] `UserService` does the real work. Rules: usernames are unique, and the last active Admin can't be deactivated or made Staff.
+- [x] `UserManagementProxy` has the same interface. It checks the session, then passes the call on, or refuses and logs the attempt.
+- [x] `AuthenticationService` checks the username and password. Deactivated users can't log in.
+- [x] `LoginDialog` opens before the main window. Closing it closes the app.
+- [x] `UsersPanel` replaces the placeholder.
+- [x] Staff don't see **Users** or **Reports** in the sidebar. Hiding a button isn't security, so the proxy still checks every call.
+- [x] On first run, create a demo account `admin` / `admin123`. Put it in the README and mark it as **demo only**.
 
 ### Tests
-- [ ] As Admin, the proxy passes the call on. As Staff or logged out, it refuses and `UserService` is never called.
-- [ ] Wrong password, deactivated user, duplicate username, last Admin.
+- [x] As Admin, the proxy passes the call on. As Staff or logged out, it refuses and `UserService` is never called.
+- [x] Wrong password, deactivated user, duplicate username, last Admin.
 
 ### Demo
 Log in as admin → add a Staff user → log in as them → Users and Reports are gone → show the proxy test where Staff is refused.
