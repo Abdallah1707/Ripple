@@ -320,7 +320,7 @@ Each bug is fixed by the owner of that section.
 ### Final checks
 - [x] All 6 sections are merged and `mvn test` passes on `main`.
 - [x] The app starts with **no** database, and also with a Phase 1 database, keeping its data.
-- [ ] `java -jar target/ripple.jar` works on a computer that didn't build it.
+- [x] `java -jar target/ripple.jar` works on a computer that didn't build it.
 - [x] No placeholder screens are left.
 
 ### Oral practice
