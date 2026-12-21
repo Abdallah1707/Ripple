@@ -17,7 +17,7 @@ Phase 2 adds **6 design patterns**, **admin pages** and the features the assignm
 | 4 | State | Event stages, tickets, attendance | Sohila | Nouran | Done |
 | 5 | Adapter | WhatsApp channel, event reminders | Habeba | Sohila | Done |
 | 6 | Facade | Impact report, Reports admin page | Mireille | Habeba | Done |
-| 7 | — | Integration and oral practice | everyone | everyone | Not started |
+| 7 | — | Integration and oral practice | everyone | everyone | In progress |
 
 Status values: Not started, In progress, In review, Done.
 
@@ -306,14 +306,14 @@ Open Reports → build this year's report → add a donation and a distribution 
 
 ### Who does what
 
-| Person | Job |
-|---|---|
-| Abdallah | Run the whole app as Staff and list anything that breaks |
-| Sandra | Update [docs/crud-matrix.md](docs/crud-matrix.md) with the new tables |
-| Nouran | Update [docs/architecture.md](docs/architecture.md): packages, data model, and replace section 8 |
-| Sohila | Run the whole app as Admin from an empty database and list anything that breaks |
-| Habeba | Finish the README: Phase 2 intro, grading table, new screenshot |
-| Mireille | Regenerate the class diagram pictures, and check that `mvn package` builds a working `ripple.jar` |
+| Person | Job | Status |
+|---|---|---|
+| Abdallah | Run the whole app as Staff and list anything that breaks | Done |
+| Sandra | Update [docs/crud-matrix.md](docs/crud-matrix.md) with the new tables | Done |
+| Nouran | Update [docs/architecture.md](docs/architecture.md): packages, data model, and replace section 8 | Done |
+| Sohila | Run the whole app as Admin from an empty database and list anything that breaks | Done |
+| Habeba | Finish the README: Phase 2 intro, grading table, new screenshot | Done |
+| Mireille | Regenerate the class diagram pictures, and check that `mvn package` builds a working `ripple.jar` | Done |
 
 Each bug is fixed by the owner of that section.
 

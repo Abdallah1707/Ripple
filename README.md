@@ -136,7 +136,7 @@ We had no real client, so these requirements are **our own assumptions**.
 |---|---|
 | [docs/class-diagram.md](docs/class-diagram.md) | The full UML class diagram, plus one small diagram per design pattern |
 | [docs/architecture.md](docs/architecture.md) | MVC layers, packages, how objects are connected, sequence diagrams and the database schema |
-| [docs/crud-matrix.md](docs/crud-matrix.md) | CRUD matrix for the Donations module |
+| [docs/crud-matrix.md](docs/crud-matrix.md) | CRUD matrix for the Donations module and the Phase 2 tables |
 
 ---
 

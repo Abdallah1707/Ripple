@@ -1,13 +1,13 @@
-# Ripple — CRUD Matrix: Donations module
+# Ripple — CRUD Matrix
 
-> Which **function** of the Donations module **C**reates, **R**eads, **U**pdates or **D**eletes which **entity**.
-> This is the one complete module required for Phase 1. The other modules use the same layers (see [architecture.md](architecture.md)).
+> Which **function** **C**reates, **R**eads, **U**pdates or **D**eletes which **entity**.
+> Sections 1 to 4 cover the Donations module, the one complete module required for Phase 1. Section 5 covers the tables added in Phase 2. Every module uses the same layers (see [architecture.md](architecture.md)).
 
 Related: [class-diagram.md](class-diagram.md) (classes and patterns) · [README](../README.md) (requirements)
 
 ---
 
-## 1. The matrix
+## 1. The Donations matrix
 
 Rows are the functions a staff member can use on the **Donations** screen (two tabs: *Donations* and *Donors*). Columns are the entities (database tables) the module touches.
 
@@ -66,3 +66,125 @@ Every function goes through the same MVC path: **View → Controller → Service
 | Receipt **C R** | `ReceiptObserverTest`, `ReceiptRepositoryTest`, `DonationControllerTest` (receipt with and without tax information) |
 | MessageLog **C** | `DonorNotificationObserverTest` |
 | F9 tax statement (Donor, Donation, DonationType **R**) | `TaxStatementTest`, `DonationServiceTest` (tax statements section), `DonationControllerTest` |
+
+---
+
+## 5. Phase 2 tables
+
+Phase 2 added three tables (`users`, `distributions`, `volunteer_hours`) and new columns on `events` (`status`) and `attendees` (`ticket_number`, `attended`). The matrices below cover the functions that use them.
+
+### 5.1 Login and Users
+
+Only an Admin can use P3 to P6. `UserManagementProxy` checks this before every call (Proxy pattern).
+
+| # | Function | User |
+|---|---|:---:|
+| P1 | First start: create the demo Admin if there are no users | **C R** |
+| P2 | Log in | **R** |
+| P3 | View the users (*Users* table) | **R** |
+| P4 | Add a user | **C R** |
+| P5 | Change a role, activate or deactivate | **R U** |
+| P6 | Reset a password | **R U** |
+| **Total** | | **C R U** |
+
+- **P4, P5 — R:** the username is checked first because it must be unique, and the active Admins are counted because the last one can't be deactivated or made Staff.
+- **No D:** users are deactivated, not deleted, so they can be activated again later.
+
+### 5.2 Distributions
+
+| # | Function (*Beneficiaries* screen) | Distribution | Beneficiary |
+|---|---|:---:|:---:|
+| P7 | View the distributions | **R** | **R** |
+| P8 | Record a distribution | **C** | **R** |
+| P9 | Remove a distribution | **D** | |
+| P10 | Undo or redo the last change | **C** or **D** | **R** |
+| P11 | Delete a beneficiary | **R** | **R D** |
+| **Total** | | **C R D** | **R D** |
+
+- **P10:** undoing a recording deletes the row, and undoing a removal puts the same row back with its old id (Command pattern). Beneficiary is only read when a row is put back.
+- **P11 — Distribution R:** a beneficiary with distributions can't be deleted.
+- **No U:** a wrong distribution is undone or removed, then recorded again.
+- Beneficiaries are also added and edited on their own tab. That was built in Phase 1 and is not repeated here.
+
+### 5.3 Volunteer hours
+
+| # | Function (*Volunteers* screen) | VolunteerHours | Volunteer | Event |
+|---|---|:---:|:---:|:---:|
+| P12 | Log hours | **C** | **R** | **R** |
+| P13 | View a volunteer's hours and total | **R** | **R** | **R** |
+| P14 | View a certificate | **R** | **R** | **R** |
+| P15 | Delete a volunteer | **D** | **R D** | |
+| **Total** | | **C R D** | **R D** | **R** |
+
+- **P12 — Event R:** only when an event is chosen, because the event is optional.
+- **P14:** the certificate is built when it is asked for and is not saved (Template Method pattern).
+- **P15 — VolunteerHours D:** the database deletes the hours together with the volunteer (`ON DELETE CASCADE`).
+
+### 5.4 Event stages, tickets and attendance
+
+Each function that changes an event first reads its saved stage, and the stage decides if the action is allowed (State pattern).
+
+| # | Function | Event | Attendee | EventVolunteer | Volunteer | VolunteerHours | MessageLog |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| P16 | Add an event (starts as Planned) | **C** | | | | | |
+| P17 | View events, with their attendees and volunteers | **R** | **R** | **R** | **R** | | |
+| P18 | Edit an event | **R U** | **R** | | | | **C** |
+| P19 | Move an event to its next stage, or cancel it | **R U** | **R** | | | | **C** |
+| P20 | Register an attendee and give them a ticket | **R** | **C** | | | | |
+| P21 | Mark attendance | **R** | **U** | | | | |
+| P22 | Assign a volunteer to an event | **R** | | **C R** | **R** | | |
+| P23 | Delete an event | **R D** | **D** | **D** | | **U** | |
+| P24 | Send an event reminder (*Communication* screen) | **R** | **R** | | | | **C** |
+| **Total** | | **C R U D** | **C R U D** | **C R D** | **R** | **U** | **C** |
+
+- **P18, P19 — Attendee R and MessageLog C:** only when the date or location changes, or the event is cancelled. An observer reads the attendees and sends the messages.
+- **P22:** Completed and Cancelled events are refused.
+- **P23:** only Planned and Open events can be deleted. The database deletes the attendees and assignments with the event. Logged hours are kept and only lose their link to the event (`ON DELETE SET NULL`).
+
+### 5.5 Impact report
+
+| # | Function (*Reports* screen, Admin only) | Donation | DonationType | Event | Attendee | Distribution | VolunteerHours |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| P25 | Build the report for a year | **R** | **R** | **R** | **R** | **R** | **R** |
+
+The report only reads. `ImpactReportFacade` collects the figures from four repositories, and nothing is saved (Facade pattern).
+
+### 5.6 Where each letter happens in the code
+
+| # | Controller | Service or pattern class | Repository |
+|---|---|---|---|
+| P1 | — (`Main`, at start) | `UserService.createDemoAdminIfNoUsers` | `UserRepository.count`, `findByUsername`, `insert` |
+| P2 | `LoginController` | `AuthenticationService.authenticate` | `UserRepository.findByUsername`, `findPasswordHash` |
+| P3 | `UserController.listUsers` | `UserManagementProxy` → `UserService` | `UserRepository.findAll` |
+| P4 | `UserController.addUser` | `UserManagementProxy` → `UserService` | `UserRepository.findByUsername`, `insert` |
+| P5 | `UserController.changeRole`, `setActive` | `UserManagementProxy` → `UserService` | `UserRepository.findById`, `countActiveAdmins`, `update` |
+| P6 | `UserController.resetPassword` | `UserManagementProxy` → `UserService` | `UserRepository.findById`, `updatePasswordHash` |
+| P7 | `DistributionController.listDistributions`, `BeneficiaryController.listBeneficiaries` | `DistributionService.listDistributions` | `DistributionRepository.findAll`, `BeneficiaryRepository.findAll` |
+| P8 | `DistributionController.recordDistribution` | `CommandHistory` → `RecordDistributionCommand` → `DistributionService.record` | `BeneficiaryRepository.exists`, `DistributionRepository.insert` |
+| P9 | `DistributionController.removeDistribution` | `CommandHistory` → `RemoveDistributionCommand` → `DistributionService.remove` | `DistributionRepository.delete` |
+| P10 | `DistributionController.undo`, `redo` | `CommandHistory.undo`, `redo` → the command | `DistributionRepository.insert` or `delete` |
+| P11 | `BeneficiaryController.deleteBeneficiary` | — | `BeneficiaryRepository.delete` |
+| P12 | `VolunteerController.logHours` | `VolunteerService.logHours` | `VolunteerRepository.findById`, `EventRepository.findById`, `VolunteerHoursRepository.insert` |
+| P13 | `VolunteerController.listHours`, `totalHours` | `VolunteerService.listHours`, `totalHours` | `VolunteerHoursRepository.findByVolunteer`, `totalHours` |
+| P14 | `VolunteerController.getCertificate` | `VolunteerService.buildCertificate` → `VolunteerCertificate` | `VolunteerRepository.findById`, `VolunteerHoursRepository.totalHours`, `findEventNames` |
+| P15 | `VolunteerController.deleteVolunteer` | — | `VolunteerRepository.delete` |
+| P16, P18 | `EventController.saveEvent` | `EventService.addEvent`, `updateEvent` | `EventRepository.insert`, `update` |
+| P17 | `EventController.listEvents`, `listAttendees`, `listVolunteers` | — | `EventRepository.findAll`, `findAttendees`, `VolunteerRepository.findByEvent` |
+| P19 | `EventController.changeStage` | `EventService.changeStage` → `EventLifecycle` | `EventRepository.changeStatus` |
+| P20 | `EventController.registerAttendee` | `EventService.registerAttendee` → `EventLifecycle` | `EventRepository.addAttendee` |
+| P21 | `EventController.markAttendance` | `EventService.markAttendance` → `EventLifecycle` | `EventRepository.markAttendance` |
+| P22 | `VolunteerController.assignToEvent` | `VolunteerService.assignToEvent` → `EventLifecycle` | `VolunteerRepository.findByEvent`, `assignToEvent` |
+| P23 | `EventController.deleteEvent` | `EventService.deleteEvent` → `EventLifecycle` | `EventRepository.delete` |
+| P24 | `CommunicationController.sendReminder` | `ReminderService.sendReminder` → `CommunicationService` | `EventRepository.findById`, `findAttendees`, `MessageLogRepository.save` |
+| P25 | `ReportController.buildReport` | `ImpactReportFacade.buildReport` | the `...InYear` methods of the donation, event, distribution and volunteer-hours repositories |
+
+### 5.7 Tests that cover Phase 2
+
+| Tables | Test |
+|---|---|
+| User | `UserRepositoryTest`, `UserServiceTest`, `AuthenticationServiceTest`, `UserManagementProxyTest`, `UserControllerTest` |
+| Distribution | `DistributionControllerTest` |
+| VolunteerHours | `VolunteerServiceTest`, `VolunteerControllerTest` |
+| Event, Attendee, EventVolunteer | `EventLifecycleTest`, `EventServiceTest`, `EventControllerTest`, `EventsPanelTest`, `VolunteerControllerTest` |
+| MessageLog (event messages) | `AttendeeNotificationObserverTest`, `ReminderServiceTest` |
+| Impact report | `ImpactReportFacadeTest`, `ReportControllerTest` |
