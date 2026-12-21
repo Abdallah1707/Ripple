@@ -12,9 +12,25 @@ public class Event {
     private final String location;
     private final String description;
 
+    private final EventStatus status;
+
+    public EventStatus getStatus() {
+        return status;
+    }
+
+    public Event withStatus(EventStatus stage) {
+        return new Event(id, name, category, eventDate, location, description, stage);
+    }
+
     /** Creates an event. */
     public Event(int id, String name, EventCategory category, LocalDate eventDate, String location,
                  String description) {
+        this(id, name, category, eventDate, location, description, EventStatus.PLANNED);
+    }
+
+    private Event(int id, String name, EventCategory category, LocalDate eventDate, String location,
+                  String description, EventStatus status) {
+        this.status = status;
         this.id = id;
         this.name = name;
         this.category = category;
