@@ -318,10 +318,10 @@ Open Reports → build this year's report → add a donation and a distribution 
 Each bug is fixed by the owner of that section.
 
 ### Final checks
-- [ ] All 6 sections are merged and `mvn test` passes on `main`.
-- [ ] The app starts with **no** database, and also with a Phase 1 database, keeping its data.
+- [x] All 6 sections are merged and `mvn test` passes on `main`.
+- [x] The app starts with **no** database, and also with a Phase 1 database, keeping its data.
 - [ ] `java -jar target/ripple.jar` works on a computer that didn't build it.
-- [ ] No placeholder screens are left.
+- [x] No placeholder screens are left.
 
 ### Oral practice
 Every student is graded on **every** item, so each owner teaches their pattern to the group. Everyone should be able to open the code for all six and answer these:
