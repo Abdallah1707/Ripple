@@ -79,7 +79,7 @@ The main window (`MainFrame`) has a sidebar with one button per screen. The stat
 | Dashboard | See the totals (donors, donations and their total value, volunteers, events, beneficiaries) and the recent activity from the log |
 | Donations | Two tabs. *Donors*: add, edit and delete donors (a donor with donations can't be deleted), and create a donor's yearly tax statement. *Donations*: record Cash, Online, In-kind or Cheque donations, mark them Urgent, Anonymous or a gift "in honor of" someone, view each donation's receipt, and turn the automatic donor thank-you on or off. This is the complete module, see its [CRUD matrix](docs/crud-matrix.md). |
 | Volunteers | Add, edit and delete volunteers, and assign a volunteer to an event |
-| Events | Add, edit and delete events, register attendees, and see each event's attendees and volunteers. Attendees get a message when an event's date or location changes |
+| Events | Open registration to issue tickets, start the event to mark attendance, then complete it to lock the record. Attendees receive simulated notifications when the date or location changes or the event is cancelled. |
 | Beneficiaries | Add, edit and delete beneficiaries |
 | Communication | Send a message to a group (donors, volunteers, beneficiaries or an event's attendees) by Email, SMS, Social media or WhatsApp, remind an event's attendees, and read the message log. Sending is **simulated**, nothing is really sent |
 | Lookup Management | Add, edit and delete Donation Types and Event Categories |
@@ -100,6 +100,7 @@ The main window (`MainFrame`) has a sidebar with one button per screen. The stat
 | Singleton | 0.5 | Dashboard "Recent activity" and `logs/ripple.log` | `logging/ApplicationLogger.java` | `ApplicationLoggerTest` |
 | Command (Phase 2) | 1 | Beneficiaries → Distributions → Record, Remove, Undo and Redo | `command/`, `service/DistributionService.java` | `DistributionControllerTest` |
 | Template Method (Phase 2) | 1 | Volunteers → Hours & certificate → *View certificate*, and a donor's tax statement | `document/OrganizationDocument.java` (`final render()`), `document/VolunteerCertificate.java`, `receipt/TaxStatement.java` | `OrganizationDocumentTest`, `VolunteerServiceTest`, `TaxStatementTest` |
+| State (Phase 2) | 1 | Events → select a Planned event → Open → register for a ticket → Start → check Attended → Complete. Cancel from Planned or Open. | `state/EventLifecycle.java`, `state/EventState.java`, `service/EventService.java` | `EventLifecycleTest`, `EventControllerTest`, `EventsPanelTest`, `AttendeeNotificationObserverTest` |
 | Adapter (Phase 2) | 1 | Communication screen: send by WhatsApp, and *Remind an event's attendees*. A donor who prefers WhatsApp is thanked on WhatsApp | `communication/WhatsAppAdapter.java` wrapping `communication/WhatsAppGateway.java`, `service/ReminderService.java` | `WhatsAppAdapterTest`, `ReminderServiceTest`, `DonorNotificationObserverTest` |
 | Facade (Phase 2) | 1 | Reports → choose a year → *Build report*, then add a donation or distribution and build it again | `facade/ImpactReportFacade.java`, `facade/ImpactReport.java`, `controller/ReportController.java`, `view/ReportsPanel.java` | `ImpactReportFacadeTest`, `ReportControllerTest` |
 | Proxy (Phase 2) | 1 | Log in as Admin → Users → add a Staff user, then log in as them: Users and Reports are gone | `proxy/UserManagementProxy.java` in front of `service/UserService.java`, both `service/UserManagement.java`; client `controller/UserController.java` | `UserManagementProxyTest`, `UserControllerTest`, `UserServiceTest` |
@@ -147,6 +148,7 @@ src/main/java/com/ripple/
   receipt/        Decorator pattern (receipts)
   extras/         Decorator pattern (donation extras: urgent, gift, anonymous)
   communication/  Strategy pattern
+  state/          State pattern for event stages, registration and attendance
   logging/        Singleton pattern
   repository/     Database code
   service/        Business rules
