@@ -148,6 +148,7 @@ public final class Main {
         // Section 4: volunteers, events, beneficiaries
         VolunteerRepository volunteerRepository = new VolunteerRepository(database);
         EventRepository eventRepository = new EventRepository(database);
+        // Phase 2 - Section 4: event stages, tickets and attendance
         EventService eventService = new EventService(eventRepository);
         BeneficiaryRepository beneficiaryRepository = new BeneficiaryRepository(database);
 

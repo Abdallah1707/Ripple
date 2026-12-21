@@ -3,6 +3,9 @@ package com.ripple.controller;
 import com.ripple.logging.ApplicationLogger;
 import com.ripple.model.Attendee;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
+import com.ripple.state.EventLifecycle;
+import com.ripple.state.EventState;
 import com.ripple.model.EventCategory;
 import com.ripple.model.Volunteer;
 import com.ripple.repository.EventRepository;
@@ -70,11 +73,12 @@ public class EventController {
     /** Deletes an event with its attendees and volunteers. */
     public Result deleteEvent(int id) {
         try {
-            String name = eventRepository.findById(id).map(Event::getName).orElse("");
-            eventRepository.delete(id);
+            String name = eventService.deleteEvent(id);
             String message = "Event '" + name + "' deleted";
             ApplicationLogger.getInstance().info(message);
             return Result.ok(message);
+        } catch (ValidationException e) {
+            return Result.fail(e.getMessage());
         } catch (IllegalStateException e) {
             ApplicationLogger.getInstance().error(e.getMessage());
             return Result.fail("Could not delete the event because of a database error. "
@@ -91,8 +95,8 @@ public class EventController {
             String cleanName = InputValidator.requireText(name, "Attendee name", 1, 100);
             Attendee attendee = new Attendee(0, eventId, cleanName, InputValidator.optionalEmail(email),
                     InputValidator.optionalPhone(phone));
-            eventRepository.addAttendee(attendee);
-            String message = "Attendee '" + cleanName + "' registered";
+            eventService.registerAttendee(attendee);
+            String message = "Attendee '" + cleanName + "' registered with ticket " + attendee.getTicketNumber();
             ApplicationLogger.getInstance().info(message);
             return Result.ok(message);
         } catch (ValidationException e) {
@@ -101,6 +105,32 @@ public class EventController {
             ApplicationLogger.getInstance().error(e.getMessage());
             return Result.fail("Could not register the attendee because of a database error. "
                     + "Details are in logs/ripple.log.");
+        }
+    }
+
+    public EventState permissions(Event event) {
+        return new EventLifecycle(event.getStatus()).current();
+    }
+
+    public Result changeStage(int id, EventStatus target) {
+        return applyChange(() -> eventService.changeStage(id, target), "Event stage changed to " + target);
+    }
+
+    public Result markAttendance(int eventId, int attendeeId, boolean attended) {
+        return applyChange(() -> eventService.markAttendance(eventId, attendeeId, attended),
+                attended ? "Attendance marked" : "Attendance cleared");
+    }
+
+    private Result applyChange(Runnable action, String message) {
+        try {
+            action.run();
+            ApplicationLogger.getInstance().info(message);
+            return Result.ok(message);
+        } catch (ValidationException e) {
+            return Result.fail(e.getMessage());
+        } catch (IllegalStateException e) {
+            ApplicationLogger.getInstance().error(e.getMessage());
+            return Result.fail("Could not save the change. Refresh and try again.");
         }
     }
 

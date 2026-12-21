@@ -11,6 +11,7 @@ import com.ripple.communication.WhatsAppGateway;
 import com.ripple.model.Attendee;
 import com.ripple.model.ContactChannel;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
 import com.ripple.repository.Database;
 import com.ripple.repository.EventCategoryRepository;
 import com.ripple.repository.EventRepository;
@@ -53,7 +54,9 @@ class ReminderServiceTest {
     }
 
     private Event event(String name, LocalDate date, String location) {
-        return events.insert(new Event(0, name, new EventCategoryRepository(db).findAll().get(0), date, location, ""));
+        Event saved = events.insert(new Event(0, name, new EventCategoryRepository(db).findAll().get(0), date, location, ""));
+        new EventService(events).changeStage(saved.getId(), EventStatus.OPEN);
+        return events.findById(saved.getId()).orElseThrow();
     }
 
     @Test

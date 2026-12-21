@@ -14,6 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.ripple.TestDatabase;
 import com.ripple.model.Attendee;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
 import com.ripple.model.EventCategory;
 import com.ripple.repository.Database;
 import com.ripple.repository.EventCategoryRepository;
@@ -107,6 +108,7 @@ class EventControllerTest {
         int a = controller.listEvents().get(0).getId();
         int b = controller.listEvents().get(1).getId();
 
+        assertTrue(controller.changeStage(a, EventStatus.OPEN).success());
         assertTrue(controller.registerAttendee(a, "Mona Ali", "mona@example.com", "").success());
         assertTrue(controller.registerAttendee(a, "Karim Saad", "", "01012345678").success());
 
@@ -121,6 +123,7 @@ class EventControllerTest {
     void attendeeNeedsAnEventANameAndValidContactDetails() {
         controller.saveEvent(null, "Workshop", categoryId, "2026-11-01", "", "");
         int eventId = controller.listEvents().get(0).getId();
+        assertTrue(controller.changeStage(eventId, EventStatus.OPEN).success());
 
         assertFalse(controller.registerAttendee(0, "Mona", "", "").success());
         assertFalse(controller.registerAttendee(eventId, "", "", "").success());
@@ -133,6 +136,7 @@ class EventControllerTest {
     void deletingAnEventAlsoRemovesItsAttendeesAndAssignments() {
         controller.saveEvent(null, "Fundraiser night", categoryId, "2026-11-01", "", "");
         int eventId = controller.listEvents().get(0).getId();
+        assertTrue(controller.changeStage(eventId, EventStatus.OPEN).success());
         controller.registerAttendee(eventId, "Mona Ali", "", "");
         volunteerController.saveVolunteer(null, "Sara", "", "", "", "");
         volunteerController.assignToEvent(volunteerController.listVolunteers().get(0).getId(), eventId);

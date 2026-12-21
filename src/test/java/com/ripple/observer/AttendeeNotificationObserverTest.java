@@ -8,6 +8,7 @@ import com.ripple.communication.SmsStrategy;
 import com.ripple.model.Attendee;
 import com.ripple.model.ContactChannel;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
 import com.ripple.model.EventCategory;
 import com.ripple.repository.Database;
 import com.ripple.repository.EventCategoryRepository;
@@ -48,6 +49,7 @@ class AttendeeNotificationObserverTest {
                 List.of(new EmailStrategy(), new SmsStrategy())));
         EventCategory category = new EventCategoryRepository(db).findAll().get(0);
         event = service.addEvent(new Event(0, "Food drive", category, LocalDate.of(2026, 12, 15), "Cairo", ""));
+        service.changeStage(event.getId(), EventStatus.OPEN);
     }
 
     private void moveTheEventToTheTwentieth() {
@@ -90,6 +92,7 @@ class AttendeeNotificationObserverTest {
     void onlyTheChangedEventsAttendeesAreTold() {
         Event other = service.addEvent(new Event(0, "Workshop", event.getCategory(), LocalDate.of(2026, 11, 1),
                 "Giza", ""));
+        service.changeStage(other.getId(), EventStatus.OPEN);
         events.addAttendee(new Attendee(0, other.getId(), "Hana", "hana@example.com", ""));
 
         moveTheEventToTheTwentieth(); // no attendees

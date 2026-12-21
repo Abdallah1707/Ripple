@@ -13,6 +13,8 @@ import com.ripple.model.Beneficiary;
 import com.ripple.model.ContactChannel;
 import com.ripple.model.Donor;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
+import com.ripple.service.EventService;
 import com.ripple.model.Volunteer;
 import com.ripple.repository.BeneficiaryRepository;
 import com.ripple.repository.Database;
@@ -67,6 +69,7 @@ class CommunicationControllerTest {
         Event event = events.insert(new Event(0, "Winter drive",
                 new EventCategoryRepository(db).findAll().get(0), LocalDate.of(2026, 12, 15), "Cairo", ""));
         eventId = event.getId();
+        new EventService(events).changeStage(eventId, EventStatus.OPEN);
         events.addAttendee(new Attendee(0, eventId, "Laila", "laila@example.com", ""));
     }
 
