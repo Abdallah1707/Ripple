@@ -686,6 +686,17 @@ namespace service {
     class AuthenticationService {
         +authenticate(String username, char[] password) User
     }
+    class UserManagement {
+        <<interface>>
+        +listUsers() List~User~
+        +addUser(String username, char[] password, UserRole role) User
+        +changeRole(int userId, UserRole role) User
+        +setActive(int userId, boolean active) User
+        +resetPassword(int userId, char[] newPassword) void
+    }
+    class UserService {
+        +createDemoAdminIfNoUsers() boolean
+    }
 }
 
 %% ===================== command =====================
@@ -1014,6 +1025,10 @@ DonationService ..> ApplicationLogger : failing observer
 AuthenticationService --> "1" UserRepository
 AuthenticationService --> "1" PasswordHasher
 Session --> "0..1" User : logged in
+UserService ..|> UserManagement
+UserService --> "1" UserRepository
+UserService --> "1" PasswordHasher
+UserService ..> ApplicationLogger : logs changes
 
 %% ---------- controllers ----------
 LookupController --> "2" LookupService
@@ -1226,6 +1241,8 @@ StatusBar ..> Result
 | `PasswordHasher` | Turns a password into a salted PBKDF2 hash and checks a typed password against a saved hash. |
 | `Session` | Holds the logged-in user and says whether they are an Admin. Passed through constructors, not a Singleton. |
 | `AuthenticationService` | Checks a username and password. Gives the same message for an unknown user and a wrong password, and refuses deactivated users. |
+| `UserManagement` | interface, the Proxy's **Subject**: list and add users, change a role, activate or deactivate, reset a password. |
+| `UserService` | The Proxy's **Real Subject**. Checks the user rules (unique username, password length, the last active Admin stays) and creates the demo Admin on first run. |
 
 ### `com.ripple.document` — Template Method pattern
 | Class | Kind | Responsibility |
