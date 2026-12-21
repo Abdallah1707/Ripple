@@ -4,21 +4,12 @@ import com.ripple.model.ContactChannel;
 import com.ripple.model.Contactable;
 
 /**
- * Adapter pattern, Adapter: lets Ripple send WhatsApp messages through {@link WhatsAppGateway},
- * whose methods don't match ours.
- * <p>
- * Target = {@link CommunicationStrategy}. Adaptee = {@link WhatsAppGateway}.
- * Client = {@link CommunicationService}, which uses this like any other channel and did not change.
- * The adapter does the translation:
- * <ul>
- *     <li>local phone number to international format ({@code 01012345678} to {@code +201012345678})</li>
- *     <li>subject and body to one text</li>
- *     <li>the gateway's number code to a {@link DeliveryResult}</li>
- * </ul>
+ * Adapter pattern, Adapter: makes {@link WhatsAppGateway} (Adaptee) work as a
+ * {@link CommunicationStrategy} (Target).
  */
 public class WhatsAppAdapter implements CommunicationStrategy {
 
-    /** Country code used for local numbers (Egypt). */
+    /** Egypt's country code. */
     public static final String COUNTRY_CODE = "20";
 
     private final WhatsAppGateway gateway;
@@ -56,10 +47,7 @@ public class WhatsAppAdapter implements CommunicationStrategy {
         };
     }
 
-    /**
-     * Turns a phone number into international format, or returns null if it can't.
-     * {@code 01012345678} and {@code +201012345678} both give {@code +201012345678}.
-     */
+    /** Turns 01012345678 into +201012345678. Returns null if the number is wrong. */
     static String toInternational(String phone) {
         if (phone == null) {
             return null;
@@ -74,7 +62,7 @@ public class WhatsAppAdapter implements CommunicationStrategy {
         return null;
     }
 
-    /** WhatsApp has no subject, so it goes on the first line, in bold. */
+    /** WhatsApp has no subject, so it goes on the first line in bold. */
     static String toText(String subject, String body) {
         if (subject == null || subject.isBlank()) {
             return body;

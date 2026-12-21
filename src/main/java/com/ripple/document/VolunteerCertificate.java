@@ -6,10 +6,7 @@ import java.util.Locale;
 
 import com.ripple.model.Volunteer;
 
-/**
- * Template Method pattern, Concrete Class: a certificate of volunteer service.
- * Writes the four steps and overrides the {@code footer()} hook to add a signature line.
- */
+/** Template Method pattern, Concrete Class: a volunteer's certificate. */
 public class VolunteerCertificate extends OrganizationDocument {
 
     private final Volunteer volunteer;
@@ -17,7 +14,7 @@ public class VolunteerCertificate extends OrganizationDocument {
     private final List<String> eventNames;
     private final LocalDate issuedOn;
 
-    /** Creates a certificate. The hours and event names are already calculated from the logged hours. */
+    /** Creates a certificate from the calculated hours and event names. */
     public VolunteerCertificate(Volunteer volunteer, double totalHours, List<String> eventNames,
                                 LocalDate issuedOn) {
         this.volunteer = volunteer;
@@ -61,13 +58,13 @@ public class VolunteerCertificate extends OrganizationDocument {
         return "Total volunteer hours: " + formatHours(totalHours);
     }
 
-    /** Overrides the hook: a signature line and the issue date. */
+    /** The hook: a signature line and the date. */
     @Override
     protected String footer() {
         return "Signed: ______________________   Date: " + issuedOn;
     }
 
-    /** 8.0 is shown as 8 and 2.5 as 2.5. */
+    /** Shows 8.0 as 8. */
     static String formatHours(double hours) {
         return hours == Math.rint(hours) ? String.format(Locale.US, "%.0f", hours)
                 : String.format(Locale.US, "%.2f", hours).replaceAll("0+$", "");

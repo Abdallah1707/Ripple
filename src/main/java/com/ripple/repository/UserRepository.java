@@ -12,10 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Database access for users.
- * Password hashes have their own methods, because {@link User} doesn't carry them.
- */
+/** Database access for users and their password hashes. */
 public class UserRepository {
 
     private final Database database;
@@ -55,7 +52,7 @@ public class UserRepository {
         }
     }
 
-    /** Finds a user by username. Case is ignored because the column is NOCASE. */
+    /** Finds a user by username, ignoring case. */
     public Optional<User> findByUsername(String username) {
         String sql = "SELECT id, username, role, active FROM users WHERE username = ?";
         try (Connection c = database.getConnection();
@@ -69,7 +66,7 @@ public class UserRepository {
         }
     }
 
-    /** Saves a new user with their password hash. Returns the user with its new id. */
+    /** Saves a new user and returns it with its id. */
     public User insert(User user, String passwordHash) {
         String sql = "INSERT INTO users (username, password_hash, role, active) VALUES (?, ?, ?, ?)";
         try (Connection c = database.getConnection();
@@ -87,7 +84,7 @@ public class UserRepository {
         }
     }
 
-    /** Updates the role and the active flag. The username never changes. */
+    /** Updates the role and active flag. */
     public void update(User user) {
         try (Connection c = database.getConnection();
              PreparedStatement statement = c.prepareStatement("UPDATE users SET role = ?, active = ? WHERE id = ?")) {
@@ -130,7 +127,7 @@ public class UserRepository {
         return countWith("SELECT COUNT(*) FROM users");
     }
 
-    /** Number of Admins who can still log in. */
+    /** Number of active Admins. */
     public int countActiveAdmins() {
         return countWith("SELECT COUNT(*) FROM users WHERE role = 'ADMIN' AND active = 1");
     }

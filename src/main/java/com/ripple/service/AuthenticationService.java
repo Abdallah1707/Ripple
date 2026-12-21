@@ -5,7 +5,7 @@ import com.ripple.repository.UserRepository;
 
 import java.util.Optional;
 
-/** Checks the username and password of someone who wants to log in. */
+/** Checks usernames and passwords at login. */
 public class AuthenticationService {
 
     private final UserRepository users;
@@ -18,17 +18,17 @@ public class AuthenticationService {
     }
 
     /**
-     * Returns the user if the password is right and the account is active.
-     * Throws {@link ValidationException} otherwise.
+     * Returns the user, or throws {@link ValidationException} if the login is wrong
+     * or the account is not active.
      */
     public User authenticate(String username, char[] password) {
-        // spaces around the name are ignored, but the password is never changed
+        // only the name is trimmed, never the password
         Optional<User> found = users.findByUsername(username == null ? "" : username.trim());
         boolean matches = found.flatMap(user -> users.findPasswordHash(user.id()))
                 .map(hash -> hasher.verify(password, hash))
                 .orElse(false);
         if (!matches) {
-            // the same message for both cases, so nobody can find out which usernames exist
+            // same message for both, so nobody can guess usernames
             throw new ValidationException("Wrong username or password");
         }
         User user = found.get();

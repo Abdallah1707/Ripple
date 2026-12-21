@@ -1,7 +1,7 @@
 digraph Ripple {
   graph [rankdir=LR splines=true nodesep=0.3 ranksep=0.9 bgcolor="#fcfbf8" fontname="Helvetica"
          labelloc=t labeljust=l pad=0.5 newrank=true
-         label=<<FONT POINT-SIZE="30"><B>Ripple — UML Class Diagram</B></FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="16" COLOR="#6a7489">NGO Management System  ·  Phase 1  ·  MVC  ·  Strategy  ·  Observer  ·  Decorator  ·  Factory Method  ·  Singleton</FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="12" COLOR="#6a7489">Arrows: hollow triangle = inheritance (dashed = implements) · open arrow = association · hollow diamond = aggregation (&gt;5 methods used) · filled diamond = composition · dashed open arrow = dependency. Dashed arrows into the shared helpers (ApplicationLogger, Result) are drawn once; docs/class-diagram.md lists them all.</FONT><BR ALIGN="LEFT"/> >];
+         label=<<FONT POINT-SIZE="30"><B>Ripple — UML Class Diagram</B></FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="16" COLOR="#6a7489">NGO Management System  ·  MVC  ·  Strategy  ·  Observer  ·  Decorator  ·  Factory Method  ·  Singleton  ·  Command  ·  Adapter  ·  Facade  ·  Template Method  ·  State  ·  Proxy</FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="12" COLOR="#6a7489">Arrows: hollow triangle = inheritance (dashed = implements) · open arrow = association · hollow diamond = aggregation (&gt;5 methods used) · filled diamond = composition · dashed open arrow = dependency. Dashed arrows into the shared helpers (ApplicationLogger, Result) are drawn once; docs/class-diagram.md lists them all.</FONT><BR ALIGN="LEFT"/> >];
   node [fontname="Helvetica" fontsize=11];
   edge [fontname="Helvetica" fontsize=9 fontcolor="#6a7489" penwidth=1.2];
   subgraph cluster_view {
@@ -9,13 +9,17 @@ digraph Ripple {
     style="rounded,filled" fillcolor="#eaf2ff" color="#cfe2fb" penwidth=2 margin=16
     "Refreshable" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«interface»</FONT><BR/><B><I>Refreshable</I></B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "StatusBar" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>StatusBar</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+showResult(result: Result): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "LoginDialog" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>LoginDialog</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+showAndWait(): Result<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "MainFrame" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>MainFrame</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+addScreen(name: String, screen: JPanel): void<BR ALIGN="LEFT"/>+getStatusBar(): StatusBar<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "DashboardPanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>DashboardPanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "DonationsPanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>DonationsPanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "VolunteersPanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>VolunteersPanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "EventsPanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>EventsPanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "BeneficiariesPanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>BeneficiariesPanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "DistributionsPanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>DistributionsPanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "CommunicationPanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>CommunicationPanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "ReportsPanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>ReportsPanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "UsersPanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>UsersPanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "LookupPanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>LookupPanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "LookupTablePanel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#cfe2fb" CELLPADDING="5"><B>LookupTablePanel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+refresh(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
@@ -28,18 +32,31 @@ digraph Ripple {
     "Audience" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«enumeration»</FONT><BR/><B>Audience</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">DONORS<BR ALIGN="LEFT"/>VOLUNTEERS<BR ALIGN="LEFT"/>BENEFICIARIES<BR ALIGN="LEFT"/>EVENT_ATTENDEES<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getLabel(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "LookupController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>LookupController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+list(kind: LookupKind): List&lt;LookupEntry&gt;<BR ALIGN="LEFT"/>+listDonationTypes(): List&lt;DonationType&gt;<BR ALIGN="LEFT"/>+listEventCategories(): List&lt;EventCategory&gt;<BR ALIGN="LEFT"/>+save(kind: LookupKind, id: Integer, name: String, description: String, taxDeductible: boolean): Result<BR ALIGN="LEFT"/>+delete(kind: LookupKind, id: int): Result<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "DonationController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>DonationController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+listDonors(): List&lt;Donor&gt;<BR ALIGN="LEFT"/>+saveDonor(id: Integer, name: String, email: String, phone: String, socialHandle: String, channel: String): Result<BR ALIGN="LEFT"/>+deleteDonor(id: int): Result<BR ALIGN="LEFT"/>+recordDonation(donorId: int, typeId: int, method: String, amount: String, transactionRef: String, item: String, quantity: String, estimatedValue: String): Result<BR ALIGN="LEFT"/>+recordDonation(donorId: int, typeId: int, method: String, amount: String, transactionRef: String, item: String, quantity: String, estimatedValue: String, urgent: boolean, honoree: String, anonymous: boolean): Result<BR ALIGN="LEFT"/>+listDonations(): List&lt;Donation&gt;<BR ALIGN="LEFT"/>+getReceipt(donationId: int): String<BR ALIGN="LEFT"/>+getTaxStatement(donorId: int, year: String): Result<BR ALIGN="LEFT"/>+setDonorNotifications(enabled: boolean): void<BR ALIGN="LEFT"/>+isDonorNotificationsEnabled(): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "VolunteerController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>VolunteerController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+listVolunteers(): List&lt;Volunteer&gt;<BR ALIGN="LEFT"/>+saveVolunteer(id: Integer, name: String, email: String, phone: String, skills: String, availability: String): Result<BR ALIGN="LEFT"/>+deleteVolunteer(id: int): Result<BR ALIGN="LEFT"/>+assignToEvent(volunteerId: int, eventId: int): Result<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "EventController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>EventController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+listEvents(): List&lt;Event&gt;<BR ALIGN="LEFT"/>+saveEvent(id: Integer, name: String, categoryId: int, date: String, location: String, description: String): Result<BR ALIGN="LEFT"/>+deleteEvent(id: int): Result<BR ALIGN="LEFT"/>+registerAttendee(eventId: int, name: String, email: String, phone: String): Result<BR ALIGN="LEFT"/>+listAttendees(eventId: int): List&lt;Attendee&gt;<BR ALIGN="LEFT"/>+listVolunteers(eventId: int): List&lt;Volunteer&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "VolunteerController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>VolunteerController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+listVolunteers(): List&lt;Volunteer&gt;<BR ALIGN="LEFT"/>+saveVolunteer(id: Integer, name: String, email: String, phone: String, skills: String, availability: String): Result<BR ALIGN="LEFT"/>+deleteVolunteer(id: int): Result<BR ALIGN="LEFT"/>+assignToEvent(volunteerId: int, eventId: int)<BR ALIGN="LEFT"/>+listHours(volunteerId: int): List&lt;VolunteerHours&gt;<BR ALIGN="LEFT"/>+totalHours(volunteerId: int): double<BR ALIGN="LEFT"/>+logHours(volunteerId: int, eventId: int, hours: String, date: String, notes: String): Result<BR ALIGN="LEFT"/>+getCertificate(volunteerId: int): Result<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "EventController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>EventController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+changeStage(id: int, target: EventStatus): Result<BR ALIGN="LEFT"/>+permissions(event: Event): EventState<BR ALIGN="LEFT"/>+markAttendance(eventId: int, attendeeId: int, attended: boolean): Result<BR ALIGN="LEFT"/>+listEvents(): List&lt;Event&gt;<BR ALIGN="LEFT"/>+saveEvent(id: Integer, name: String, categoryId: int, date: String, location: String, description: String): Result<BR ALIGN="LEFT"/>+deleteEvent(id: int): Result<BR ALIGN="LEFT"/>+registerAttendee(eventId: int, name: String, email: String, phone: String): Result<BR ALIGN="LEFT"/>+listAttendees(eventId: int): List&lt;Attendee&gt;<BR ALIGN="LEFT"/>+listVolunteers(eventId: int): List&lt;Volunteer&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "BeneficiaryController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>BeneficiaryController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+listBeneficiaries(): List&lt;Beneficiary&gt;<BR ALIGN="LEFT"/>+saveBeneficiary(id: Integer, name: String, email: String, phone: String, address: String, needs: String): Result<BR ALIGN="LEFT"/>+deleteBeneficiary(id: int): Result<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "CommunicationController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>CommunicationController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+sendToGroup(audience: Audience, eventId: Integer, channel: String, subject: String, body: String): Result<BR ALIGN="LEFT"/>+listMessageLog(): List&lt;MessageLogEntry&gt;<BR ALIGN="LEFT"/>+getMessageLimit(channel: ContactChannel): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "DistributionController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>DistributionController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+listDistributions(): List&lt;Distribution&gt;<BR ALIGN="LEFT"/>+recordDistribution(beneficiaryId: int, item: String, quantity: String, value: String, date: String, outcome: String): Result<BR ALIGN="LEFT"/>+removeDistribution(id: int): Result<BR ALIGN="LEFT"/>+undo(): Result<BR ALIGN="LEFT"/>+redo(): Result<BR ALIGN="LEFT"/>+canUndo(): boolean<BR ALIGN="LEFT"/>+canRedo(): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "CommunicationController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>CommunicationController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+sendToGroup(audience: Audience, eventId: Integer, channel: String, subject: String, body: String): Result<BR ALIGN="LEFT"/>+sendReminder(eventId: Integer, channel: String): Result<BR ALIGN="LEFT"/>+listMessageLog(): List&lt;MessageLogEntry&gt;<BR ALIGN="LEFT"/>+getMessageLimit(channel: ContactChannel): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "DashboardController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>DashboardController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getSummary(): DashboardSummary<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "ReportController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>ReportController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"><U>+RECENT_ACTIVITY_LIMIT: int</U><BR ALIGN="LEFT"/><U>+FIRST_YEAR: int</U><BR ALIGN="LEFT"/><U>+LAST_YEAR: int</U><BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+buildReport(year: String): ReportOutcome<BR ALIGN="LEFT"/>+recentActivity(): List&lt;String&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "ReportOutcome" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«record»</FONT><BR/><B>ReportOutcome</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+result: Result<BR ALIGN="LEFT"/>+report: ImpactReport<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"><U>+fail(message: String): ReportOutcome</U><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "LoginController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>LoginController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+logIn(username: String, password: char[]): Result<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "UserController" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#fad9bc" CELLPADDING="5"><B>UserController</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+listUsers(): List&lt;User&gt;<BR ALIGN="LEFT"/>+addUser(username: String, password: char[], role: UserRole): Result<BR ALIGN="LEFT"/>+changeRole(userId: int, role: UserRole): Result<BR ALIGN="LEFT"/>+setActive(userId: int, active: boolean): Result<BR ALIGN="LEFT"/>+resetPassword(userId: int, newPassword: char[]): Result<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
   subgraph cluster_service {
     label=<<B>SERVICE  |  MVC MODEL  ·  OBSERVER SUBJECTS</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
     style="rounded,filled" fillcolor="#f3e9fa" color="#e3cdf2" penwidth=2 margin=16
     "LookupService" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><B>LookupService&lt;T&gt;</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-entityLabel: String<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+findAll(): List&lt;T&gt;<BR ALIGN="LEFT"/>+add(entry: T): T<BR ALIGN="LEFT"/>+update(entry: T): void<BR ALIGN="LEFT"/>+delete(id: int): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "DonationService" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Subject»</FONT><BR/><B>DonationService</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-observers: List&lt;DonationObserver&gt;<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+registerObserver(observer: DonationObserver): void<BR ALIGN="LEFT"/>+removeObserver(observer: DonationObserver): void<BR ALIGN="LEFT"/>+notifyObservers(donation: Donation): void<BR ALIGN="LEFT"/>+isRegistered(observer: DonationObserver): boolean<BR ALIGN="LEFT"/>+registerDonor(name: String, email: String, phone: String, socialHandle: String, channel: ContactChannel): Donor<BR ALIGN="LEFT"/>+updateDonor(id: int, name: String, email: String, phone: String, socialHandle: String, channel: ContactChannel): Donor<BR ALIGN="LEFT"/>+deleteDonor(id: int): Donor<BR ALIGN="LEFT"/>+findAllDonors(): List&lt;Donor&gt;<BR ALIGN="LEFT"/>+recordDonation(method: DonationMethod, donorId: int, donationTypeId: int, request: DonationRequest): Donation<BR ALIGN="LEFT"/>+recordDonation(method: DonationMethod, donorId: int, donationTypeId: int, request: DonationRequest, options: DonationOptions): Donation<BR ALIGN="LEFT"/>+findAllDonations(): List&lt;Donation&gt;<BR ALIGN="LEFT"/>+buildTaxStatement(donorId: int, year: int): TaxStatement<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "EventService" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Subject»</FONT><BR/><B>EventService</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-observers: List&lt;EventObserver&gt;<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+registerObserver(observer: EventObserver): void<BR ALIGN="LEFT"/>+removeObserver(observer: EventObserver): void<BR ALIGN="LEFT"/>+notifyObservers(event: Event, change: String): void<BR ALIGN="LEFT"/>+isRegistered(observer: EventObserver): boolean<BR ALIGN="LEFT"/>+addEvent(event: Event): Event<BR ALIGN="LEFT"/>+updateEvent(event: Event): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "EventService" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Subject»</FONT><BR/><B>EventService</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-observers: List&lt;EventObserver&gt;<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+registerObserver(observer: EventObserver): void<BR ALIGN="LEFT"/>+removeObserver(observer: EventObserver): void<BR ALIGN="LEFT"/>+notifyObservers(event: Event, change: String): void<BR ALIGN="LEFT"/>+isRegistered(observer: EventObserver): boolean<BR ALIGN="LEFT"/>+changeStage(id: int, target: EventStatus): void<BR ALIGN="LEFT"/>+registerAttendee(attendee: Attendee): Attendee<BR ALIGN="LEFT"/>+markAttendance(eventId: int, attendeeId: int, attended: boolean): void<BR ALIGN="LEFT"/>+deleteEvent(id: int): String<BR ALIGN="LEFT"/>+addEvent(event: Event): Event<BR ALIGN="LEFT"/>+updateEvent(event: Event): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "DistributionService" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><B>DistributionService</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+listDistributions(): List&lt;Distribution&gt;<BR ALIGN="LEFT"/>+record(distribution: Distribution): Distribution<BR ALIGN="LEFT"/>+remove(id: int): Distribution<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "VolunteerService" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><B>VolunteerService</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+assignToEvent(volunteerId: int, eventId: int): void<BR ALIGN="LEFT"/>+logHours(volunteerId: int, eventId: Integer, amount: double, date: LocalDate, notes: String): VolunteerHours<BR ALIGN="LEFT"/>+listHours(volunteerId: int): List&lt;VolunteerHours&gt;<BR ALIGN="LEFT"/>+totalHours(volunteerId: int): double<BR ALIGN="LEFT"/>+buildCertificate(volunteerId: int): VolunteerCertificate<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "ReminderService" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><B>ReminderService</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+sendReminder(eventId: Integer, strategy: CommunicationStrategy): List&lt;DeliveryResult&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "PasswordHasher" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><B>PasswordHasher</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-iterations: int<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+hash(password: char[]): String<BR ALIGN="LEFT"/>+verify(password: char[], stored: String): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "Session" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><B>Session</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-user: User<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+logIn(user: User): void<BR ALIGN="LEFT"/>+logOut(): void<BR ALIGN="LEFT"/>+currentUser(): Optional&lt;User&gt;<BR ALIGN="LEFT"/>+isLoggedIn(): boolean<BR ALIGN="LEFT"/>+isAdmin(): boolean<BR ALIGN="LEFT"/>+userChanged(updated: User): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "AuthenticationService" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><B>AuthenticationService</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+authenticate(username: String, password: char[]): User<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "UserManagement" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«interface»</FONT><BR/><B><I>UserManagement</I></B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+listUsers(): List&lt;User&gt;<BR ALIGN="LEFT"/>+addUser(username: String, password: char[], role: UserRole): User<BR ALIGN="LEFT"/>+changeRole(userId: int, role: UserRole): User<BR ALIGN="LEFT"/>+setActive(userId: int, active: boolean): User<BR ALIGN="LEFT"/>+resetPassword(userId: int, newPassword: char[]): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "UserService" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e3cdf2" CELLPADDING="5"><B>UserService</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+createDemoAdminIfNoUsers(): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
   subgraph cluster_observer {
     label=<<B>OBSERVER  |  OBSERVER</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
@@ -64,12 +81,14 @@ digraph Ripple {
     "DonationRequest" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#dcd1f4" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«record»</FONT><BR/><B>DonationRequest</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+amount: double<BR ALIGN="LEFT"/>+transactionReference: String<BR ALIGN="LEFT"/>+itemDescription: String<BR ALIGN="LEFT"/>+quantity: int<BR ALIGN="LEFT"/>+estimatedValue: double<BR ALIGN="LEFT"/>+createdAt: LocalDateTime<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
   subgraph cluster_communication {
-    label=<<B>COMMUNICATION  |  STRATEGY</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
+    label=<<B>COMMUNICATION  |  STRATEGY  ·  ADAPTER</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
     style="rounded,filled" fillcolor="#e6f6fa" color="#bde5f0" penwidth=2 margin=16
     "CommunicationStrategy" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bde5f0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«interface»</FONT><BR/><B><I>CommunicationStrategy</I></B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getChannel(): ContactChannel<BR ALIGN="LEFT"/>+addressOf(recipient: Contactable): String<BR ALIGN="LEFT"/>+isValidAddress(address: String): boolean<BR ALIGN="LEFT"/>+send(message: Message): DeliveryResult<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "EmailStrategy" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bde5f0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Strategy»</FONT><BR/><B>EmailStrategy</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getChannel(): ContactChannel<BR ALIGN="LEFT"/>+addressOf(recipient: Contactable): String<BR ALIGN="LEFT"/>+isValidAddress(address: String): boolean<BR ALIGN="LEFT"/>+send(message: Message): DeliveryResult<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "SmsStrategy" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bde5f0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Strategy»</FONT><BR/><B>SmsStrategy</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"><U>+MAX_LENGTH: int</U><BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getChannel(): ContactChannel<BR ALIGN="LEFT"/>+addressOf(recipient: Contactable): String<BR ALIGN="LEFT"/>+isValidAddress(address: String): boolean<BR ALIGN="LEFT"/>+send(message: Message): DeliveryResult<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "SocialMediaStrategy" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bde5f0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Strategy»</FONT><BR/><B>SocialMediaStrategy</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"><U>+MAX_LENGTH: int</U><BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getChannel(): ContactChannel<BR ALIGN="LEFT"/>+addressOf(recipient: Contactable): String<BR ALIGN="LEFT"/>+isValidAddress(address: String): boolean<BR ALIGN="LEFT"/>+send(message: Message): DeliveryResult<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "WhatsAppAdapter" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bde5f0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Adapter»</FONT><BR/><B>WhatsAppAdapter</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"><U>+COUNTRY_CODE: String</U><BR ALIGN="LEFT"/>-gateway: WhatsAppGateway<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getChannel(): ContactChannel<BR ALIGN="LEFT"/>+addressOf(recipient: Contactable): String<BR ALIGN="LEFT"/>+isValidAddress(address: String): boolean<BR ALIGN="LEFT"/>+send(message: Message): DeliveryResult<BR ALIGN="LEFT"/><U>~toInternational(phone: String): String</U><BR ALIGN="LEFT"/><U>~toText(subject: String, body: String): String</U><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "WhatsAppGateway" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bde5f0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Adaptee»</FONT><BR/><B>WhatsAppGateway</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"><U>+OK: int</U><BR ALIGN="LEFT"/><U>+INVALID_NUMBER: int</U><BR ALIGN="LEFT"/><U>+INVALID_TEXT: int</U><BR ALIGN="LEFT"/><U>+MAX_TEXT_LENGTH: int</U><BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+pushText(internationalNumber: String, text: String): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "CommunicationService" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bde5f0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Context»</FONT><BR/><B>CommunicationService</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-strategy: CommunicationStrategy<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+setStrategy(strategy: CommunicationStrategy): void<BR ALIGN="LEFT"/>+getStrategy(): CommunicationStrategy<BR ALIGN="LEFT"/>+send(recipient: Contactable, subject: String, body: String): DeliveryResult<BR ALIGN="LEFT"/>+sendToAll(recipients: List&lt;? extends Contactable&gt;, subject: String, body: String): List&lt;DeliveryResult&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "Message" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bde5f0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«record»</FONT><BR/><B>Message</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+recipientName: String<BR ALIGN="LEFT"/>+address: String<BR ALIGN="LEFT"/>+subject: String<BR ALIGN="LEFT"/>+body: String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "DeliveryResult" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bde5f0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«record»</FONT><BR/><B>DeliveryResult</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+success: boolean<BR ALIGN="LEFT"/>+status: String<BR ALIGN="LEFT"/>+detail: String<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"><U>+simulated(detail: String): DeliveryResult</U><BR ALIGN="LEFT"/><U>+failed(detail: String): DeliveryResult</U><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
@@ -83,7 +102,7 @@ digraph Ripple {
     "ReceiptDecorator" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#f7c6d0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«abstract»</FONT><BR/><B><I>ReceiptDecorator</I></B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">#wrapped: Receipt<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">#ReceiptDecorator(wrapped: Receipt)<BR ALIGN="LEFT"/>+render(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "ThankYouMessageDecorator" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#f7c6d0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Decorator»</FONT><BR/><B>ThankYouMessageDecorator</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-donorName: String<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+render(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "TaxInformationDecorator" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#f7c6d0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Decorator»</FONT><BR/><B>TaxInformationDecorator</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-donation: Donation<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+render(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "TaxStatement" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#f7c6d0" CELLPADDING="5"><B>TaxStatement</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-year: int<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getTotalDeductible(): double<BR ALIGN="LEFT"/>+render(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "TaxStatement" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#f7c6d0" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Concrete Class»</FONT><BR/><B>TaxStatement</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-year: int<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getTotalDeductible(): double<BR ALIGN="LEFT"/>#title(): String<BR ALIGN="LEFT"/>#recipient(): String<BR ALIGN="LEFT"/>#body(): String<BR ALIGN="LEFT"/>#summary(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
   subgraph cluster_extras {
     label=<<B>DONATION EXTRAS  |  DECORATOR</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
@@ -99,7 +118,7 @@ digraph Ripple {
     style="rounded,filled" fillcolor="#e7f7ed" color="#bce6cb" penwidth=2 margin=16
     "Contactable" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«interface»</FONT><BR/><B><I>Contactable</I></B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getName(): String<BR ALIGN="LEFT"/>+getEmail(): String<BR ALIGN="LEFT"/>+getPhone(): String<BR ALIGN="LEFT"/>+getSocialHandle(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "Person" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«abstract»</FONT><BR/><B><I>Person</I></B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-id: int<BR ALIGN="LEFT"/>-name: String<BR ALIGN="LEFT"/>-email: String<BR ALIGN="LEFT"/>-phone: String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "ContactChannel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«enumeration»</FONT><BR/><B>ContactChannel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">EMAIL<BR ALIGN="LEFT"/>SMS<BR ALIGN="LEFT"/>SOCIAL<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getAddressLabel(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "ContactChannel" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«enumeration»</FONT><BR/><B>ContactChannel</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">EMAIL<BR ALIGN="LEFT"/>SMS<BR ALIGN="LEFT"/>SOCIAL<BR ALIGN="LEFT"/>WHATSAPP<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getAddressLabel(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "DonationMethod" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«enumeration»</FONT><BR/><B>DonationMethod</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">CASH<BR ALIGN="LEFT"/>ONLINE<BR ALIGN="LEFT"/>IN_KIND<BR ALIGN="LEFT"/>CHEQUE<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getLabel(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "Donor" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><B>Donor</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-socialHandle: String<BR ALIGN="LEFT"/>-preferredChannel: ContactChannel<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getSocialHandle(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "Donation" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«abstract»</FONT><BR/><B><I>Donation</I></B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-id: int<BR ALIGN="LEFT"/>-donor: Donor<BR ALIGN="LEFT"/>-donationType: DonationType<BR ALIGN="LEFT"/>-createdAt: LocalDateTime<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"><I>+getMethod(): DonationMethod</I><BR ALIGN="LEFT"/><I>+getValue(): double</I><BR ALIGN="LEFT"/><I>+describe(): String</I><BR ALIGN="LEFT"/>+getReceiptNumber(): String<BR ALIGN="LEFT"/>+isTaxDeductible(): boolean<BR ALIGN="LEFT"/>+getBase(): Donation<BR ALIGN="LEFT"/>+getDonorDisplayName(): String<BR ALIGN="LEFT"/>+isUrgent(): boolean<BR ALIGN="LEFT"/>+getHonoree(): String<BR ALIGN="LEFT"/>+isAnonymous(): boolean<BR ALIGN="LEFT"/>+getOptions(): List&lt;String&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
@@ -111,9 +130,14 @@ digraph Ripple {
     "DonationType" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><B>DonationType</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-taxDeductible: boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "EventCategory" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><B>EventCategory</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+EventCategory(id: int, name: String, description: String)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "Volunteer" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><B>Volunteer</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-skills: String<BR ALIGN="LEFT"/>-availability: String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "Event" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><B>Event</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-id: int<BR ALIGN="LEFT"/>-name: String<BR ALIGN="LEFT"/>-category: EventCategory<BR ALIGN="LEFT"/>-eventDate: LocalDate<BR ALIGN="LEFT"/>-location: String<BR ALIGN="LEFT"/>-description: String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "Attendee" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><B>Attendee</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-eventId: int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "EventStatus" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«enumeration»</FONT><BR/><B>EventStatus</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">PLANNED<BR ALIGN="LEFT"/>OPEN<BR ALIGN="LEFT"/>ONGOING<BR ALIGN="LEFT"/>COMPLETED<BR ALIGN="LEFT"/>CANCELLED<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "Event" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><B>Event</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-status: EventStatus<BR ALIGN="LEFT"/>-id: int<BR ALIGN="LEFT"/>-name: String<BR ALIGN="LEFT"/>-category: EventCategory<BR ALIGN="LEFT"/>-eventDate: LocalDate<BR ALIGN="LEFT"/>-location: String<BR ALIGN="LEFT"/>-description: String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "Attendee" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><B>Attendee</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-ticketNumber: String<BR ALIGN="LEFT"/>-attended: boolean<BR ALIGN="LEFT"/>-eventId: int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "Beneficiary" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><B>Beneficiary</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-address: String<BR ALIGN="LEFT"/>-needs: String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "Distribution" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«record»</FONT><BR/><B>Distribution</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+id: int<BR ALIGN="LEFT"/>+beneficiaryId: int<BR ALIGN="LEFT"/>+item: String<BR ALIGN="LEFT"/>+quantity: int<BR ALIGN="LEFT"/>+estimatedValue: double<BR ALIGN="LEFT"/>+distributedOn: LocalDate<BR ALIGN="LEFT"/>+outcome: String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "VolunteerHours" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«record»</FONT><BR/><B>VolunteerHours</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+id: int<BR ALIGN="LEFT"/>+volunteerId: int<BR ALIGN="LEFT"/>+eventId: Integer<BR ALIGN="LEFT"/>+workDate: LocalDate<BR ALIGN="LEFT"/>+hours: double<BR ALIGN="LEFT"/>+notes: String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "UserRole" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«enumeration»</FONT><BR/><B>UserRole</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">ADMIN<BR ALIGN="LEFT"/>STAFF<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+getLabel(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "User" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bce6cb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«record»</FONT><BR/><B>User</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+id: int<BR ALIGN="LEFT"/>+username: String<BR ALIGN="LEFT"/>+role: UserRole<BR ALIGN="LEFT"/>+active: boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
   subgraph cluster_repository {
     label=<<B>REPOSITORY  |  PERSISTENCE</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
@@ -123,28 +147,69 @@ digraph Ripple {
     "DonationTypeRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>DonationTypeRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+countUsages(id: int): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "EventCategoryRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>EventCategoryRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+countUsages(id: int): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "DonorRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>DonorRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+findAll(): List&lt;Donor&gt;<BR ALIGN="LEFT"/>+findById(id: int): Optional&lt;Donor&gt;<BR ALIGN="LEFT"/>+insert(donor: Donor): Donor<BR ALIGN="LEFT"/>+update(donor: Donor): void<BR ALIGN="LEFT"/>+delete(id: int): void<BR ALIGN="LEFT"/>+countDonations(donorId: int): int<BR ALIGN="LEFT"/>+count(): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "DonationRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>DonationRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+insert(donation: Donation): Donation<BR ALIGN="LEFT"/>+findAll(): List&lt;Donation&gt;<BR ALIGN="LEFT"/>+count(): int<BR ALIGN="LEFT"/>+totalValue(): double<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "DonationRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>DonationRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+insert(donation: Donation): Donation<BR ALIGN="LEFT"/>+findAll(): List&lt;Donation&gt;<BR ALIGN="LEFT"/>+count(): int<BR ALIGN="LEFT"/>+totalValue(): double<BR ALIGN="LEFT"/>+countInYear(year: int): int<BR ALIGN="LEFT"/>+totalValueInYear(year: int): double<BR ALIGN="LEFT"/>+totalValueByTypeInYear(year: int): Map&lt;String, Double&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "ReceiptRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>ReceiptRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+save(donationId: int, content: String): void<BR ALIGN="LEFT"/>+findByDonationId(donationId: int): Optional&lt;String&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "VolunteerRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>VolunteerRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+findAll(): List&lt;Volunteer&gt;<BR ALIGN="LEFT"/>+insert(volunteer: Volunteer): Volunteer<BR ALIGN="LEFT"/>+update(volunteer: Volunteer): void<BR ALIGN="LEFT"/>+delete(id: int): void<BR ALIGN="LEFT"/>+count(): int<BR ALIGN="LEFT"/>+assignToEvent(volunteerId: int, eventId: int): void<BR ALIGN="LEFT"/>+findByEvent(eventId: int): List&lt;Volunteer&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "EventRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>EventRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+findAll(): List&lt;Event&gt;<BR ALIGN="LEFT"/>+findById(id: int): Optional&lt;Event&gt;<BR ALIGN="LEFT"/>+insert(event: Event): Event<BR ALIGN="LEFT"/>+update(event: Event): void<BR ALIGN="LEFT"/>+delete(id: int): void<BR ALIGN="LEFT"/>+count(): int<BR ALIGN="LEFT"/>+addAttendee(attendee: Attendee): Attendee<BR ALIGN="LEFT"/>+findAttendees(eventId: int): List&lt;Attendee&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
-    "BeneficiaryRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>BeneficiaryRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+findAll(): List&lt;Beneficiary&gt;<BR ALIGN="LEFT"/>+insert(beneficiary: Beneficiary): Beneficiary<BR ALIGN="LEFT"/>+update(beneficiary: Beneficiary): void<BR ALIGN="LEFT"/>+delete(id: int): void<BR ALIGN="LEFT"/>+count(): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "VolunteerRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>VolunteerRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+findById(id: int): Optional&lt;Volunteer&gt;<BR ALIGN="LEFT"/>+findAll(): List&lt;Volunteer&gt;<BR ALIGN="LEFT"/>+insert(volunteer: Volunteer): Volunteer<BR ALIGN="LEFT"/>+update(volunteer: Volunteer): void<BR ALIGN="LEFT"/>+delete(id: int): void<BR ALIGN="LEFT"/>+count(): int<BR ALIGN="LEFT"/>+assignToEvent(volunteerId: int, eventId: int): void<BR ALIGN="LEFT"/>+findByEvent(eventId: int): List&lt;Volunteer&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "VolunteerHoursRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>VolunteerHoursRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+insert(entry: VolunteerHours): VolunteerHours<BR ALIGN="LEFT"/>+findByVolunteer(volunteerId: int): List&lt;VolunteerHours&gt;<BR ALIGN="LEFT"/>+totalHours(volunteerId: int): double<BR ALIGN="LEFT"/>+totalHoursInYear(year: int): double<BR ALIGN="LEFT"/>+findEventNames(volunteerId: int): List&lt;String&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "EventRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>EventRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+changeStatus(id: int, from: EventStatus, to: EventStatus): boolean<BR ALIGN="LEFT"/>+markAttendance(eventId: int, attendeeId: int, attended: boolean): boolean<BR ALIGN="LEFT"/>+findAll(): List&lt;Event&gt;<BR ALIGN="LEFT"/>+findById(id: int): Optional&lt;Event&gt;<BR ALIGN="LEFT"/>+insert(event: Event): Event<BR ALIGN="LEFT"/>+update(event: Event): void<BR ALIGN="LEFT"/>+delete(id: int): void<BR ALIGN="LEFT"/>+count(): int<BR ALIGN="LEFT"/>+countInYear(year: int): int<BR ALIGN="LEFT"/>+countCompletedInYear(year: int): int<BR ALIGN="LEFT"/>+countRegisteredInYear(year: int): int<BR ALIGN="LEFT"/>+countAttendedInYear(year: int): int<BR ALIGN="LEFT"/>+addAttendee(attendee: Attendee): Attendee<BR ALIGN="LEFT"/>+findAttendees(eventId: int): List&lt;Attendee&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "BeneficiaryRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>BeneficiaryRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+findAll(): List&lt;Beneficiary&gt;<BR ALIGN="LEFT"/>+insert(beneficiary: Beneficiary): Beneficiary<BR ALIGN="LEFT"/>+update(beneficiary: Beneficiary): void<BR ALIGN="LEFT"/>+exists(id: int): boolean<BR ALIGN="LEFT"/>+delete(id: int): boolean<BR ALIGN="LEFT"/>+count(): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "DistributionRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>DistributionRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+findAll(): List&lt;Distribution&gt;<BR ALIGN="LEFT"/>+insert(distribution: Distribution): Distribution<BR ALIGN="LEFT"/>+delete(id: int): Distribution<BR ALIGN="LEFT"/>+countInYear(year: int): int<BR ALIGN="LEFT"/>+totalValueInYear(year: int): double<BR ALIGN="LEFT"/>+beneficiariesHelpedInYear(year: int): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
     "MessageLogRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>MessageLogRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+save(channel: ContactChannel, message: Message, result: DeliveryResult): void<BR ALIGN="LEFT"/>+findAll(): List&lt;MessageLogEntry&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "UserRepository" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#d5dae2" CELLPADDING="5"><B>UserRepository</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+findAll(): List&lt;User&gt;<BR ALIGN="LEFT"/>+findById(id: int): Optional&lt;User&gt;<BR ALIGN="LEFT"/>+findByUsername(username: String): Optional&lt;User&gt;<BR ALIGN="LEFT"/>+insert(user: User, passwordHash: String): User<BR ALIGN="LEFT"/>+update(user: User): void<BR ALIGN="LEFT"/>+findPasswordHash(userId: int): Optional&lt;String&gt;<BR ALIGN="LEFT"/>+updatePasswordHash(userId: int, passwordHash: String): void<BR ALIGN="LEFT"/>+count(): int<BR ALIGN="LEFT"/>+countActiveAdmins(): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
   subgraph cluster_logging {
     label=<<B>LOGGING  |  SINGLETON</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
     style="rounded,filled" fillcolor="#fff3e0" color="#f9ddaa" penwidth=2 margin=16
     "ApplicationLogger" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#f9ddaa" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Singleton»</FONT><BR/><B>ApplicationLogger</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"><U>-uniqueInstance: ApplicationLogger</U><BR ALIGN="LEFT"/>-logFile: Path<BR ALIGN="LEFT"/>-recentEntries: Deque&lt;String&gt;<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-ApplicationLogger()<BR ALIGN="LEFT"/><U>+getInstance(): ApplicationLogger</U><BR ALIGN="LEFT"/>+info(message: String): void<BR ALIGN="LEFT"/>+error(message: String): void<BR ALIGN="LEFT"/>+getRecentEntries(limit: int): List&lt;String&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
+  subgraph cluster_command {
+    label=<<B>COMMAND  |  COMMAND</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
+    style="rounded,filled" fillcolor="#e8f5e9" color="#c8e6c9" penwidth=2 margin=16
+    "Command" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#c8e6c9" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«interface»</FONT><BR/><B><I>Command</I></B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+execute(): void<BR ALIGN="LEFT"/>+undo(): void<BR ALIGN="LEFT"/>+describe(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "CommandHistory" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#c8e6c9" CELLPADDING="5"><B>CommandHistory</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-undoStack: Deque&lt;Command&gt;<BR ALIGN="LEFT"/>-redoStack: Deque&lt;Command&gt;<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+execute(command: Command): void<BR ALIGN="LEFT"/>+undo(): Command<BR ALIGN="LEFT"/>+redo(): Command<BR ALIGN="LEFT"/>+canUndo(): boolean<BR ALIGN="LEFT"/>+canRedo(): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "RecordDistributionCommand" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#c8e6c9" CELLPADDING="5"><B>RecordDistributionCommand</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-distribution: Distribution<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "RemoveDistributionCommand" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#c8e6c9" CELLPADDING="5"><B>RemoveDistributionCommand</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-id: int<BR ALIGN="LEFT"/>-removed: Distribution<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_document {
+    label=<<B>DOCUMENT  |  TEMPLATE METHOD</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
+    style="rounded,filled" fillcolor="#e3f2fd" color="#bbdefb" penwidth=2 margin=16
+    "OrganizationDocument" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bbdefb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«abstract»</FONT><BR/><B><I>OrganizationDocument</I></B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+render(): String<BR ALIGN="LEFT"/>#title(): String<BR ALIGN="LEFT"/>#recipient(): String<BR ALIGN="LEFT"/>#body(): String<BR ALIGN="LEFT"/>#summary(): String<BR ALIGN="LEFT"/>#footer(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "VolunteerCertificate" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#bbdefb" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Concrete Class»</FONT><BR/><B>VolunteerCertificate</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-totalHours: double<BR ALIGN="LEFT"/>-eventNames: List&lt;String&gt;<BR ALIGN="LEFT"/>-issuedOn: LocalDate<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">#title(): String<BR ALIGN="LEFT"/>#recipient(): String<BR ALIGN="LEFT"/>#body(): String<BR ALIGN="LEFT"/>#summary(): String<BR ALIGN="LEFT"/>#footer(): String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_state {
+    label=<<B>STATE  |  STATE</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
+    style="rounded,filled" fillcolor="#fff3e0" color="#ffe0b2" penwidth=2 margin=16
+    "EventState" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#ffe0b2" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«interface»</FONT><BR/><B><I>EventState</I></B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+status(): EventStatus<BR ALIGN="LEFT"/>+nextStages(): Set&lt;EventStatus&gt;<BR ALIGN="LEFT"/>+canEdit(): boolean<BR ALIGN="LEFT"/>+canRegister(): boolean<BR ALIGN="LEFT"/>+canMarkAttendance(): boolean<BR ALIGN="LEFT"/>+canAssignVolunteers(): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "EventLifecycle" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#ffe0b2" CELLPADDING="5"><B>EventLifecycle</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-current: EventState<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+current(): EventState<BR ALIGN="LEFT"/>+transitionTo(target: EventStatus): void<BR ALIGN="LEFT"/>+requireEdit(): void<BR ALIGN="LEFT"/>+requireRegistration(): void<BR ALIGN="LEFT"/>+requireAttendance(): void<BR ALIGN="LEFT"/>+requireVolunteerAssignment(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "PlannedState" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#ffe0b2" CELLPADDING="5"><B>PlannedState</B></TD></TR></TABLE>>];
+    "OngoingState" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#ffe0b2" CELLPADDING="5"><B>OngoingState</B></TD></TR></TABLE>>];
+    "CancelledState" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#ffe0b2" CELLPADDING="5"><B>CancelledState</B></TD></TR></TABLE>>];
+  }
+  subgraph cluster_proxy {
+    label=<<B>PROXY  |  PROXY</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
+    style="rounded,filled" fillcolor="#f3e5f5" color="#e1bee7" penwidth=2 margin=16
+    "UserManagementProxy" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#e1bee7" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«Proxy»</FONT><BR/><B>UserManagementProxy</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-realUsers: UserManagement<BR ALIGN="LEFT"/>-session: Session<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-requireAdmin(action: String): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_facade {
+    label=<<B>FACADE  |  FACADE</B>> fontsize=15 fontcolor="#5d6570" labeljust=l
+    style="rounded,filled" fillcolor="#e0f7fa" color="#b2ebf2" penwidth=2 margin=16
+    "ImpactReportFacade" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#b2ebf2" CELLPADDING="5"><B>ImpactReportFacade</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">-donations: DonationRepository<BR ALIGN="LEFT"/>-events: EventRepository<BR ALIGN="LEFT"/>-distributions: DistributionRepository<BR ALIGN="LEFT"/>-volunteerHours: VolunteerHoursRepository<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+buildReport(year: int): ImpactReport<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    "ImpactReport" [shape=plain label=<<TABLE BORDER="1" COLOR="#9aa6b8" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" BGCOLOR="white"><TR><TD BGCOLOR="#b2ebf2" CELLPADDING="5"><FONT POINT-SIZE="9" COLOR="#55607a">«record»</FONT><BR/><B>ImpactReport</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+year: int<BR ALIGN="LEFT"/>+donationCount: int<BR ALIGN="LEFT"/>+donationTotal: double<BR ALIGN="LEFT"/>+donationValueByType: Map&lt;String, Double&gt;<BR ALIGN="LEFT"/>+eventCount: int<BR ALIGN="LEFT"/>+completedEventCount: int<BR ALIGN="LEFT"/>+registeredCount: int<BR ALIGN="LEFT"/>+attendedCount: int<BR ALIGN="LEFT"/>+distributionCount: int<BR ALIGN="LEFT"/>+distributionValue: double<BR ALIGN="LEFT"/>+beneficiariesHelped: int<BR ALIGN="LEFT"/>+volunteerHours: double<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+attendanceRate(): double<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
   "gate0" [shape=point style=invis width=0];
   "Refreshable" -> "gate0" [style=invis];
   "StatusBar" -> "gate0" [style=invis];
+  "LoginDialog" -> "gate0" [style=invis];
   "MainFrame" -> "gate0" [style=invis];
   "DashboardPanel" -> "gate0" [style=invis];
   "DonationsPanel" -> "gate0" [style=invis];
   "VolunteersPanel" -> "gate0" [style=invis];
   "EventsPanel" -> "gate0" [style=invis];
   "BeneficiariesPanel" -> "gate0" [style=invis];
+  "DistributionsPanel" -> "gate0" [style=invis];
   "CommunicationPanel" -> "gate0" [style=invis];
+  "ReportsPanel" -> "gate0" [style=invis];
+  "UsersPanel" -> "gate0" [style=invis];
   "LookupPanel" -> "gate0" [style=invis];
   "LookupTablePanel" -> "gate0" [style=invis];
   "gate0" -> "Result" [style=invis];
@@ -156,8 +221,13 @@ digraph Ripple {
   "gate0" -> "VolunteerController" [style=invis];
   "gate0" -> "EventController" [style=invis];
   "gate0" -> "BeneficiaryController" [style=invis];
+  "gate0" -> "DistributionController" [style=invis];
   "gate0" -> "CommunicationController" [style=invis];
   "gate0" -> "DashboardController" [style=invis];
+  "gate0" -> "ReportController" [style=invis];
+  "gate0" -> "ReportOutcome" [style=invis];
+  "gate0" -> "LoginController" [style=invis];
+  "gate0" -> "UserController" [style=invis];
   "gate1" [shape=point style=invis width=0];
   "Result" -> "gate1" [style=invis];
   "DashboardSummary" -> "gate1" [style=invis];
@@ -168,17 +238,38 @@ digraph Ripple {
   "VolunteerController" -> "gate1" [style=invis];
   "EventController" -> "gate1" [style=invis];
   "BeneficiaryController" -> "gate1" [style=invis];
+  "DistributionController" -> "gate1" [style=invis];
   "CommunicationController" -> "gate1" [style=invis];
   "DashboardController" -> "gate1" [style=invis];
+  "ReportController" -> "gate1" [style=invis];
+  "ReportOutcome" -> "gate1" [style=invis];
+  "LoginController" -> "gate1" [style=invis];
+  "UserController" -> "gate1" [style=invis];
   "gate1" -> "ApplicationLogger" [style=invis];
   "gate1" -> "LookupService" [style=invis];
   "gate1" -> "DonationService" [style=invis];
   "gate1" -> "EventService" [style=invis];
+  "gate1" -> "DistributionService" [style=invis];
+  "gate1" -> "VolunteerService" [style=invis];
+  "gate1" -> "ReminderService" [style=invis];
+  "gate1" -> "PasswordHasher" [style=invis];
+  "gate1" -> "Session" [style=invis];
+  "gate1" -> "AuthenticationService" [style=invis];
+  "gate1" -> "UserManagement" [style=invis];
+  "gate1" -> "UserService" [style=invis];
   "gate2" [shape=point style=invis width=0];
   "ApplicationLogger" -> "gate2" [style=invis];
   "LookupService" -> "gate2" [style=invis];
   "DonationService" -> "gate2" [style=invis];
   "EventService" -> "gate2" [style=invis];
+  "DistributionService" -> "gate2" [style=invis];
+  "VolunteerService" -> "gate2" [style=invis];
+  "ReminderService" -> "gate2" [style=invis];
+  "PasswordHasher" -> "gate2" [style=invis];
+  "Session" -> "gate2" [style=invis];
+  "AuthenticationService" -> "gate2" [style=invis];
+  "UserManagement" -> "gate2" [style=invis];
+  "UserService" -> "gate2" [style=invis];
   "gate2" -> "DonationSubject" [style=invis];
   "gate2" -> "DonationObserver" [style=invis];
   "gate2" -> "DonationLogObserver" [style=invis];
@@ -195,9 +286,12 @@ digraph Ripple {
   "gate2" -> "DonationRepository" [style=invis];
   "gate2" -> "ReceiptRepository" [style=invis];
   "gate2" -> "VolunteerRepository" [style=invis];
+  "gate2" -> "VolunteerHoursRepository" [style=invis];
   "gate2" -> "EventRepository" [style=invis];
   "gate2" -> "BeneficiaryRepository" [style=invis];
+  "gate2" -> "DistributionRepository" [style=invis];
   "gate2" -> "MessageLogRepository" [style=invis];
+  "gate2" -> "UserRepository" [style=invis];
   "gate3" [shape=point style=invis width=0];
   "DonationSubject" -> "gate3" [style=invis];
   "DonationObserver" -> "gate3" [style=invis];
@@ -215,9 +309,12 @@ digraph Ripple {
   "DonationRepository" -> "gate3" [style=invis];
   "ReceiptRepository" -> "gate3" [style=invis];
   "VolunteerRepository" -> "gate3" [style=invis];
+  "VolunteerHoursRepository" -> "gate3" [style=invis];
   "EventRepository" -> "gate3" [style=invis];
   "BeneficiaryRepository" -> "gate3" [style=invis];
+  "DistributionRepository" -> "gate3" [style=invis];
   "MessageLogRepository" -> "gate3" [style=invis];
+  "UserRepository" -> "gate3" [style=invis];
   "gate3" -> "DonationDecorator" [style=invis];
   "gate3" -> "UrgentDonation" [style=invis];
   "gate3" -> "GiftDonation" [style=invis];
@@ -239,6 +336,8 @@ digraph Ripple {
   "gate3" -> "EmailStrategy" [style=invis];
   "gate3" -> "SmsStrategy" [style=invis];
   "gate3" -> "SocialMediaStrategy" [style=invis];
+  "gate3" -> "WhatsAppAdapter" [style=invis];
+  "gate3" -> "WhatsAppGateway" [style=invis];
   "gate3" -> "CommunicationService" [style=invis];
   "gate3" -> "Message" [style=invis];
   "gate3" -> "DeliveryResult" [style=invis];
@@ -265,27 +364,63 @@ digraph Ripple {
   "EmailStrategy" -> "gate4" [style=invis];
   "SmsStrategy" -> "gate4" [style=invis];
   "SocialMediaStrategy" -> "gate4" [style=invis];
+  "WhatsAppAdapter" -> "gate4" [style=invis];
+  "WhatsAppGateway" -> "gate4" [style=invis];
   "CommunicationService" -> "gate4" [style=invis];
   "Message" -> "gate4" [style=invis];
   "DeliveryResult" -> "gate4" [style=invis];
   "MessageLogEntry" -> "gate4" [style=invis];
-  "gate4" -> "Contactable" [style=invis];
-  "gate4" -> "Person" [style=invis];
-  "gate4" -> "ContactChannel" [style=invis];
-  "gate4" -> "DonationMethod" [style=invis];
-  "gate4" -> "Donor" [style=invis];
-  "gate4" -> "Donation" [style=invis];
-  "gate4" -> "CashDonation" [style=invis];
-  "gate4" -> "OnlineDonation" [style=invis];
-  "gate4" -> "InKindDonation" [style=invis];
-  "gate4" -> "ChequeDonation" [style=invis];
-  "gate4" -> "LookupEntry" [style=invis];
-  "gate4" -> "DonationType" [style=invis];
-  "gate4" -> "EventCategory" [style=invis];
-  "gate4" -> "Volunteer" [style=invis];
-  "gate4" -> "Event" [style=invis];
-  "gate4" -> "Attendee" [style=invis];
-  "gate4" -> "Beneficiary" [style=invis];
+  "gate4" -> "OrganizationDocument" [style=invis];
+  "gate4" -> "VolunteerCertificate" [style=invis];
+  "gate4" -> "EventState" [style=invis];
+  "gate4" -> "EventLifecycle" [style=invis];
+  "gate4" -> "PlannedState" [style=invis];
+  "gate4" -> "OngoingState" [style=invis];
+  "gate4" -> "CancelledState" [style=invis];
+  "gate4" -> "Command" [style=invis];
+  "gate4" -> "CommandHistory" [style=invis];
+  "gate4" -> "RecordDistributionCommand" [style=invis];
+  "gate4" -> "RemoveDistributionCommand" [style=invis];
+  "gate4" -> "ImpactReportFacade" [style=invis];
+  "gate4" -> "ImpactReport" [style=invis];
+  "gate4" -> "UserManagementProxy" [style=invis];
+  "gate5" [shape=point style=invis width=0];
+  "OrganizationDocument" -> "gate5" [style=invis];
+  "VolunteerCertificate" -> "gate5" [style=invis];
+  "EventState" -> "gate5" [style=invis];
+  "EventLifecycle" -> "gate5" [style=invis];
+  "PlannedState" -> "gate5" [style=invis];
+  "OngoingState" -> "gate5" [style=invis];
+  "CancelledState" -> "gate5" [style=invis];
+  "Command" -> "gate5" [style=invis];
+  "CommandHistory" -> "gate5" [style=invis];
+  "RecordDistributionCommand" -> "gate5" [style=invis];
+  "RemoveDistributionCommand" -> "gate5" [style=invis];
+  "ImpactReportFacade" -> "gate5" [style=invis];
+  "ImpactReport" -> "gate5" [style=invis];
+  "UserManagementProxy" -> "gate5" [style=invis];
+  "gate5" -> "Contactable" [style=invis];
+  "gate5" -> "Person" [style=invis];
+  "gate5" -> "ContactChannel" [style=invis];
+  "gate5" -> "DonationMethod" [style=invis];
+  "gate5" -> "Donor" [style=invis];
+  "gate5" -> "Donation" [style=invis];
+  "gate5" -> "CashDonation" [style=invis];
+  "gate5" -> "OnlineDonation" [style=invis];
+  "gate5" -> "InKindDonation" [style=invis];
+  "gate5" -> "ChequeDonation" [style=invis];
+  "gate5" -> "LookupEntry" [style=invis];
+  "gate5" -> "DonationType" [style=invis];
+  "gate5" -> "EventCategory" [style=invis];
+  "gate5" -> "Volunteer" [style=invis];
+  "gate5" -> "EventStatus" [style=invis];
+  "gate5" -> "Event" [style=invis];
+  "gate5" -> "Attendee" [style=invis];
+  "gate5" -> "Beneficiary" [style=invis];
+  "gate5" -> "Distribution" [style=invis];
+  "gate5" -> "VolunteerHours" [style=invis];
+  "gate5" -> "UserRole" [style=invis];
+  "gate5" -> "User" [style=invis];
   "Contactable" -> "Person" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
   "Person" -> "Donor" [dir=back arrowtail=empty color="#4f5d7a" weight=4];
   "Person" -> "Volunteer" [dir=back arrowtail=empty color="#4f5d7a" weight=4];
@@ -304,6 +439,7 @@ digraph Ripple {
   "Event" -> "EventCategory" [arrowhead=vee color="#6c7a96" label="category" taillabel="*" headlabel="1"];
   "Attendee" -> "Event" [arrowhead=vee color="#6c7a96" label="eventId" taillabel="*" headlabel="1"];
   "Event" -> "Volunteer" [arrowhead=none color="#6c7a96" label="assigned via event_volunteers" taillabel="*" headlabel="*"];
+  "User" -> "UserRole" [arrowhead=vee color="#6c7a96" label="role" taillabel="*" headlabel="1"];
   "DonationFactory" -> "CashDonationFactory" [dir=back arrowtail=empty color="#4f5d7a" weight=4];
   "DonationFactory" -> "OnlineDonationFactory" [dir=back arrowtail=empty color="#4f5d7a" weight=4];
   "DonationFactory" -> "InKindDonationFactory" [dir=back arrowtail=empty color="#4f5d7a" weight=4];
@@ -322,7 +458,15 @@ digraph Ripple {
   "DonationLogObserver" -> "ApplicationLogger" [arrowhead=vee color="#6c7a96" constraint=false headlabel="1"];
   "ReceiptObserver" -> "ReceiptRepository" [arrowhead=vee color="#6c7a96" constraint=false headlabel="1"];
   "DonorNotificationObserver" -> "CommunicationService" [arrowhead=vee color="#6c7a96" headlabel="1"];
-  "DonorNotificationObserver" -> "CommunicationStrategy" [arrowhead=vee color="#6c7a96" label="strategies" headlabel="3"];
+  "DonorNotificationObserver" -> "CommunicationStrategy" [arrowhead=vee color="#6c7a96" label="strategies" headlabel="4"];
+  "EventState" -> "PlannedState" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "EventState" -> "OngoingState" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "EventState" -> "CancelledState" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "EventLifecycle" -> "EventState" [arrowhead=vee color="#6c7a96" label="current" headlabel="1"];
+  "EventService" -> "EventLifecycle" [arrowhead=vee style=dashed color="#8a93a8" weight=0 label="checks actions"];
+  "VolunteerService" -> "EventLifecycle" [arrowhead=vee style=dashed color="#8a93a8" weight=0 label="checks stage"];
+  "EventController" -> "EventLifecycle" [arrowhead=vee style=dashed color="#8a93a8" weight=0 label="reads permissions"];
+  "Event" -> "EventStatus" [arrowhead=vee color="#6c7a96" label="persisted stage"];
   "EventSubject" -> "EventService" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed constraint=false];
   "EventService" -> "EventObserver" [dir=both arrowtail=odiamond arrowhead=vee color="#4f5d7a" label="observers" taillabel="1" headlabel="0..*"];
   "EventObserver" -> "AttendeeNotificationObserver" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
@@ -361,10 +505,18 @@ digraph Ripple {
   "CommunicationStrategy" -> "SocialMediaStrategy" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
   "CommunicationService" -> "CommunicationStrategy" [dir=both arrowtail=odiamond arrowhead=vee color="#4f5d7a" label="strategy" headlabel="0..1"];
   "CommunicationService" -> "MessageLogRepository" [arrowhead=vee color="#6c7a96" constraint=false headlabel="1"];
+  "CommunicationStrategy" -> "WhatsAppAdapter" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "WhatsAppAdapter" -> "WhatsAppGateway" [arrowhead=vee color="#6c7a96" label="adaptee" headlabel="1"];
+  "ReminderService" -> "EventRepository" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "ReminderService" -> "CommunicationService" [arrowhead=vee color="#6c7a96" label="own instance" headlabel="1"];
+  "ReminderService" -> "EventStatus" [arrowhead=vee style=dashed color="#8a93a8" weight=0 label="refuses ended events"];
   "CommunicationService" -> "Message" [arrowhead=vee style=dashed color="#8a93a8" weight=0 constraint=false];
   "CommunicationService" -> "DeliveryResult" [arrowhead=vee style=dashed color="#8a93a8" weight=0 constraint=false];
   "CommunicationStrategy" -> "Contactable" [arrowhead=vee style=dashed color="#8a93a8" weight=0];
   "CommunicationStrategy" -> "ContactChannel" [arrowhead=vee style=dashed color="#8a93a8" weight=0];
+  "UserManagement" -> "UserManagementProxy" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "UserManagementProxy" -> "UserManagement" [arrowhead=vee color="#6c7a96" constraint=false label="realUsers" headlabel="1"];
+  "UserManagementProxy" -> "Session" [arrowhead=vee color="#6c7a96" constraint=false label="checks isAdmin()" headlabel="1"];
   "LookupRepository" -> "DonationTypeRepository" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
   "LookupRepository" -> "EventCategoryRepository" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
   "DonationTypeRepository" -> "Database" [arrowhead=vee color="#6c7a96"];
@@ -378,11 +530,19 @@ digraph Ripple {
   "BeneficiaryRepository" -> "Database" [arrowhead=vee color="#6c7a96"];
   "MessageLogRepository" -> "Database" [arrowhead=vee color="#6c7a96"];
   "MessageLogRepository" -> "MessageLogEntry" [arrowhead=vee style=dashed color="#8a93a8" weight=0];
+  "UserRepository" -> "Database" [arrowhead=vee color="#6c7a96"];
+  "UserRepository" -> "User" [arrowhead=vee style=dashed color="#8a93a8" weight=0];
   "LookupService" -> "LookupRepository" [dir=both arrowtail=odiamond arrowhead=vee color="#4f5d7a" headlabel="1"];
   "DonationService" -> "DonationFactory" [arrowhead=vee color="#6c7a96" label="factories" headlabel="4"];
   "DonationService" -> "DonorRepository" [dir=both arrowtail=odiamond arrowhead=vee color="#4f5d7a" headlabel="1"];
   "DonationService" -> "DonationRepository" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "DonationService" -> "LookupRepository" [arrowhead=vee color="#6c7a96" label="donation types" headlabel="1"];
+  "AuthenticationService" -> "UserRepository" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "AuthenticationService" -> "PasswordHasher" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "Session" -> "User" [arrowhead=vee color="#6c7a96" label="logged in" headlabel="0..1"];
+  "UserManagement" -> "UserService" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "UserService" -> "UserRepository" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "UserService" -> "PasswordHasher" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "LookupController" -> "LookupService" [arrowhead=vee color="#6c7a96" headlabel="2"];
   "LookupController" -> "LookupKind" [arrowhead=vee style=dashed color="#8a93a8" weight=0 constraint=false];
   "DonationController" -> "DonationService" [dir=both arrowtail=odiamond arrowhead=vee color="#4f5d7a" headlabel="1"];
@@ -394,7 +554,8 @@ digraph Ripple {
   "EventController" -> "VolunteerRepository" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "BeneficiaryController" -> "BeneficiaryRepository" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "CommunicationController" -> "CommunicationService" [arrowhead=vee color="#6c7a96" headlabel="1"];
-  "CommunicationController" -> "CommunicationStrategy" [arrowhead=vee color="#6c7a96" label="strategies" headlabel="3"];
+  "CommunicationController" -> "CommunicationStrategy" [arrowhead=vee color="#6c7a96" label="strategies" headlabel="4"];
+  "CommunicationController" -> "ReminderService" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "CommunicationController" -> "MessageLogRepository" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "CommunicationController" -> "Audience" [arrowhead=vee style=dashed color="#8a93a8" weight=0 constraint=false];
   "CommunicationController" -> "SmsStrategy" [arrowhead=vee style=dashed color="#8a93a8" weight=0 label="reads MAX_LENGTH"];
@@ -402,6 +563,12 @@ digraph Ripple {
   "DashboardController" -> "ApplicationLogger" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "DashboardController" -> "DashboardSummary" [arrowhead=vee style=dashed color="#8a93a8" weight=0 constraint=false label="«create»"];
   "LookupController" -> "Result" [arrowhead=vee style=dashed color="#8a93a8" weight=0 constraint=false];
+  "LoginController" -> "AuthenticationService" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "LoginController" -> "Session" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "UserController" -> "UserManagement" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "UserController" -> "Session" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "LoginDialog" -> "LoginController" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "LoginDialog" -> "StatusBar" [dir=both arrowtail=diamond arrowhead=vee color="#4f5d7a" headlabel="1"];
   "MainFrame" -> "StatusBar" [dir=both arrowtail=diamond arrowhead=vee color="#4f5d7a" headlabel="1"];
   "MainFrame" -> "DashboardPanel" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "MainFrame" -> "DonationsPanel" [arrowhead=vee color="#6c7a96" headlabel="1"];
@@ -409,6 +576,8 @@ digraph Ripple {
   "MainFrame" -> "EventsPanel" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "MainFrame" -> "BeneficiariesPanel" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "MainFrame" -> "CommunicationPanel" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "MainFrame" -> "ReportsPanel" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "MainFrame" -> "UsersPanel" [arrowhead=vee color="#6c7a96" label="Admin only" headlabel="0..1"];
   "MainFrame" -> "LookupPanel" [arrowhead=vee color="#6c7a96" headlabel="1"];
   "LookupPanel" -> "LookupTablePanel" [dir=both arrowtail=diamond arrowhead=vee color="#4f5d7a" headlabel="2"];
   "Refreshable" -> "DashboardPanel" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
@@ -417,6 +586,8 @@ digraph Ripple {
   "Refreshable" -> "EventsPanel" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
   "Refreshable" -> "BeneficiariesPanel" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
   "Refreshable" -> "CommunicationPanel" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "Refreshable" -> "ReportsPanel" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "Refreshable" -> "UsersPanel" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
   "Refreshable" -> "LookupPanel" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
   "Refreshable" -> "LookupTablePanel" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
   "DashboardPanel" -> "DashboardController" [arrowhead=vee color="#6c7a96"];
@@ -427,7 +598,49 @@ digraph Ripple {
   "EventsPanel" -> "EventController" [dir=both arrowtail=odiamond arrowhead=vee color="#4f5d7a"];
   "EventsPanel" -> "LookupController" [arrowhead=vee color="#6c7a96"];
   "BeneficiariesPanel" -> "BeneficiaryController" [arrowhead=vee color="#6c7a96"];
+  "BeneficiariesPanel" -> "DistributionsPanel" [dir=both arrowtail=diamond arrowhead=vee color="#4f5d7a"];
+  "Refreshable" -> "DistributionsPanel" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "DistributionsPanel" -> "BeneficiaryController" [arrowhead=vee color="#6c7a96"];
+  "DistributionsPanel" -> "DistributionController" [arrowhead=vee color="#6c7a96"];
+  "DistributionController" -> "DistributionService" [arrowhead=vee color="#6c7a96"];
+  "DistributionController" -> "CommandHistory" [arrowhead=vee color="#6c7a96"];
+  "DistributionController" -> "RecordDistributionCommand" [arrowhead=vee style=dashed color="#8a93a8" weight=0 label="creates"];
+  "DistributionController" -> "RemoveDistributionCommand" [arrowhead=vee style=dashed color="#8a93a8" weight=0 label="creates"];
+  "CommandHistory" -> "Command" [arrowhead=vee color="#6c7a96" headlabel="0..*"];
+  "Command" -> "RecordDistributionCommand" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "Command" -> "RemoveDistributionCommand" [dir=back arrowtail=empty color="#4f5d7a" weight=4 style=dashed];
+  "RecordDistributionCommand" -> "DistributionService" [arrowhead=vee color="#6c7a96" constraint=false];
+  "RemoveDistributionCommand" -> "DistributionService" [arrowhead=vee color="#6c7a96" constraint=false];
+  "DistributionService" -> "DistributionRepository" [arrowhead=vee color="#6c7a96"];
+  "DistributionService" -> "BeneficiaryRepository" [arrowhead=vee color="#6c7a96"];
+  "DistributionRepository" -> "Database" [arrowhead=vee color="#6c7a96"];
+  "DistributionRepository" -> "Distribution" [arrowhead=vee style=dashed color="#8a93a8" weight=0];
+  "Beneficiary" -> "Distribution" [arrowhead=none color="#6c7a96" label="receives" taillabel="1" headlabel="0..*"];
+  "OrganizationDocument" -> "TaxStatement" [dir=back arrowtail=empty color="#4f5d7a" weight=4 constraint=false];
+  "OrganizationDocument" -> "VolunteerCertificate" [dir=back arrowtail=empty color="#4f5d7a" weight=4];
+  "VolunteerCertificate" -> "Volunteer" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "VolunteerController" -> "VolunteerService" [arrowhead=vee color="#6c7a96"];
+  "VolunteerController" -> "VolunteerCertificate" [arrowhead=vee style=dashed color="#8a93a8" weight=0];
+  "VolunteerController" -> "VolunteerHours" [arrowhead=vee style=dashed color="#8a93a8" weight=0];
+  "VolunteerService" -> "VolunteerRepository" [arrowhead=vee color="#6c7a96"];
+  "VolunteerService" -> "VolunteerHoursRepository" [arrowhead=vee color="#6c7a96"];
+  "VolunteerService" -> "EventRepository" [arrowhead=vee color="#6c7a96"];
+  "VolunteerService" -> "VolunteerCertificate" [arrowhead=vee style=dashed color="#8a93a8" weight=0 label="«create»"];
+  "VolunteerHoursRepository" -> "Database" [arrowhead=vee color="#6c7a96"];
+  "VolunteerHoursRepository" -> "VolunteerHours" [arrowhead=vee style=dashed color="#8a93a8" weight=0];
+  "Volunteer" -> "VolunteerHours" [arrowhead=none color="#6c7a96" label="works" taillabel="1" headlabel="0..*"];
   "CommunicationPanel" -> "CommunicationController" [arrowhead=vee color="#6c7a96"];
   "CommunicationPanel" -> "EventController" [arrowhead=vee color="#6c7a96"];
+  "ReportsPanel" -> "ReportController" [arrowhead=vee color="#6c7a96"];
+  "UsersPanel" -> "UserController" [arrowhead=vee color="#6c7a96"];
+  "ReportController" -> "ImpactReportFacade" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "ReportController" -> "ReportOutcome" [arrowhead=vee style=dashed color="#8a93a8" weight=0 constraint=false label="«create»"];
+  "ReportOutcome" -> "Result" [arrowhead=vee color="#6c7a96" headlabel="1"];
+  "ReportOutcome" -> "ImpactReport" [arrowhead=vee color="#6c7a96" headlabel="0..1"];
+  "ImpactReportFacade" -> "DonationRepository" [arrowhead=vee color="#6c7a96" constraint=false];
+  "ImpactReportFacade" -> "EventRepository" [arrowhead=vee color="#6c7a96" constraint=false];
+  "ImpactReportFacade" -> "DistributionRepository" [arrowhead=vee color="#6c7a96" constraint=false];
+  "ImpactReportFacade" -> "VolunteerHoursRepository" [arrowhead=vee color="#6c7a96" constraint=false];
+  "ImpactReportFacade" -> "ImpactReport" [arrowhead=vee style=dashed color="#8a93a8" weight=0 constraint=false label="«create»"];
   "LookupTablePanel" -> "LookupController" [arrowhead=vee color="#6c7a96"];
 }

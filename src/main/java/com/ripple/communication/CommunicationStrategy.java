@@ -18,6 +18,6 @@ public interface CommunicationStrategy {
     /** Checks if the address can be used on this channel. */
     boolean isValidAddress(String address);
 
-    /** Sends a message. In Phase 1 this is only simulated. */
+    /** Sends a message. This is only simulated. */
     DeliveryResult send(Message message);
 }

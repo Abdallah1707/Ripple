@@ -63,7 +63,7 @@ public class DistributionRepository {
                 + "WHERE distributed_on >= ? AND distributed_on < ?", year);
     }
 
-    /** Uses a new id on the first save and the original id when restoring a row. */
+    /** Saves a distribution. A restored row keeps its old id. */
     public Distribution insert(Distribution distribution) {
         String sql = """
                 INSERT INTO distributions (id, beneficiary_id, item, quantity, estimated_value, distributed_on, outcome)
@@ -105,7 +105,7 @@ public class DistributionRepository {
         }
     }
 
-    /** Runs a count query whose two parameters are the first day of the year and of the next year. */
+    /** Runs a count query for one year. */
     private int queryYear(String sql, int year) {
         try (Connection connection = database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {

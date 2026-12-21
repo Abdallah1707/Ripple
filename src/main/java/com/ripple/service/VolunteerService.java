@@ -4,14 +4,16 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.ripple.document.VolunteerCertificate;
+import com.ripple.model.Event;
 import com.ripple.model.Volunteer;
 import com.ripple.model.VolunteerHours;
 import com.ripple.repository.EventRepository;
 import com.ripple.repository.VolunteerHoursRepository;
 import com.ripple.repository.VolunteerRepository;
+import com.ripple.state.EventLifecycle;
 
 /**
- * Business rules for volunteer hours and certificates.
+ * Business rules for volunteer assignments, hours and certificates.
  */
 public class VolunteerService {
 
@@ -30,10 +32,23 @@ public class VolunteerService {
         this.events = events;
     }
 
-    /**
-     * Checks and saves one entry of hours. The event is optional (null).
-     * Throws {@link ValidationException} if a rule is broken, and saves nothing.
-     */
+    /** Assigns a volunteer to an event. Completed and Cancelled events are refused. */
+    public void assignToEvent(int volunteerId, int eventId) {
+        if (volunteers.findById(volunteerId).isEmpty()) {
+            throw new ValidationException("Choose an existing volunteer");
+        }
+        Event event = events.findById(eventId)
+                .orElseThrow(() -> new ValidationException("That event no longer exists"));
+        new EventLifecycle(event.getStatus()).requireVolunteerAssignment();
+        boolean alreadyAssigned = volunteers.findByEvent(eventId).stream()
+                .anyMatch(v -> v.getId() == volunteerId);
+        if (alreadyAssigned) {
+            throw new ValidationException("This volunteer is already assigned to that event");
+        }
+        volunteers.assignToEvent(volunteerId, eventId);
+    }
+
+    /** Checks and saves hours. The event is optional (null). */
     public VolunteerHours logHours(int volunteerId, Integer eventId, double amount, LocalDate date, String notes) {
         if (volunteers.findById(volunteerId).isEmpty()) {
             throw new ValidationException("Choose an existing volunteer");
@@ -64,7 +79,7 @@ public class VolunteerService {
         return hours.totalHours(volunteerId);
     }
 
-    /** Builds the certificate. A volunteer with no hours gets a {@link ValidationException}. */
+    /** Builds the certificate. The volunteer needs some logged hours. */
     public VolunteerCertificate buildCertificate(int volunteerId) {
         Volunteer volunteer = volunteers.findById(volunteerId)
                 .orElseThrow(() -> new ValidationException("Choose an existing volunteer"));

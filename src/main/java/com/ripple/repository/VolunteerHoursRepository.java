@@ -12,9 +12,7 @@ import java.util.List;
 
 import com.ripple.model.VolunteerHours;
 
-/**
- * Database access for the hours volunteers worked (table {@code volunteer_hours}).
- */
+/** Database access for volunteer hours. */
 public class VolunteerHoursRepository {
 
     private final Database database;
@@ -101,7 +99,7 @@ public class VolunteerHoursRepository {
         }
     }
 
-    /** Names of the events this volunteer logged hours at, each once, sorted by name. */
+    /** Events this volunteer logged hours at, each once, sorted by name. */
     public List<String> findEventNames(int volunteerId) {
         String sql = "SELECT DISTINCT e.name FROM volunteer_hours h JOIN events e ON e.id = h.event_id "
                 + "WHERE h.volunteer_id = ? ORDER BY e.name COLLATE NOCASE";

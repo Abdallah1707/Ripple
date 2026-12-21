@@ -30,10 +30,7 @@ import java.awt.Insets;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/**
- * The Communication screen: send a message to a group, remind an event's attendees,
- * and see the message log.
- */
+/** The Communication screen: messages, event reminders and the log. */
 public class CommunicationPanel extends JPanel implements Refreshable {
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -134,11 +131,11 @@ public class CommunicationPanel extends JPanel implements Refreshable {
         return form;
     }
 
-    /** The event reminder form: pick an event and a channel, and every attendee is reminded. */
+    /** The event reminder form. */
     private JPanel buildReminderForm() {
         JPanel form = new JPanel(new GridBagLayout());
         form.setBorder(BorderFactory.createTitledBorder("Remind an event's attendees"));
-        reminderEventBox.setToolTipText("Only events that are not over yet can get a reminder");
+        reminderEventBox.setToolTipText("Events that are over, Completed or Cancelled can't get a reminder");
         reminderChannelBox.setToolTipText("The reminder has the event's name, date and location");
         addRow(form, 0, new JLabel("Event"), reminderEventBox);
         addRow(form, 1, new JLabel("Channel"), reminderChannelBox);

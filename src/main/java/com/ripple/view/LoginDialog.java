@@ -16,10 +16,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 
-/**
- * The login window, shown before the main window.
- * It stays open until the login works or the user closes it.
- */
+/** The login window, shown before the main window. */
 public class LoginDialog extends JDialog {
 
     private final LoginController controller;
@@ -31,7 +28,7 @@ public class LoginDialog extends JDialog {
 
     /** Builds the window. */
     public LoginDialog(LoginController controller) {
-        // no owner window yet; the cast to Dialog is what gives it a taskbar button on Windows
+        // the cast to Dialog gives it a taskbar button on Windows
         super((Dialog) null, "Ripple — Log in", true);
         this.controller = controller;
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -64,9 +61,9 @@ public class LoginDialog extends JDialog {
         setLocationRelativeTo(null); // center on screen
     }
 
-    /** Waits for the user. Returns the successful result, or null if the window was closed. */
+    /** Waits for a login. Returns null if the window was closed. */
     public Result showAndWait() {
-        setVisible(true); // the dialog is modal, so this line waits until it closes
+        setVisible(true); // waits here until it closes
         return loginResult;
     }
 

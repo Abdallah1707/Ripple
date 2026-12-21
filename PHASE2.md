@@ -11,12 +11,12 @@ Phase 2 adds **6 design patterns**, **admin pages** and the features the assignm
 | Section | Pattern | What it builds | Owner | Reviewer | Status |
 |:-:|---|---|---|---|:-:|
 | 0 | — | Shared setup | Mireille | Abdallah | Done |
-| 1 | Proxy | Login, roles, Users admin page | Abdallah | Mireille | In review |
+| 1 | Proxy | Login, roles, Users admin page | Abdallah | Mireille | Done |
 | 2 | Command | Distributions to beneficiaries, with Undo/Redo | Sandra | Abdallah | Done |
 | 3 | Template Method | Volunteer hours and certificates | Nouran | Sandra | Done |
-| 4 | State | Event stages, tickets, attendance | Sohila | Nouran | In review |
+| 4 | State | Event stages, tickets, attendance | Sohila | Nouran | Done |
 | 5 | Adapter | WhatsApp channel, event reminders | Habeba | Sohila | In review |
-| 6 | Facade | Impact report, Reports admin page | Mireille | Habeba | Not started |
+| 6 | Facade | Impact report, Reports admin page | Mireille | Habeba | In review |
 | 7 | — | Integration and oral practice | everyone | everyone | Not started |
 
 Status values: Not started, In progress, In review, Done.
@@ -208,13 +208,13 @@ Log 3 + 5 hours → open the certificate, it says 8 → open a tax statement →
 | Concrete states | `PlannedState`, `OpenState`, `OngoingState`, `CompletedState`, `CancelledState` |
 | Context | `EventLifecycle`, which holds an event's current state |
 
-| Stage | Next stages | Register / ticket | Mark attendance | Edit details |
-|---|---|:-:|:-:|:-:|
-| Planned | Open, Cancelled | no | no | yes |
-| Open | Ongoing, Cancelled | **yes** | no | yes |
-| Ongoing | Completed | no | **yes** | no |
-| Completed | none | no | no | no |
-| Cancelled | none | no | no | no |
+| Stage | Next stages | Register / ticket | Mark attendance | Assign volunteers | Edit details |
+|---|---|:-:|:-:|:-:|:-:|
+| Planned | Open, Cancelled | no | no | yes | yes |
+| Open | Ongoing, Cancelled | **yes** | no | yes | yes |
+| Ongoing | Completed | no | **yes** | yes | no |
+| Completed | none | no | no | no | no |
+| Cancelled | none | no | no | no | no |
 
 ### Steps
 - [x] `EventStatus` in `model`, with one value per stage. This is what's saved in `events.status`.
@@ -229,7 +229,7 @@ Log 3 + 5 hours → open the certificate, it says 8 → open a tax statement →
 
 ### Tests
 - [x] Every allowed move works and every other move is refused.
-- [x] Registration only in Open, attendance only in Ongoing.
+- [x] Registration only in Open, attendance only in Ongoing, volunteers assigned in any stage except Completed and Cancelled.
 - [x] The stage survives an edit and a reload.
 
 ### Demo
@@ -259,7 +259,7 @@ Create an event → registering is refused → Open it → register, ticket appe
 - [x] Check the hints and limits on the Communication screen for the new channel.
 - [x] `ReminderService` and a **Send reminder** button on the Communication screen: choose an event, and every attendee gets its name, date and location. Refuse past events and events with no attendees.
 - [x] Give `ReminderService` its own `CommunicationService` object, like the attendee observer has, so it doesn't change the channel chosen on the screen.
-- [ ] After Section 4 is merged, also refuse Completed and Cancelled events.
+- [x] After Section 4 is merged, also refuse Completed and Cancelled events.
 - [x] Sending stays **simulated**, and the screen says so.
 
 ### Tests
@@ -284,18 +284,18 @@ Send a WhatsApp message to donors → see it in the message log → send an even
 | Client | `ReportController` |
 
 ### Steps
-- [ ] **Start with data that already exists:** donation count and total value, donation value per type, and number of events that year.
-- [ ] **After Section 2 is merged:** number of distributions, their value, and how many beneficiaries were helped.
-- [ ] **After Section 3 is merged:** total volunteer hours.
-- [ ] **After Section 4 is merged:** completed events and attendance rate. Show 0% when nobody registered, with no division by zero.
-- [ ] `ReportController` only lets Admins build a report, using the `Session` from Section 1.
-- [ ] `ReportsPanel` replaces the placeholder: choose a year, see the numbers, and see the latest activity from the logger.
-- [ ] The facade only collects and combines. Business rules stay in the services.
+- [x] **Start with data that already exists:** donation count and total value, donation value per type, and number of events that year.
+- [x] **After Section 2 is merged:** number of distributions, their value, and how many beneficiaries were helped.
+- [x] **After Section 3 is merged:** total volunteer hours.
+- [x] **After Section 4 is merged:** completed events and attendance rate. Show 0% when nobody registered, with no division by zero.
+- [x] `ReportController` only lets Admins build a report, using the `Session` from Section 1.
+- [x] `ReportsPanel` replaces the placeholder: choose a year, see the numbers, and see the latest activity from the logger.
+- [x] The facade only collects and combines. Business rules stay in the services.
 
 ### Tests
-- [ ] A year with known data gives the right numbers, and data from other years isn't counted.
-- [ ] An empty year gives zeros.
-- [ ] Staff are refused.
+- [x] A year with known data gives the right numbers, and data from other years isn't counted.
+- [x] An empty year gives zeros.
+- [x] Staff are refused.
 
 ### Demo
 Open Reports → build this year's report → add a donation and a distribution → build it again and the numbers change → show that the controller makes one call.

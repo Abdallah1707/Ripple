@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 
 /**
  * Proxy pattern: the Real Subject. Checks the user rules and saves the changes.
- * It doesn't check who is asking, that's the proxy's job.
+ * The proxy checks who is asking.
  */
 public class UserService implements UserManagement {
 
@@ -18,7 +18,7 @@ public class UserService implements UserManagement {
     private static final int MIN_PASSWORD = 8;
     private static final int MAX_PASSWORD = 100;
 
-    /** Demo only. The README tells people to change this password. */
+    /** Demo only, change it after the first login. */
     private static final String DEMO_USERNAME = "admin";
     private static final String DEMO_PASSWORD = "admin123";
 
@@ -32,11 +32,7 @@ public class UserService implements UserManagement {
         this.hasher = hasher;
     }
 
-    /**
-     * Adds the demo Admin when there are no users at all, so someone can log in on the first run.
-     * It isn't in {@link UserManagement}, because it runs before anyone can be logged in.
-     * Returns true if it was added.
-     */
+    /** Adds the demo Admin if there are no users. Returns true if it was added. */
     public boolean createDemoAdminIfNoUsers() {
         if (users.count() > 0) {
             return false;
@@ -104,7 +100,7 @@ public class UserService implements UserManagement {
         }
     }
 
-    /** Without an active Admin nobody could manage users again, so the last one is protected. */
+    /** The last active Admin can't be removed. */
     private void checkAnAdminIsLeft(User before, User after) {
         if (isActiveAdmin(before) && !isActiveAdmin(after) && users.countActiveAdmins() == 1) {
             throw new ValidationException("'" + before.username()

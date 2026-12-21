@@ -73,7 +73,7 @@ public class VolunteerController {
         }
     }
 
-    /** Assigns a volunteer to an event. Assigning twice does nothing. */
+    /** Assigns a volunteer to an event that isn't Completed or Cancelled. */
     public Result assignToEvent(int volunteerId, int eventId) {
         if (volunteerId <= 0) {
             return Result.fail("Please choose a volunteer");
@@ -82,15 +82,12 @@ public class VolunteerController {
             return Result.fail("Please choose an event");
         }
         try {
-            boolean alreadyAssigned = volunteerRepository.findByEvent(eventId).stream()
-                    .anyMatch(v -> v.getId() == volunteerId);
-            if (alreadyAssigned) {
-                return Result.fail("This volunteer is already assigned to that event");
-            }
-            volunteerRepository.assignToEvent(volunteerId, eventId);
+            volunteerService.assignToEvent(volunteerId, eventId);
             String message = "Volunteer assigned to the event";
             ApplicationLogger.getInstance().info(message);
             return Result.ok(message);
+        } catch (ValidationException e) {
+            return Result.fail(e.getMessage());
         } catch (IllegalStateException e) {
             ApplicationLogger.getInstance().error(e.getMessage());
             return Result.fail("Could not assign the volunteer because of a database error. "

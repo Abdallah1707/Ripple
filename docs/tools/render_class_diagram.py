@@ -17,7 +17,7 @@ CLUSTERS = {
     "service": ("SERVICE  |  MVC MODEL  ·  OBSERVER SUBJECTS", "#f3e9fa", "#e3cdf2"),
     "observer": ("OBSERVER  |  OBSERVER", "#fff8dc", "#f7e7a6"),
     "factory": ("FACTORY  |  FACTORY METHOD", "#f1ecfb", "#dcd1f4"),
-    "communication": ("COMMUNICATION  |  STRATEGY", "#e6f6fa", "#bde5f0"),
+    "communication": ("COMMUNICATION  |  STRATEGY  ·  ADAPTER", "#e6f6fa", "#bde5f0"),
     "receipt": ("RECEIPT  |  DECORATOR", "#fdebef", "#f7c6d0"),
     "extras": ("DONATION EXTRAS  |  DECORATOR", "#fdebef", "#f7c6d0"),
     "model": ("MODEL  |  ENTITIES  ·  FACTORY PRODUCTS", "#e7f7ed", "#bce6cb"),
@@ -51,6 +51,8 @@ HELPERS = {"ApplicationLogger", "Result"}
 
 def generic(text):
     """List~T~ -> List<T>"""
+    if text.count("~") % 2:
+        raise ValueError(f"Unpaired ~ in the class diagram: {text}")
     while "~" in text:
         text = re.sub(r"~([^~]*)~", r"<\1>", text, count=1)
     return text
@@ -82,9 +84,9 @@ def uml_param(p):
 
 def member(line):
     """Converts one member line. Returns (text, is_method)."""
-    line = generic(line.strip())
-    vis = line[0] if line[0] in "+-#~" else ""
-    body = line[len(vis):]
+    line = line.strip()
+    vis = line[0] if line[0] in "+-#~" else ""  # read first: ~ is also package-private
+    body = generic(line[len(vis):])
     m = re.match(r"(\w+)\((.*)\)([*$]?)\s*(.*)$", body)
     if m:  # method
         name, params, flag, ret = m.groups()
@@ -209,8 +211,9 @@ def render(classes, rels):
            '  graph [rankdir=LR splines=true nodesep=0.3 ranksep=0.9 bgcolor="#fcfbf8" fontname="Helvetica"',
            '         labelloc=t labeljust=l pad=0.5 newrank=true',
            '         label=<<FONT POINT-SIZE="30"><B>Ripple — UML Class Diagram</B></FONT><BR ALIGN="LEFT"/>'
-           '<FONT POINT-SIZE="16" COLOR="#6a7489">NGO Management System  ·  Phase 1  ·  MVC  ·  Strategy  ·  '
-           'Observer  ·  Decorator  ·  Factory Method  ·  Singleton</FONT><BR ALIGN="LEFT"/>'
+           '<FONT POINT-SIZE="16" COLOR="#6a7489">NGO Management System  ·  MVC  ·  Strategy  ·  '
+           'Observer  ·  Decorator  ·  Factory Method  ·  Singleton  ·  Command  ·  Adapter  ·  Facade  ·  '
+           'Template Method  ·  State  ·  Proxy</FONT><BR ALIGN="LEFT"/>'
            '<FONT POINT-SIZE="12" COLOR="#6a7489">Arrows: hollow triangle = inheritance (dashed = implements) · '
            'open arrow = association · hollow diamond = aggregation (&gt;5 methods used) · filled diamond = '
            'composition · dashed open arrow = dependency. Dashed arrows into the shared helpers '

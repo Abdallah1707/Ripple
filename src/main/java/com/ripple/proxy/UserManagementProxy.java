@@ -10,9 +10,8 @@ import com.ripple.service.ValidationException;
 import java.util.List;
 
 /**
- * Proxy pattern: the Proxy, used as a protection proxy.
- * It has the same interface as the real service and stands in front of it. Every call first checks
- * that an Admin is logged in, then goes to the real service, or is refused and logged.
+ * Proxy pattern: the Proxy (protection proxy).
+ * Only lets an Admin reach the real service. Everyone else is refused and logged.
  */
 public class UserManagementProxy implements UserManagement {
 
@@ -20,12 +19,7 @@ public class UserManagementProxy implements UserManagement {
     private final Session session;
     private final ApplicationLogger logger = ApplicationLogger.getInstance();
 
-    /**
-     * Creates the proxy.
-     *
-     * @param realUsers the real subject that does the work
-     * @param session   says who is logged in
-     */
+    /** Creates the proxy around the real service. */
     public UserManagementProxy(UserManagement realUsers, Session session) {
         this.realUsers = realUsers;
         this.session = session;
@@ -61,7 +55,7 @@ public class UserManagementProxy implements UserManagement {
         realUsers.resetPassword(userId, newPassword);
     }
 
-    /** Checked on every call and never remembered, because the logged-in user can change. */
+    /** Checked on every call, because the logged-in user can change. */
     private void requireAdmin(String action) {
         if (session.isAdmin()) {
             return;

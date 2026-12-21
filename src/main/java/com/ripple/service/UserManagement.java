@@ -6,9 +6,8 @@ import com.ripple.model.UserRole;
 import java.util.List;
 
 /**
- * Proxy pattern: the Subject. Everything that can be done to users.
- * The real service and its proxy both implement it, so the client can't tell which one it has.
- * A broken rule throws {@link ValidationException} and saves nothing.
+ * Proxy pattern: the Subject. The real service and the proxy both implement it.
+ * A broken rule throws {@link ValidationException}.
  */
 public interface UserManagement {
 

@@ -92,6 +92,27 @@ class ReminderServiceTest {
     }
 
     @Test
+    void completedAndCancelledEventsAreRefusedEvenIfTheDateIsStillAhead() {
+        EventService stages = new EventService(events);
+        Event completed = event("Finished early", TODAY.plusDays(3), "Cairo");
+        events.addAttendee(new Attendee(0, completed.getId(), "Laila", "laila@example.com", ""));
+        stages.changeStage(completed.getId(), EventStatus.ONGOING);
+        assertTrue(service.sendReminder(completed.getId(), new EmailStrategy()).get(0).success()); // Ongoing is fine
+        stages.changeStage(completed.getId(), EventStatus.COMPLETED);
+        Event cancelled = event("Called off", TODAY.plusDays(3), "Cairo");
+        events.addAttendee(new Attendee(0, cancelled.getId(), "Laila", "laila@example.com", ""));
+        stages.changeStage(cancelled.getId(), EventStatus.CANCELLED);
+
+        assertEquals("'Finished early' is Completed, so no reminder was sent",
+                assertThrows(ValidationException.class,
+                        () -> service.sendReminder(completed.getId(), new EmailStrategy())).getMessage());
+        assertEquals("'Called off' is Cancelled, so no reminder was sent",
+                assertThrows(ValidationException.class,
+                        () -> service.sendReminder(cancelled.getId(), new EmailStrategy())).getMessage());
+        assertEquals(1, log.findAll().size()); // only the reminder sent while it was Ongoing
+    }
+
+    @Test
     void anEventWithNoAttendeesIsRefused() {
         Event event = event("Workshop", TODAY.plusDays(1), "Alex");
 

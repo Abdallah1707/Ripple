@@ -24,4 +24,9 @@ public final class OpenState implements EventState {
     public boolean canRegister() {
         return true;
     }
+
+    @Override
+    public boolean canAssignVolunteers() {
+        return true;
+    }
 }

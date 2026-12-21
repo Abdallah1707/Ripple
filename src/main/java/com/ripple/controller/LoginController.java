@@ -27,7 +27,7 @@ public class LoginController {
             logger.info(user.username() + " logged in");
             return Result.ok("Logged in as " + user.username() + " (" + user.role().getLabel() + ").");
         } catch (ValidationException e) {
-            // the typed name isn't logged, people sometimes type their password there by mistake
+            // don't log the typed name, it could be a password typed by mistake
             logger.info("A login attempt failed");
             return Result.fail(e.getMessage());
         } catch (IllegalStateException e) {

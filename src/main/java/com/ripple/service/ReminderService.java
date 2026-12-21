@@ -5,6 +5,7 @@ import com.ripple.communication.CommunicationStrategy;
 import com.ripple.communication.DeliveryResult;
 import com.ripple.model.Attendee;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
 import com.ripple.repository.EventRepository;
 
 import java.time.LocalDate;
@@ -12,9 +13,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Sends a reminder about an event to all its attendees on one channel.
- * It has its own {@link CommunicationService}, so it never changes the channel chosen on the
- * Communication screen. Past events and events with no attendees are refused.
+ * Reminds all attendees of an event on one channel.
+ * Has its own {@link CommunicationService}, so the Communication screen isn't affected.
  */
 public class ReminderService {
 
@@ -27,7 +27,7 @@ public class ReminderService {
         this(eventRepository, communicationService, LocalDate::now);
     }
 
-    /** Creates the service with a fixed "today", for tests. */
+    /** For tests: uses a fixed "today". */
     public ReminderService(EventRepository eventRepository, CommunicationService communicationService,
                            Supplier<LocalDate> today) {
         this.eventRepository = eventRepository;
@@ -36,8 +36,8 @@ public class ReminderService {
     }
 
     /**
-     * Reminds every attendee of the event. Throws {@link ValidationException} if the event is
-     * missing, already over or has no attendees, and nothing is sent.
+     * Sends the reminders. Throws {@link ValidationException} if the event is missing, over,
+     * Completed, Cancelled or has no attendees.
      */
     public List<DeliveryResult> sendReminder(Integer eventId, CommunicationStrategy strategy) {
         if (strategy == null) {
@@ -46,6 +46,10 @@ public class ReminderService {
         Event event = (eventId == null ? null : eventRepository.findById(eventId).orElse(null));
         if (event == null) {
             throw new ValidationException("Choose an event to send a reminder for");
+        }
+        if (event.getStatus() == EventStatus.COMPLETED || event.getStatus() == EventStatus.CANCELLED) {
+            throw new ValidationException("'" + event.getName() + "' is " + event.getStatus()
+                    + ", so no reminder was sent");
         }
         if (event.getEventDate().isBefore(today.get())) {
             throw new ValidationException("'" + event.getName() + "' is already over, so no reminder was sent");
@@ -63,7 +67,7 @@ public class ReminderService {
         return "Reminder: " + event.getName();
     }
 
-    /** The reminder text: name, date and location. Kept short so it fits in one SMS. */
+    /** The reminder text, short enough for one SMS. */
     static String bodyFor(Event event) {
         String where = event.getLocation().isBlank() ? "" : " at " + event.getLocation();
         return "Reminder: " + event.getName() + " is on " + event.getEventDate() + where

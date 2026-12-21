@@ -164,7 +164,7 @@ public final class Main {
         // Section 5: communication
 
         // Phase 2 - Section 5: WhatsApp adapter and reminders
-        // WhatsApp is the outside gateway wrapped in an adapter, so it plugs in like any other strategy
+        // the adapter lets the WhatsApp gateway work like any other channel
         Map<ContactChannel, CommunicationStrategy> strategies =
                 Map.of(ContactChannel.EMAIL, new EmailStrategy(), ContactChannel.SMS, new SmsStrategy(),
                         ContactChannel.SOCIAL, new SocialMediaStrategy(),
@@ -194,12 +194,12 @@ public final class Main {
         CommunicationController communicationController = new CommunicationController(communicationService,
                 strategies, donorRepository, volunteerRepository, beneficiaryRepository, eventRepository,
                 messageLogRepository,
-                // its own CommunicationService, so reminders don't change the channel chosen on the screen
+                // its own service, so the channel chosen on the screen doesn't change
                 new ReminderService(eventRepository, new CommunicationService(messageLogRepository)));
         // Section 6
         DashboardController dashboardController = new DashboardController(donorRepository, donationRepository,
                 volunteerRepository, eventRepository, beneficiaryRepository);
-        // Phase 2 - Section 6: the facade collects the figures, the report is for Admins only
+        // Phase 2 - Section 6: yearly report, Admins only
         ReportController reportController = new ReportController(
                 new ImpactReportFacade(donationRepository, eventRepository, distributionRepository,
                         volunteerHoursRepository),

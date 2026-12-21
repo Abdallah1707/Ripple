@@ -1,5 +1,2 @@
-/**
- * Template Method pattern: {@code OrganizationDocument} fixes the order of the steps of a printed document;
- * {@code VolunteerCertificate} and {@code TaxStatement} fill in the steps.
- */
+/** Template Method pattern: the documents Ripple prints. */
 package com.ripple.document;
