@@ -669,6 +669,23 @@ namespace service {
     class ReminderService {
         +sendReminder(Integer eventId, CommunicationStrategy strategy) List~DeliveryResult~
     }
+    class PasswordHasher {
+        -int iterations
+        +hash(char[] password) String
+        +verify(char[] password, String stored) boolean
+    }
+    class Session {
+        -User user
+        +logIn(User user) void
+        +logOut() void
+        +currentUser() Optional~User~
+        +isLoggedIn() boolean
+        +isAdmin() boolean
+        +userChanged(User updated) void
+    }
+    class AuthenticationService {
+        +authenticate(String username, char[] password) User
+    }
 }
 
 %% ===================== command =====================
@@ -994,6 +1011,9 @@ DonationService o-- "1" DonorRepository
 DonationService --> "1" DonationRepository
 DonationService --> "1" LookupRepository : donation types
 DonationService ..> ApplicationLogger : failing observer
+AuthenticationService --> "1" UserRepository
+AuthenticationService --> "1" PasswordHasher
+Session --> "0..1" User : logged in
 
 %% ---------- controllers ----------
 LookupController --> "2" LookupService
@@ -1203,6 +1223,9 @@ StatusBar ..> Result
 | `DistributionService` | The Command receiver. Checks distribution rules and saves or removes rows. |
 | `ReminderService` | Reminds all attendees of an event on one channel. Refuses missing or past events and events with no attendees. Has its own `CommunicationService`, so it never changes the channel chosen on the screen. |
 | `VolunteerService` | Checks the hours rules (above 0, at most 24, not in the future, volunteer and event exist) and builds a volunteer's certificate. |
+| `PasswordHasher` | Turns a password into a salted PBKDF2 hash and checks a typed password against a saved hash. |
+| `Session` | Holds the logged-in user and says whether they are an Admin. Passed through constructors, not a Singleton. |
+| `AuthenticationService` | Checks a username and password. Gives the same message for an unknown user and a wrong password, and refuses deactivated users. |
 
 ### `com.ripple.document` — Template Method pattern
 | Class | Kind | Responsibility |
