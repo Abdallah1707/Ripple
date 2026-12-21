@@ -105,4 +105,13 @@ class AttendeeNotificationObserverTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new AttendeeNotificationObserver(events, new CommunicationService(log), List.of()));
     }
+
+    @Test
+    void cancellationNotifiesRegisteredAttendees() {
+        service.registerAttendee(new Attendee(0, event.getId(), "Mona", "mona@example.com", ""));
+        service.changeStage(event.getId(), EventStatus.CANCELLED);
+        assertEquals(EventStatus.CANCELLED, events.findById(event.getId()).orElseThrow().getStatus());
+        assertEquals(1, log.findAll().size());
+        assertTrue(log.findAll().get(0).body().contains("cancelled"));
+    }
 }
