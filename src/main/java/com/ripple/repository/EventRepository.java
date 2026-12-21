@@ -89,7 +89,7 @@ public class EventRepository {
         }
     }
 
-    /** Reject a stale transition if another window has already changed the stage. */
+    /** Changes the stage, unless another window already changed it. */
     public boolean changeStatus(int id, EventStatus from, EventStatus to) {
         String sql = "UPDATE events SET status = ? WHERE id = ? AND status = ?";
         try (Connection c = database.getConnection();
@@ -153,23 +153,23 @@ public class EventRepository {
         return countInYear(year, "SELECT COUNT(*) FROM events e WHERE e.event_date >= ? AND e.event_date < ?");
     }
 
-    /** Number of events of one calendar year that are Completed. */
+    /** Number of Completed events in a year. */
     public int countCompletedInYear(int year) {
         return countInYear(year, "SELECT COUNT(*) FROM events e WHERE e.event_date >= ? AND e.event_date < ? "
                 + "AND e.status = 'COMPLETED'");
     }
 
-    /** People registered for the Completed events of one calendar year. */
+    /** People registered for a year's Completed events. */
     public int countRegisteredInYear(int year) {
         return countInYear(year, COUNT_COMPLETED_ATTENDEES);
     }
 
-    /** People who attended the Completed events of one calendar year. */
+    /** People who attended a year's Completed events. */
     public int countAttendedInYear(int year) {
         return countInYear(year, COUNT_COMPLETED_ATTENDEES + " AND a.attended = 1");
     }
 
-    /** Runs a count whose two parameters are the first day of the year and of the next year. */
+    /** Runs a count query for one year. */
     private int countInYear(int year, String sql) {
         try (Connection c = database.getConnection();
              PreparedStatement statement = c.prepareStatement(sql)) {

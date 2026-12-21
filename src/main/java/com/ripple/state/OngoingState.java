@@ -19,4 +19,9 @@ public final class OngoingState implements EventState {
     public boolean canMarkAttendance() {
         return true;
     }
+
+    @Override
+    public boolean canAssignVolunteers() {
+        return true;
+    }
 }

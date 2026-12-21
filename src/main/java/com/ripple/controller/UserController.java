@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 /**
  * Controller for the Users screen. Proxy pattern: the Client.
- * It only knows {@link UserManagement}, so it can't tell that it talks to the proxy.
+ * It only knows {@link UserManagement}, not the proxy.
  */
 public class UserController {
 
@@ -25,7 +25,7 @@ public class UserController {
         this.session = session;
     }
 
-    /** All users, or an empty list when the logged-in user isn't allowed to see them. */
+    /** All users, or an empty list if not allowed. */
     public List<User> listUsers() {
         try {
             return users.listUsers();
@@ -67,16 +67,13 @@ public class UserController {
         });
     }
 
-    /**
-     * Tells the session about the change. Only an Admin gets this far, so if there is no Admin
-     * logged in afterwards, they just changed themselves.
-     */
+    /** Updates the session, in case the Admin changed their own account. */
     private String updateSession(User changed) {
         session.userChanged(changed);
         return session.isAdmin() ? "" : " You can no longer manage users.";
     }
 
-    /** Runs an action that returns the success message, and turns errors into a red message. */
+    /** Runs an action and turns errors into a red message. */
     private static Result run(Supplier<String> action) {
         try {
             return Result.ok(action.get());

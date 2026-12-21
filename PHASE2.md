@@ -11,10 +11,10 @@ Phase 2 adds **6 design patterns**, **admin pages** and the features the assignm
 | Section | Pattern | What it builds | Owner | Reviewer | Status |
 |:-:|---|---|---|---|:-:|
 | 0 | — | Shared setup | Mireille | Abdallah | Done |
-| 1 | Proxy | Login, roles, Users admin page | Abdallah | Mireille | In review |
+| 1 | Proxy | Login, roles, Users admin page | Abdallah | Mireille | Done |
 | 2 | Command | Distributions to beneficiaries, with Undo/Redo | Sandra | Abdallah | Done |
 | 3 | Template Method | Volunteer hours and certificates | Nouran | Sandra | Done |
-| 4 | State | Event stages, tickets, attendance | Sohila | Nouran | In review |
+| 4 | State | Event stages, tickets, attendance | Sohila | Nouran | Done |
 | 5 | Adapter | WhatsApp channel, event reminders | Habeba | Sohila | In review |
 | 6 | Facade | Impact report, Reports admin page | Mireille | Habeba | In review |
 | 7 | — | Integration and oral practice | everyone | everyone | Not started |
@@ -208,13 +208,13 @@ Log 3 + 5 hours → open the certificate, it says 8 → open a tax statement →
 | Concrete states | `PlannedState`, `OpenState`, `OngoingState`, `CompletedState`, `CancelledState` |
 | Context | `EventLifecycle`, which holds an event's current state |
 
-| Stage | Next stages | Register / ticket | Mark attendance | Edit details |
-|---|---|:-:|:-:|:-:|
-| Planned | Open, Cancelled | no | no | yes |
-| Open | Ongoing, Cancelled | **yes** | no | yes |
-| Ongoing | Completed | no | **yes** | no |
-| Completed | none | no | no | no |
-| Cancelled | none | no | no | no |
+| Stage | Next stages | Register / ticket | Mark attendance | Assign volunteers | Edit details |
+|---|---|:-:|:-:|:-:|:-:|
+| Planned | Open, Cancelled | no | no | yes | yes |
+| Open | Ongoing, Cancelled | **yes** | no | yes | yes |
+| Ongoing | Completed | no | **yes** | yes | no |
+| Completed | none | no | no | no | no |
+| Cancelled | none | no | no | no | no |
 
 ### Steps
 - [x] `EventStatus` in `model`, with one value per stage. This is what's saved in `events.status`.
@@ -229,7 +229,7 @@ Log 3 + 5 hours → open the certificate, it says 8 → open a tax statement →
 
 ### Tests
 - [x] Every allowed move works and every other move is refused.
-- [x] Registration only in Open, attendance only in Ongoing.
+- [x] Registration only in Open, attendance only in Ongoing, volunteers assigned in any stage except Completed and Cancelled.
 - [x] The stage survives an edit and a reload.
 
 ### Demo

@@ -55,11 +55,7 @@ public class MainFrame extends JFrame {
     private final Map<String, Refreshable> screens = new HashMap<>();
     private String currentScreen;
 
-    /**
-     * Builds the empty window. Screens are added by Main.
-     *
-     * @param admin true to show the Admin screens in the sidebar
-     */
+    /** Builds the empty window. An admin also gets the Admin screens. */
     public MainFrame(boolean admin) {
         super("Ripple — NGO Management System");
         screenNames = screensFor(admin);
@@ -76,10 +72,7 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null); // center on screen
     }
 
-    /**
-     * The screens a role gets, in sidebar order. Hiding a button isn't security:
-     * the proxy and ReportController still check every request.
-     */
+    /** The screens a role gets. Hiding a button isn't security, the proxy still checks. */
     static List<String> screensFor(boolean admin) {
         return SCREEN_NAMES.stream().filter(name -> admin || !ADMIN_SCREENS.contains(name)).toList();
     }

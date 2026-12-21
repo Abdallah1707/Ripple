@@ -10,11 +10,8 @@ import com.ripple.model.Donation;
 import com.ripple.model.Donor;
 
 /**
- * A donor's yearly tax statement: their donations to tax-deductible types in one year
- * and the total deductible amount.
- * <p>
- * Template Method pattern, Concrete Class: extends {@link OrganizationDocument} and writes the
- * four steps. The text is the same as before the pattern was added.
+ * A donor's tax-deductible donations in one year and their total.
+ * Template Method pattern: a Concrete Class of {@link OrganizationDocument}.
  */
 public class TaxStatement extends OrganizationDocument {
 
@@ -24,7 +21,7 @@ public class TaxStatement extends OrganizationDocument {
     private final int year;
     private final List<Donation> donations;
 
-    /** Creates a statement. The donations are already filtered by donor, year and tax type. */
+    /** Creates a statement from the filtered donations. */
     public TaxStatement(Donor donor, int year, List<Donation> donations) {
         this.donor = donor;
         this.year = year;

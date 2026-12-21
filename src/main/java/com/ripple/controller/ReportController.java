@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /**
- * Controller for the Reports screen and the client of {@link ImpactReportFacade}.
- * Only an Admin can build a report, and building one is a single call to the facade.
+ * Controller for the Reports screen. Facade pattern: the Client.
+ * Only an Admin can build a report.
  */
 public class ReportController {
 
@@ -26,18 +26,13 @@ public class ReportController {
     private final BooleanSupplier isAdmin;
     private final ApplicationLogger logger = ApplicationLogger.getInstance();
 
-    /**
-     * Creates the controller.
-     *
-     * @param facade  builds the report
-     * @param isAdmin tells whether the logged-in user is an Admin
-     */
+    /** Creates the controller. isAdmin says if the logged-in user is an Admin. */
     public ReportController(ImpactReportFacade facade, BooleanSupplier isAdmin) {
         this.facade = facade;
         this.isAdmin = isAdmin;
     }
 
-    /** Builds the report for the year typed on the screen. */
+    /** Builds the report for the chosen year. */
     public ReportOutcome buildReport(String year) {
         if (!isAdmin.getAsBoolean()) {
             logger.info("Refused a report request: only an Admin can build reports");

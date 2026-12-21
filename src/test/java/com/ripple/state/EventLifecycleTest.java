@@ -39,6 +39,7 @@ class EventLifecycleTest {
         check(status == OPEN, lifecycle::requireRegistration);
         check(status == ONGOING, lifecycle::requireAttendance);
         check(status == PLANNED || status == OPEN, lifecycle::requireEdit);
+        check(status == PLANNED || status == OPEN || status == ONGOING, lifecycle::requireVolunteerAssignment);
     }
 
     private void check(boolean allowed, Runnable action) {

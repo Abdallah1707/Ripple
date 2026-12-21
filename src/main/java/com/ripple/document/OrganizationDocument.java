@@ -4,16 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Template Method pattern, Abstract Class: the skeleton of every document Ripple prints.
- * <p>
- * {@link #render()} is the <b>template method</b>. It is {@code final}, so a subclass can't change
- * the order of the steps: title, recipient, body, summary and then the optional footer.
- * Subclasses ({@code VolunteerCertificate}, {@code TaxStatement}) only fill in the steps.
- * {@link #footer()} is a <b>hook</b>: empty by default, a subclass may override it.
+ * Template Method pattern, Abstract Class: every document Ripple prints.
+ * Subclasses fill in the steps, but can't change their order.
  */
 public abstract class OrganizationDocument {
 
-    /** The template method: the fixed order of the steps. */
+    /** The template method. It's final so the order never changes. */
     public final String render() {
         List<String> parts = new ArrayList<>();
         parts.add(title());
@@ -39,7 +35,7 @@ public abstract class OrganizationDocument {
     /** Step 4: the closing figure or sentence. */
     protected abstract String summary();
 
-    /** Hook: an optional last line. Empty by default, so most documents have no footer. */
+    /** Hook: an optional last line, empty by default. */
     protected String footer() {
         return "";
     }

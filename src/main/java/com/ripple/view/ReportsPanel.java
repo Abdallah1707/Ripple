@@ -23,10 +23,7 @@ import java.awt.GridLayout;
 import java.time.LocalDate;
 import java.util.Locale;
 
-/**
- * The Reports screen: choose a year, build the impact report and see the latest activity.
- * It only talks to {@link ReportController}.
- */
+/** The Reports screen: the yearly impact report and recent activity. */
 public class ReportsPanel extends JPanel implements Refreshable {
 
     private final ReportController controller;
@@ -90,7 +87,7 @@ public class ReportsPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** Asks for the report of the chosen year and shows it. */
+    /** Shows the report of the chosen year. */
     private void build() {
         ReportOutcome outcome = controller.buildReport(String.valueOf(yearSpinner.getValue()));
         statusBar.showResult(outcome.result());

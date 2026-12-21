@@ -5,10 +5,7 @@ import com.ripple.model.UserRole;
 
 import java.util.Optional;
 
-/**
- * Holds the user who is logged in.
- * Main creates one and passes it through constructors. It isn't a Singleton, so each test has its own.
- */
+/** Holds the logged-in user. Not a Singleton, so each test has its own. */
 public class Session {
 
     /** Null when nobody is logged in. */
@@ -40,8 +37,8 @@ public class Session {
     }
 
     /**
-     * Call this after a user is changed. If it's the logged-in user, their new role counts at once,
-     * and a deactivated user is logged out.
+     * Call after a user changes. If it's the logged-in user, updates their role,
+     * or logs them out if they were deactivated.
      */
     public void userChanged(User updated) {
         if (user == null || user.id() != updated.id()) {

@@ -21,10 +21,7 @@ import java.awt.GridLayout;
 import java.util.List;
 import java.util.function.Function;
 
-/**
- * The Users screen, for Admins only: list and add users, change a role, activate or deactivate,
- * and reset a password. It only talks to {@link UserController}.
- */
+/** The Users screen, for Admins only. */
 public class UsersPanel extends JPanel implements Refreshable {
 
     private final UserController controller;
@@ -81,7 +78,7 @@ public class UsersPanel extends JPanel implements Refreshable {
                     user.active() ? "Active" : "Deactivated"});
         }
         if (selected != null) {
-            select(selected.id()); // so several changes to one user don't need a new click each time
+            select(selected.id()); // keep the same user selected
         }
     }
 

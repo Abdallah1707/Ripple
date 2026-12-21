@@ -5,12 +5,7 @@ import com.ripple.repository.DonationRepository;
 import com.ripple.repository.EventRepository;
 import com.ripple.repository.VolunteerHoursRepository;
 
-/**
- * Facade pattern, Facade: one call builds the yearly impact report.
- * It asks the donation, event, distribution and volunteer-hours repositories for their figures and
- * puts them in an {@link ImpactReport}, so the screen and the controller don't have to know about them.
- * It only collects and combines; the business rules stay in the services.
- */
+/** Facade pattern, Facade: one call collects the yearly figures from four repositories. */
 public class ImpactReportFacade {
 
     private final DonationRepository donations;
@@ -18,7 +13,7 @@ public class ImpactReportFacade {
     private final DistributionRepository distributions;
     private final VolunteerHoursRepository volunteerHours;
 
-    /** Creates the facade over the repositories it reads from. */
+    /** Creates the facade. */
     public ImpactReportFacade(DonationRepository donations, EventRepository events,
                               DistributionRepository distributions, VolunteerHoursRepository volunteerHours) {
         this.donations = donations;
@@ -27,7 +22,7 @@ public class ImpactReportFacade {
         this.volunteerHours = volunteerHours;
     }
 
-    /** Builds the report for one calendar year. A year with no data gives zeros. */
+    /** Builds the report for a year. A year with no data gives zeros. */
     public ImpactReport buildReport(int year) {
         return new ImpactReport(year,
                 donations.countInYear(year),

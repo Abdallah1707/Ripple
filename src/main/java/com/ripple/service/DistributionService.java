@@ -22,7 +22,7 @@ public class DistributionService {
         return distributions.findAll();
     }
 
-    /** Checks and saves a new distribution or restores one with its original id. */
+    /** Checks and saves a distribution, new or restored. */
     public Distribution record(Distribution distribution) {
         if (!beneficiaries.exists(distribution.beneficiaryId())) {
             throw new ValidationException("Choose an existing beneficiary.");

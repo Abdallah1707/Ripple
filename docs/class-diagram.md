@@ -681,6 +681,7 @@ namespace service {
         +remove(int id) Distribution
     }
     class VolunteerService {
+        +assignToEvent(int volunteerId, int eventId) void
         +logHours(int volunteerId, Integer eventId, double amount, LocalDate date, String notes) VolunteerHours
         +listHours(int volunteerId) List~VolunteerHours~
         +totalHours(int volunteerId) double
@@ -728,6 +729,7 @@ namespace state {
         +canEdit() boolean
         +canRegister() boolean
         +canMarkAttendance() boolean
+        +canAssignVolunteers() boolean
     }
     class EventLifecycle {
         -EventState current
@@ -736,6 +738,7 @@ namespace state {
         +requireEdit() void
         +requireRegistration() void
         +requireAttendance() void
+        +requireVolunteerAssignment() void
     }
     class PlannedState
     class OpenState
@@ -1029,6 +1032,7 @@ CompletedState ..|> EventState
 CancelledState ..|> EventState
 EventLifecycle --> "1" EventState : current
 EventService ..> EventLifecycle : checks actions
+VolunteerService ..> EventLifecycle : checks stage
 EventController ..> EventLifecycle : reads permissions
 Event --> EventStatus : persisted stage
 EventService ..|> EventSubject
@@ -1344,7 +1348,7 @@ StatusBar ..> Result
 | `EventService` | Saves events and is the Observer **Subject** for events: notifies its observers when an event's date or location changes. |
 | `DistributionService` | The Command receiver. Checks distribution rules and saves or removes rows. |
 | `ReminderService` | Reminds all attendees of an event on one channel. Refuses missing, past, Completed and Cancelled events, and events with no attendees. Has its own `CommunicationService`, so it never changes the channel chosen on the screen. |
-| `VolunteerService` | Checks the hours rules (above 0, at most 24, not in the future, volunteer and event exist) and builds a volunteer's certificate. |
+| `VolunteerService` | Assigns volunteers to events that aren't Completed or Cancelled, checks the hours rules (above 0, at most 24, not in the future, volunteer and event exist) and builds a volunteer's certificate. |
 | `PasswordHasher` | Turns a password into a salted PBKDF2 hash and checks a typed password against a saved hash. |
 | `Session` | Holds the logged-in user and says whether they are an Admin. Passed through constructors, not a Singleton. |
 | `AuthenticationService` | Checks a username and password. Gives the same message for an unknown user and a wrong password, and refuses deactivated users. |
@@ -2199,6 +2203,7 @@ class EventState {
     +canEdit() boolean
     +canRegister() boolean
     +canMarkAttendance() boolean
+    +canAssignVolunteers() boolean
 }
 class EventLifecycle {
     <<Context>>
@@ -2211,6 +2216,7 @@ CompletedState ..|> EventState
 CancelledState ..|> EventState
 EventLifecycle --> "1" EventState : current
 EventService ..> EventLifecycle : checks actions
+VolunteerService ..> EventLifecycle : checks stage
 EventController ..> EventLifecycle : reads permissions
 Event --> EventStatus : persisted stage
 ```

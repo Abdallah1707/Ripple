@@ -3,7 +3,7 @@ package com.ripple.state;
 import com.ripple.model.EventStatus;
 import java.util.Set;
 
-/** State pattern interface. Stages grant only the operations they support. */
+/** State pattern interface. A stage only allows what it overrides. */
 public interface EventState {
     EventStatus status();
 
@@ -20,6 +20,10 @@ public interface EventState {
     }
 
     default boolean canMarkAttendance() {
+        return false;
+    }
+
+    default boolean canAssignVolunteers() {
         return false;
     }
 }

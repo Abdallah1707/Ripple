@@ -5,7 +5,7 @@ import com.ripple.service.ValidationException;
 
 import java.util.Map;
 
-/** State pattern context. Restores a stage from storage and delegates permissions to it. */
+/** State pattern context. Holds the current stage and asks it what is allowed. */
 public final class EventLifecycle {
     private static final Map<EventStatus, EventState> STAGES = Map.of(
             EventStatus.PLANNED, new PlannedState(),
@@ -40,6 +40,12 @@ public final class EventLifecycle {
     public void requireAttendance() {
         if (!current.canMarkAttendance()) {
             throw new ValidationException("Attendance requires an Ongoing event. Current stage is " + current.status());
+        }
+    }
+
+    public void requireVolunteerAssignment() {
+        if (!current.canAssignVolunteers()) {
+            throw new ValidationException("Cannot assign volunteers to an event in the " + current.status() + " stage");
         }
     }
 

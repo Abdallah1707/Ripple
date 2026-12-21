@@ -19,4 +19,9 @@ public final class PlannedState implements EventState {
     public boolean canEdit() {
         return true;
     }
+
+    @Override
+    public boolean canAssignVolunteers() {
+        return true;
+    }
 }

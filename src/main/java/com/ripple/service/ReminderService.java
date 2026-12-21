@@ -13,10 +13,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Sends a reminder about an event to all its attendees on one channel.
- * It has its own {@link CommunicationService}, so it never changes the channel chosen on the
- * Communication screen. Past, Completed and Cancelled events
- * and events with no attendees are refused.
+ * Reminds all attendees of an event on one channel.
+ * Has its own {@link CommunicationService}, so the Communication screen isn't affected.
  */
 public class ReminderService {
 
@@ -29,7 +27,7 @@ public class ReminderService {
         this(eventRepository, communicationService, LocalDate::now);
     }
 
-    /** Creates the service with a fixed "today", for tests. */
+    /** For tests: uses a fixed "today". */
     public ReminderService(EventRepository eventRepository, CommunicationService communicationService,
                            Supplier<LocalDate> today) {
         this.eventRepository = eventRepository;
@@ -38,8 +36,8 @@ public class ReminderService {
     }
 
     /**
-     * Reminds every attendee of the event. Throws {@link ValidationException} if the event is
-     * missing, Completed, Cancelled, already over or has no attendees, and nothing is sent.
+     * Sends the reminders. Throws {@link ValidationException} if the event is missing, over,
+     * Completed, Cancelled or has no attendees.
      */
     public List<DeliveryResult> sendReminder(Integer eventId, CommunicationStrategy strategy) {
         if (strategy == null) {
@@ -69,7 +67,7 @@ public class ReminderService {
         return "Reminder: " + event.getName();
     }
 
-    /** The reminder text: name, date and location. Kept short so it fits in one SMS. */
+    /** The reminder text, short enough for one SMS. */
     static String bodyFor(Event event) {
         String where = event.getLocation().isBlank() ? "" : " at " + event.getLocation();
         return "Reminder: " + event.getName() + " is on " + event.getEventDate() + where

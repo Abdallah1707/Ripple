@@ -11,6 +11,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.ripple.TestDatabase;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
 import com.ripple.model.Volunteer;
 import com.ripple.repository.Database;
 import com.ripple.repository.EventCategoryRepository;
@@ -97,6 +98,47 @@ class VolunteerControllerTest {
     void assignmentNeedsAVolunteerAndAnEvent() {
         assertFalse(controller.assignToEvent(0, eventId).success());
         assertFalse(controller.assignToEvent(1, 0).success());
+    }
+
+    @Test
+    void volunteersCanBeAssignedUntilTheEventIsCompleted() {
+        assertTrue(assignNewVolunteer("Planned").success());
+        events.changeStage(eventId, EventStatus.OPEN);
+        assertTrue(assignNewVolunteer("Open").success());
+        events.changeStage(eventId, EventStatus.ONGOING);
+        assertTrue(assignNewVolunteer("Ongoing").success());
+        events.changeStage(eventId, EventStatus.COMPLETED);
+
+        Result refused = assignNewVolunteer("Completed");
+
+        assertFalse(refused.success());
+        assertTrue(refused.message().contains("Completed"), refused.message());
+        assertEquals(3, events.listVolunteers(eventId).size());
+    }
+
+    @Test
+    void aCancelledEventTakesNoVolunteers() {
+        events.changeStage(eventId, EventStatus.CANCELLED);
+
+        assertFalse(assignNewVolunteer("Sara Hassan").success());
+        assertTrue(events.listVolunteers(eventId).isEmpty());
+    }
+
+    @Test
+    void assigningToAMissingEventOrVolunteerIsRefused() {
+        assertEquals("That event no longer exists", assignNewVolunteer("Sara Hassan", 999).message());
+        assertEquals("Choose an existing volunteer", controller.assignToEvent(999, eventId).message());
+    }
+
+    private Result assignNewVolunteer(String name) {
+        return assignNewVolunteer(name, eventId);
+    }
+
+    private Result assignNewVolunteer(String name, int event) {
+        controller.saveVolunteer(null, name, "", "", "", "");
+        int id = controller.listVolunteers().stream()
+                .filter(v -> v.getName().equals(name)).findFirst().orElseThrow().getId();
+        return controller.assignToEvent(id, event);
     }
 
     @Test
