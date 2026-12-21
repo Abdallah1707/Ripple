@@ -216,6 +216,19 @@ namespace model {
         +double hours
         +String notes
     }
+    class UserRole {
+        <<enumeration>>
+        ADMIN
+        STAFF
+        +getLabel() String
+    }
+    class User {
+        <<record>>
+        +int id
+        +String username
+        +UserRole role
+        +boolean active
+    }
 }
 
 %% ===================== extras =====================
@@ -594,6 +607,17 @@ namespace repository {
         +save(ContactChannel channel, Message message, DeliveryResult result) void
         +findAll() List~MessageLogEntry~
     }
+    class UserRepository {
+        +findAll() List~User~
+        +findById(int id) Optional~User~
+        +findByUsername(String username) Optional~User~
+        +insert(User user, String passwordHash) User
+        +update(User user) void
+        +findPasswordHash(int userId) Optional~String~
+        +updatePasswordHash(int userId, String passwordHash) void
+        +count() int
+        +countActiveAdmins() int
+    }
 }
 
 %% ===================== service =====================
@@ -869,6 +893,7 @@ EventCategory --|> LookupEntry
 Event "*" --> "1" EventCategory : category
 Attendee "*" --> "1" Event : eventId
 Event "*" -- "*" Volunteer : assigned via event_volunteers
+User "*" --> "1" UserRole : role
 
 %% ---------- Factory Method ----------
 CashDonationFactory --|> DonationFactory
@@ -959,6 +984,8 @@ EventRepository --> Database
 BeneficiaryRepository --> Database
 MessageLogRepository --> Database
 MessageLogRepository ..> MessageLogEntry
+UserRepository --> Database
+UserRepository ..> User
 
 %% ---------- services ----------
 LookupService o-- "1" LookupRepository
@@ -1101,6 +1128,8 @@ StatusBar ..> Result
 | `Distribution` | record | A beneficiary's item, quantity, estimated value, date and outcome. |
 | `Event` | class | An event of the Events module. |
 | `VolunteerHours` | record | One entry of volunteer work: volunteer, optional event, date, hours and notes. |
+| `User` | record | Someone who can log in: username, role and whether they are active. Has no password hash, so a screen or a log line can't show it. |
+| `UserRole` | enum | `ADMIN`, `STAFF`. |
 
 ### `com.ripple.factory` — Factory Method pattern
 | Class | Kind | Responsibility |
@@ -1162,6 +1191,7 @@ StatusBar ..> Result
 | `DonorRepository`, `DonationRepository`, `ReceiptRepository`, `VolunteerRepository`, `EventRepository`, `BeneficiaryRepository`, `MessageLogRepository` | SQL for each table group. `DonationRepository` uses the creator for each row's method to rebuild the right subclass. |
 | `DistributionRepository` | Reads, inserts and deletes distribution rows. Can restore the original row id. |
 | `VolunteerHoursRepository` | Saves a volunteer's hours, lists them, adds them up and finds the events they worked at. |
+| `UserRepository` | Saves, finds and updates users, and counts the active Admins. Password hashes have their own methods. |
 | Year figures for the report | `DonationRepository`, `EventRepository`, `DistributionRepository` and `VolunteerHoursRepository` each have `...InYear(year)` methods that count or add up one calendar year. `ImpactReportFacade` is their only caller. |
 
 ### `com.ripple.service` — business rules (Model)
