@@ -161,4 +161,36 @@ class EventControllerTest {
         categories.delete(categoryId); // free again once no event uses it
         assertTrue(categories.findAll().stream().noneMatch(c -> c.getId() == categoryId));
     }
+
+    @Test
+    void lifecyclePersistsAndProtectsTicketsAndAttendance() {
+        controller.saveEvent(null, "Workshop", categoryId, "2026-11-01", "", "");
+        int id = controller.listEvents().get(0).getId();
+        assertEquals(EventStatus.PLANNED, controller.listEvents().get(0).getStatus());
+        assertFalse(controller.registerAttendee(id, "Mona", "", "").success());
+        assertTrue(controller.listAttendees(id).isEmpty());
+        assertTrue(controller.changeStage(id, EventStatus.OPEN).success());
+        assertTrue(controller.saveEvent(id, "Workshop B", categoryId, "2026-11-02", "", "").success());
+        assertEquals(EventStatus.OPEN, controller.listEvents().get(0).getStatus());
+        assertTrue(controller.registerAttendee(id, "Mona", "", "").success());
+        Attendee person = controller.listAttendees(id).get(0);
+        assertEquals("TKT-0001-0001", person.getTicketNumber());
+        assertFalse(controller.markAttendance(id, person.getId(), true).success());
+        assertTrue(controller.changeStage(id, EventStatus.ONGOING).success());
+        assertFalse(controller.registerAttendee(id, "Sara", "", "").success());
+        assertFalse(controller.markAttendance(id, 999, true).success());
+        assertTrue(controller.markAttendance(id, person.getId(), true).success());
+        assertTrue(controller.listAttendees(id).get(0).isAttended());
+        assertTrue(controller.markAttendance(id, person.getId(), false).success());
+        assertFalse(controller.listAttendees(id).get(0).isAttended());
+        assertTrue(controller.markAttendance(id, person.getId(), true).success());
+        assertTrue(controller.changeStage(id, EventStatus.COMPLETED).success());
+        assertFalse(controller.changeStage(id, EventStatus.OPEN).success());
+        assertFalse(controller.saveEvent(id, "Changed", categoryId, "2026-11-01", "", "").success());
+        assertFalse(controller.deleteEvent(id).success());
+        assertFalse(controller.markAttendance(id, person.getId(), false).success());
+        assertTrue(controller.listAttendees(id).get(0).isAttended());
+        assertEquals(EventStatus.COMPLETED, controller.listEvents().get(0).getStatus());
+        assertEquals("Workshop B", controller.listEvents().get(0).getName());
+    }
 }
