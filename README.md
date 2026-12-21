@@ -5,7 +5,7 @@ Ripple is a desktop app that helps a non-profit organization manage its donation
 - **Phase 1:** Strategy, Observer, Decorator, Factory Method and Singleton
 - **Phase 2:** Command, Adapter, Facade, Template Method, State and Proxy
 
-Phase 2 also added logging in with Admin and Staff roles, the Users and Reports admin pages, resources given to beneficiaries (with Undo and Redo), volunteer hours and certificates, event stages with tickets and attendance, WhatsApp messages, and event reminders. The plan we followed is in [PHASE2.md](PHASE2.md).
+Phase 2 also added logging in with Admin and Staff roles, the Users and Reports admin pages, resources given to beneficiaries (with Undo and Redo), volunteer hours and certificates, event stages with tickets and attendance, WhatsApp messages, and event reminders.
 
 ![The Ripple Dashboard: totals for each module and the recent activity from the log](docs/images/dashboard.png)
 
