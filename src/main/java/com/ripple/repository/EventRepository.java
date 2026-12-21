@@ -27,6 +27,11 @@ public class EventRepository {
                     + "c.id AS category_id, c.name AS category_name, c.description AS category_description "
                     + "FROM events e JOIN event_categories c ON c.id = e.category_id ";
 
+    /** Counts attendees of the Completed events between two dates. */
+    private static final String COUNT_COMPLETED_ATTENDEES =
+            "SELECT COUNT(*) FROM attendees a JOIN events e ON e.id = a.event_id "
+                    + "WHERE e.event_date >= ? AND e.event_date < ? AND e.status = 'COMPLETED'";
+
     private final Database database;
 
     /** Creates the repository. */
@@ -145,7 +150,27 @@ public class EventRepository {
 
     /** Number of events held in a year. */
     public int countInYear(int year) {
-        String sql = "SELECT COUNT(*) FROM events WHERE event_date >= ? AND event_date < ?";
+        return countInYear(year, "SELECT COUNT(*) FROM events e WHERE e.event_date >= ? AND e.event_date < ?");
+    }
+
+    /** Number of events of one calendar year that are Completed. */
+    public int countCompletedInYear(int year) {
+        return countInYear(year, "SELECT COUNT(*) FROM events e WHERE e.event_date >= ? AND e.event_date < ? "
+                + "AND e.status = 'COMPLETED'");
+    }
+
+    /** People registered for the Completed events of one calendar year. */
+    public int countRegisteredInYear(int year) {
+        return countInYear(year, COUNT_COMPLETED_ATTENDEES);
+    }
+
+    /** People who attended the Completed events of one calendar year. */
+    public int countAttendedInYear(int year) {
+        return countInYear(year, COUNT_COMPLETED_ATTENDEES + " AND a.attended = 1");
+    }
+
+    /** Runs a count whose two parameters are the first day of the year and of the next year. */
+    private int countInYear(int year, String sql) {
         try (Connection c = database.getConnection();
              PreparedStatement statement = c.prepareStatement(sql)) {
             statement.setString(1, LocalDate.of(year, 1, 1).toString());

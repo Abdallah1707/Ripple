@@ -138,7 +138,7 @@ public class CommunicationPanel extends JPanel implements Refreshable {
     private JPanel buildReminderForm() {
         JPanel form = new JPanel(new GridBagLayout());
         form.setBorder(BorderFactory.createTitledBorder("Remind an event's attendees"));
-        reminderEventBox.setToolTipText("Only events that are not over yet can get a reminder");
+        reminderEventBox.setToolTipText("Events that are over, Completed or Cancelled can't get a reminder");
         reminderChannelBox.setToolTipText("The reminder has the event's name, date and location");
         addRow(form, 0, new JLabel("Event"), reminderEventBox);
         addRow(form, 1, new JLabel("Channel"), reminderChannelBox);

@@ -1,6 +1,11 @@
 # Ripple — NGO Management System
 
-Ripple is a desktop app that helps a non-profit organization manage its donations, volunteers, events, beneficiaries and messages. It is our Phase 1 submission for the CSE336 *Software Design Patterns* major task. It uses **MVC** and five design patterns inside real features: **Strategy, Observer, Decorator, Factory Method and Singleton**.
+Ripple is a desktop app that helps a non-profit organization manage its donations, volunteers, events, beneficiaries and messages. It is our submission for the CSE336 *Software Design Patterns* major task. It uses **MVC** and eleven design patterns inside real features:
+
+- **Phase 1:** Strategy, Observer, Decorator, Factory Method and Singleton
+- **Phase 2:** Command, Adapter, Facade, Template Method, State and Proxy
+
+Phase 2 also added logging in with Admin and Staff roles, the Users and Reports admin pages, resources given to beneficiaries (with Undo and Redo), volunteer hours and certificates, event stages with tickets and attendance, WhatsApp messages, and event reminders. The plan we followed is in [PHASE2.md](PHASE2.md).
 
 ![The Ripple Dashboard: totals for each module and the recent activity from the log](docs/images/dashboard.png)
 
@@ -78,13 +83,13 @@ The main window (`MainFrame`) has a sidebar with one button per screen. The stat
 |---|---|
 | Dashboard | See the totals (donors, donations and their total value, volunteers, events, beneficiaries) and the recent activity from the log |
 | Donations | Two tabs. *Donors*: add, edit and delete donors (a donor with donations can't be deleted), and create a donor's yearly tax statement. *Donations*: record Cash, Online, In-kind or Cheque donations, mark them Urgent, Anonymous or a gift "in honor of" someone, view each donation's receipt, and turn the automatic donor thank-you on or off. This is the complete module, see its [CRUD matrix](docs/crud-matrix.md). |
-| Volunteers | Add, edit and delete volunteers, and assign a volunteer to an event |
+| Volunteers | Add, edit and delete volunteers, assign a volunteer to an event, log their hours, and view their certificate |
 | Events | Open registration to issue tickets, start the event to mark attendance, then complete it to lock the record. Attendees receive simulated notifications when the date or location changes or the event is cancelled. |
-| Beneficiaries | Add, edit and delete beneficiaries |
-| Communication | Send a message to a group (donors, volunteers, beneficiaries or an event's attendees) by Email, SMS, Social media or WhatsApp, remind an event's attendees, and read the message log. Sending is **simulated**, nothing is really sent |
+| Beneficiaries | Two tabs. *Beneficiaries*: add, edit and delete beneficiaries (one with distributions can't be deleted). *Distributions*: record or remove what a beneficiary received and its outcome, with Undo and Redo |
+| Communication | Send a message to a group (donors, volunteers, beneficiaries or an event's attendees) by Email, SMS, Social media or WhatsApp, remind an event's attendees (not for past, Completed or Cancelled events), and read the message log. Sending is **simulated**, nothing is really sent |
 | Lookup Management | Add, edit and delete Donation Types and Event Categories |
 | Users (Admin only) | Add users, make them Admin or Staff, activate or deactivate them, and reset passwords. The last active Admin can't be deactivated or made Staff |
-| Reports (Admin only) | Build the impact report for a year and see the latest activity |
+| Reports (Admin only) | Build the impact report for a year (donations, volunteer hours, events, attendance rate, distributions and beneficiaries helped) and see the latest activity |
 
 ---
 
@@ -120,7 +125,7 @@ We had no real client, so these requirements are **our own assumptions**.
 | CR2 | A lookup value that is in use can't be deleted, and the app says how many records use it | Lookup Management: delete "Zakat" after recording a Zakat donation. `LookupServiceTest` |
 | CR3 | Every donation gets the date and time automatically, plus a receipt number like `RCP-2026-0007` | The donations table. `DonationFactoryTest`, `DonationTest` |
 | CR4 | Only tax-deductible donation types get tax information on their receipt | *View receipt* on a Zakat donation vs. a Food Supplies donation. `ReceiptObserverTest` |
-| CR5 | Each donor picks Email, SMS or Social and automatically gets a thank-you that way. Staff can turn this off | Donor form, the "Notify donors on new donation" checkbox, and the Communication message log. `DonorNotificationObserverTest` |
+| CR5 | Each donor picks Email, SMS, Social or WhatsApp and automatically gets a thank-you that way. Staff can turn this off | Donor form, the "Notify donors on new donation" checkbox, and the Communication message log. `DonorNotificationObserverTest` |
 | CR6 | Every action shows a clear success or error message | The status bar on every screen. Every controller returns a `Result` |
 
 ---
@@ -147,7 +152,11 @@ src/main/java/com/ripple/
   observer/       Observer pattern
   receipt/        Decorator pattern (receipts)
   extras/         Decorator pattern (donation extras: urgent, gift, anonymous)
-  communication/  Strategy pattern
+  communication/  Strategy pattern, and Adapter pattern (WhatsApp)
+  command/        Command pattern (distributions, Undo and Redo)
+  document/       Template Method pattern (certificates and tax statements)
+  facade/         Facade pattern (yearly impact report)
+  proxy/          Proxy pattern (user management for Admins only)
   state/          State pattern for event stages, registration and attendance
   logging/        Singleton pattern
   repository/     Database code

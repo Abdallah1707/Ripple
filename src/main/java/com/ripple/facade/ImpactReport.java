@@ -12,6 +12,9 @@ import java.util.Map;
  * @param donationTotal        total value of those donations
  * @param donationValueByType  value for every donation type, sorted by type name
  * @param eventCount           number of events held in the year
+ * @param completedEventCount  how many of those events reached the Completed stage
+ * @param registeredCount      people registered for the completed events
+ * @param attendedCount        people who attended the completed events
  * @param distributionCount    number of distributions made in the year
  * @param distributionValue    estimated value of those distributions
  * @param beneficiariesHelped  how many different beneficiaries received something
@@ -22,6 +25,9 @@ public record ImpactReport(int year,
                            double donationTotal,
                            Map<String, Double> donationValueByType,
                            int eventCount,
+                           int completedEventCount,
+                           int registeredCount,
+                           int attendedCount,
                            int distributionCount,
                            double distributionValue,
                            int beneficiariesHelped,
@@ -30,5 +36,10 @@ public record ImpactReport(int year,
     /** Copies the map so it can't be changed. */
     public ImpactReport {
         donationValueByType = Collections.unmodifiableMap(new LinkedHashMap<>(donationValueByType));
+    }
+
+    /** Percent of registered people who attended the completed events. 0 when nobody registered. */
+    public double attendanceRate() {
+        return registeredCount == 0 ? 0 : 100.0 * attendedCount / registeredCount;
     }
 }

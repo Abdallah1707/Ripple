@@ -37,6 +37,8 @@ public class ReportsPanel extends JPanel implements Refreshable {
     private final JLabel donationsValue = newValueLabel();
     private final JLabel donationTotalValue = newValueLabel();
     private final JLabel eventsValue = newValueLabel();
+    private final JLabel completedValue = newValueLabel();
+    private final JLabel attendanceValue = newValueLabel();
     private final JLabel distributionsValue = newValueLabel();
     private final JLabel distributionTotalValue = newValueLabel();
     private final JLabel beneficiariesValue = newValueLabel();
@@ -102,6 +104,8 @@ public class ReportsPanel extends JPanel implements Refreshable {
         donationsValue.setText(formatCount(report.donationCount()));
         donationTotalValue.setText(formatMoney(report.donationTotal()));
         eventsValue.setText(formatCount(report.eventCount()));
+        completedValue.setText(formatCount(report.completedEventCount()));
+        attendanceValue.setText(formatPercent(report.attendanceRate()));
         distributionsValue.setText(formatCount(report.distributionCount()));
         distributionTotalValue.setText(formatMoney(report.distributionValue()));
         beneficiariesValue.setText(formatCount(report.beneficiariesHelped()));
@@ -114,19 +118,23 @@ public class ReportsPanel extends JPanel implements Refreshable {
         donationsValue.setText("0");
         donationTotalValue.setText(formatMoney(0));
         eventsValue.setText("0");
+        completedValue.setText("0");
+        attendanceValue.setText(formatPercent(0));
         distributionsValue.setText("0");
         distributionTotalValue.setText(formatMoney(0));
         beneficiariesValue.setText("0");
         hoursValue.setText("0.0");
     }
 
-    /** Two rows of four cards. */
+    /** Three rows of three cards. */
     private JPanel buildCards() {
-        JPanel cards = new JPanel(new GridLayout(2, 4, 12, 12));
+        JPanel cards = new JPanel(new GridLayout(3, 3, 12, 12));
         cards.add(card("Donations", donationsValue));
         cards.add(card("Donation value", donationTotalValue));
-        cards.add(card("Events", eventsValue));
         cards.add(card("Volunteer hours", hoursValue));
+        cards.add(card("Events", eventsValue));
+        cards.add(card("Completed events", completedValue));
+        cards.add(card("Attendance rate (completed events)", attendanceValue));
         cards.add(card("Distributions", distributionsValue));
         cards.add(card("Distribution value", distributionTotalValue));
         cards.add(card("Beneficiaries helped", beneficiariesValue));
@@ -175,6 +183,10 @@ public class ReportsPanel extends JPanel implements Refreshable {
 
     private static String formatCount(int count) {
         return String.format(Locale.US, "%,d", count);
+    }
+
+    private static String formatPercent(double percent) {
+        return String.format(Locale.US, "%.1f%%", percent);
     }
 
     private static String formatMoney(double amount) {

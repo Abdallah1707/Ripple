@@ -1,6 +1,6 @@
 # Ripple — Class Diagram
 
-> The complete UML class diagram of **Ripple**, Phase 1, plus one focused diagram per design pattern (section 5). It is drawn at **design level**: what each class is for and how the classes connect, not every coding detail (see "What is left out on purpose").
+> The complete UML class diagram of **Ripple**, Phases 1 and 2, plus one focused diagram per design pattern (section 5). It is drawn at **design level**: what each class is for and how the classes connect, not every coding detail (see "What is left out on purpose").
 
 **This diagram is the team contract.** Create classes **with these names and public methods**, and keep the relationships the arrows show. If you need to change a class, update this diagram in the same change. `DiagramConsistencyTest` (`src/test/java/com/ripple/DiagramConsistencyTest.java`) fails the build if the classes in the code and in this diagram drift apart; the only code classes allowed to be missing here are the implementation helpers listed in section 3.
 
@@ -597,6 +597,9 @@ namespace repository {
         +delete(int id) void
         +count() int
         +countInYear(int year) int
+        +countCompletedInYear(int year) int
+        +countRegisteredInYear(int year) int
+        +countAttendedInYear(int year) int
         +addAttendee(Attendee attendee) Attendee
         +findAttendees(int eventId) List~Attendee~
     }
@@ -782,10 +785,14 @@ namespace facade {
         +double donationTotal
         +Map~String, Double~ donationValueByType
         +int eventCount
+        +int completedEventCount
+        +int registeredCount
+        +int attendedCount
         +int distributionCount
         +double distributionValue
         +int beneficiariesHelped
         +double volunteerHours
+        +attendanceRate() double
     }
 }
 
@@ -1072,6 +1079,7 @@ WhatsAppAdapter ..|> CommunicationStrategy
 WhatsAppAdapter --> "1" WhatsAppGateway : adaptee
 ReminderService --> "1" EventRepository
 ReminderService --> "1" CommunicationService : own instance
+ReminderService ..> EventStatus : refuses ended events
 CommunicationService ..> Message
 CommunicationService ..> DeliveryResult
 CommunicationStrategy ..> Contactable
@@ -1335,7 +1343,7 @@ StatusBar ..> Result
 | `DonationService` | Registers donors, records donations through the creator for the chosen method, builds yearly tax statements, and is the Observer **Subject** for donations. |
 | `EventService` | Saves events and is the Observer **Subject** for events: notifies its observers when an event's date or location changes. |
 | `DistributionService` | The Command receiver. Checks distribution rules and saves or removes rows. |
-| `ReminderService` | Reminds all attendees of an event on one channel. Refuses missing or past events and events with no attendees. Has its own `CommunicationService`, so it never changes the channel chosen on the screen. |
+| `ReminderService` | Reminds all attendees of an event on one channel. Refuses missing, past, Completed and Cancelled events, and events with no attendees. Has its own `CommunicationService`, so it never changes the channel chosen on the screen. |
 | `VolunteerService` | Checks the hours rules (above 0, at most 24, not in the future, volunteer and event exist) and builds a volunteer's certificate. |
 | `PasswordHasher` | Turns a password into a salted PBKDF2 hash and checks a typed password against a saved hash. |
 | `Session` | Holds the logged-in user and says whether they are an Admin. Passed through constructors, not a Singleton. |
@@ -1373,7 +1381,7 @@ StatusBar ..> Result
 | Class | Responsibility |
 |---|---|
 | `ImpactReportFacade` | The Facade. `buildReport(year)` asks the donation, event, distribution and volunteer-hours repositories for their figures and combines them. Collects only; the rules stay in the services. |
-| `ImpactReport` | The result: one year's counts, values, donation value per type, beneficiaries helped and volunteer hours. |
+| `ImpactReport` | The result: one year's counts, values, donation value per type, completed events, beneficiaries helped and volunteer hours. `attendanceRate()` is the percent of registered people who attended the completed events, or 0 when nobody registered. |
 
 ### `com.ripple.proxy` — Proxy pattern
 | Class | Responsibility |
@@ -1460,6 +1468,9 @@ One small diagram per design pattern (sized for a slide), cut out of the complet
 | Template Method | 1 | `document`, `receipt` | Certificates and tax statements share one document layout; each only writes its own parts | 3 |
 | Adapter | 1 | `communication` | Use an outside WhatsApp service whose interface doesn't match ours, without changing it or `CommunicationService` | 5 |
 | Proxy | 1 | `proxy`, `service` | Only an Admin may manage users, without mixing that check into the code that does the work | 1 |
+| Command | 1 | `command` | Each change to the distributions is an object, so it can be undone and redone | 2 |
+| Facade | 1 | `facade` | One call builds the yearly report, so the screen doesn't need to know four repositories | 6 |
+| State | 1 | `state` | What an event allows depends on its stage, without long `if`/`switch` chains | 4 |
 ### 5.1 Strategy — communication channels
 
 **Roles:** Strategy = `CommunicationStrategy` · Concrete strategies = `EmailStrategy`, `SmsStrategy`, `SocialMediaStrategy` · Context = `CommunicationService` · Clients = `CommunicationController`, `DonorNotificationObserver`.
@@ -2090,6 +2101,9 @@ class DonationRepository {
 class EventRepository {
     <<Subsystem>>
     +countInYear(int year) int
+    +countCompletedInYear(int year) int
+    +countRegisteredInYear(int year) int
+    +countAttendedInYear(int year) int
 }
 class DistributionRepository {
     <<Subsystem>>

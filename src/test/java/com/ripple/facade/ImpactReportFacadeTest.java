@@ -3,6 +3,7 @@ package com.ripple.facade;
 import com.ripple.TestDatabase;
 import com.ripple.TestFactories;
 import com.ripple.factory.DonationRequest;
+import com.ripple.model.Attendee;
 import com.ripple.model.Beneficiary;
 import com.ripple.model.ContactChannel;
 import com.ripple.model.DonationMethod;
@@ -10,6 +11,7 @@ import com.ripple.model.DonationType;
 import com.ripple.model.Distribution;
 import com.ripple.model.Donor;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
 import com.ripple.model.Volunteer;
 import com.ripple.model.VolunteerHours;
 import com.ripple.repository.BeneficiaryRepository;
@@ -22,6 +24,7 @@ import com.ripple.repository.EventCategoryRepository;
 import com.ripple.repository.EventRepository;
 import com.ripple.repository.VolunteerHoursRepository;
 import com.ripple.repository.VolunteerRepository;
+import com.ripple.service.EventService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -86,6 +89,23 @@ class ImpactReportFacadeTest {
 
     private void event(String name, LocalDate date) {
         events.insert(new Event(0, name, new EventCategoryRepository(db).findAll().get(0), date, "Cairo", ""));
+    }
+
+    /** Opens an event, registers people, marks some as attended and leaves it Ongoing or Completed. */
+    private void eventWithAttendees(LocalDate date, int registered, int attended, boolean complete) {
+        EventService service = new EventService(events);
+        int id = events.insert(new Event(0, "Event", new EventCategoryRepository(db).findAll().get(0), date,
+                "Cairo", "")).getId();
+        service.changeStage(id, EventStatus.OPEN);
+        for (int i = 0; i < registered; i++) {
+            service.registerAttendee(new Attendee(0, id, "Person " + i, "", ""));
+        }
+        service.changeStage(id, EventStatus.ONGOING);
+        events.findAttendees(id).stream().limit(attended)
+                .forEach(person -> service.markAttendance(id, person.getId(), true));
+        if (complete) {
+            service.changeStage(id, EventStatus.COMPLETED);
+        }
     }
 
     private Beneficiary beneficiary(String name) {
@@ -181,6 +201,33 @@ class ImpactReportFacadeTest {
     }
 
     @Test
+    void attendanceRateCoversAllCompletedEventsOfTheYear() {
+        eventWithAttendees(LocalDate.of(2026, 1, 1), 3, 3, true);
+        eventWithAttendees(LocalDate.of(2026, 12, 31), 5, 1, true);
+        eventWithAttendees(LocalDate.of(2026, 6, 1), 10, 0, false); // still Ongoing, so not counted
+        eventWithAttendees(LocalDate.of(2025, 12, 31), 4, 4, true); // another year
+        event("Planned", LocalDate.of(2026, 7, 1));
+
+        ImpactReport report = facade.buildReport(2026);
+
+        assertEquals(4, report.eventCount());
+        assertEquals(2, report.completedEventCount());
+        assertEquals(8, report.registeredCount());
+        assertEquals(4, report.attendedCount());
+        assertEquals(50.0, report.attendanceRate(), DELTA); // 4 of 8 people, not the average of 100% and 20%
+    }
+
+    @Test
+    void attendanceRateIsZeroWhenNobodyRegistered() {
+        eventWithAttendees(LocalDate.of(2026, 3, 1), 0, 0, true);
+
+        ImpactReport report = facade.buildReport(2026);
+
+        assertEquals(1, report.completedEventCount());
+        assertEquals(0.0, report.attendanceRate(), DELTA);
+    }
+
+    @Test
     void anEmptyYearGivesZeros() {
         cash("General Fund", 100.0, LocalDateTime.of(2026, 3, 5, 10, 0));
 
@@ -189,6 +236,8 @@ class ImpactReportFacadeTest {
         assertEquals(0, report.donationCount());
         assertEquals(0.0, report.donationTotal(), DELTA);
         assertEquals(0, report.eventCount());
+        assertEquals(0, report.completedEventCount());
+        assertEquals(0.0, report.attendanceRate(), DELTA);
         assertEquals(0, report.distributionCount());
         assertEquals(0.0, report.distributionValue(), DELTA);
         assertEquals(0, report.beneficiariesHelped());

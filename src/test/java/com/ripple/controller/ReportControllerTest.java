@@ -36,7 +36,7 @@ class ReportControllerTest {
             if (failure != null) {
                 throw failure;
             }
-            return new ImpactReport(year, 0, 0, Map.of(), 0, 0, 0, 0, 0);
+            return new ImpactReport(year, 0, 0, Map.of(), 0, 0, 0, 0, 0, 0, 0, 0);
         }
     }
 

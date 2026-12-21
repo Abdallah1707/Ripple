@@ -5,6 +5,7 @@ import com.ripple.communication.CommunicationStrategy;
 import com.ripple.communication.DeliveryResult;
 import com.ripple.model.Attendee;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
 import com.ripple.repository.EventRepository;
 
 import java.time.LocalDate;
@@ -14,7 +15,8 @@ import java.util.function.Supplier;
 /**
  * Sends a reminder about an event to all its attendees on one channel.
  * It has its own {@link CommunicationService}, so it never changes the channel chosen on the
- * Communication screen. Past events and events with no attendees are refused.
+ * Communication screen. Past, Completed and Cancelled events
+ * and events with no attendees are refused.
  */
 public class ReminderService {
 
@@ -37,7 +39,7 @@ public class ReminderService {
 
     /**
      * Reminds every attendee of the event. Throws {@link ValidationException} if the event is
-     * missing, already over or has no attendees, and nothing is sent.
+     * missing, Completed, Cancelled, already over or has no attendees, and nothing is sent.
      */
     public List<DeliveryResult> sendReminder(Integer eventId, CommunicationStrategy strategy) {
         if (strategy == null) {
@@ -46,6 +48,10 @@ public class ReminderService {
         Event event = (eventId == null ? null : eventRepository.findById(eventId).orElse(null));
         if (event == null) {
             throw new ValidationException("Choose an event to send a reminder for");
+        }
+        if (event.getStatus() == EventStatus.COMPLETED || event.getStatus() == EventStatus.CANCELLED) {
+            throw new ValidationException("'" + event.getName() + "' is " + event.getStatus()
+                    + ", so no reminder was sent");
         }
         if (event.getEventDate().isBefore(today.get())) {
             throw new ValidationException("'" + event.getName() + "' is already over, so no reminder was sent");
