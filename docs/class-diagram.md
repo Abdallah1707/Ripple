@@ -182,7 +182,16 @@ namespace model {
         -String skills
         -String availability
     }
+    class EventStatus {
+        <<enumeration>>
+        PLANNED
+        OPEN
+        ONGOING
+        COMPLETED
+        CANCELLED
+    }
     class Event {
+        -EventStatus status
         -int id
         -String name
         -EventCategory category
@@ -191,6 +200,8 @@ namespace model {
         -String description
     }
     class Attendee {
+        -String ticketNumber
+        -boolean attended
         -int eventId
     }
     class Beneficiary {
@@ -577,6 +588,8 @@ namespace repository {
         +findEventNames(int volunteerId) List~String~
     }
     class EventRepository {
+        +changeStatus(int id, EventStatus from, EventStatus to) boolean
+        +markAttendance(int eventId, int attendeeId, boolean attended) boolean
         +findAll() List~Event~
         +findById(int id) Optional~Event~
         +insert(Event event) Event
@@ -652,6 +665,10 @@ namespace service {
         +removeObserver(EventObserver observer) void
         +notifyObservers(Event event, String change) void
         +isRegistered(EventObserver observer) boolean
+        +changeStage(int id, EventStatus target) void
+        +registerAttendee(Attendee attendee) Attendee
+        +markAttendance(int eventId, int attendeeId, boolean attended) void
+        +deleteEvent(int id) String
         +addEvent(Event event) Event
         +updateEvent(Event event) boolean
     }
@@ -700,6 +717,30 @@ namespace service {
 }
 
 %% ===================== command =====================
+namespace state {
+    class EventState {
+        <<interface>>
+        +status() EventStatus
+        +nextStages() Set~EventStatus~
+        +canEdit() boolean
+        +canRegister() boolean
+        +canMarkAttendance() boolean
+    }
+    class EventLifecycle {
+        -EventState current
+        +current() EventState
+        +transitionTo(EventStatus target) void
+        +requireEdit() void
+        +requireRegistration() void
+        +requireAttendance() void
+    }
+    class PlannedState
+    class OpenState
+    class OngoingState
+    class CompletedState
+    class CancelledState
+}
+
 namespace command {
     class Command {
         <<interface>>
@@ -822,6 +863,9 @@ namespace controller {
         +getCertificate(int volunteerId) Result
     }
     class EventController {
+        +changeStage(int id, EventStatus target) Result
+        +permissions(Event event) EventState
+        +markAttendance(int eventId, int attendeeId, boolean attended) Result
         +listEvents() List~Event~
         +saveEvent(Integer id, String name, int categoryId, String date, String location, String description) Result
         +deleteEvent(int id) Result
@@ -971,6 +1015,15 @@ DonationLogObserver --> "1" ApplicationLogger
 ReceiptObserver --> "1" ReceiptRepository
 DonorNotificationObserver --> "1" CommunicationService
 DonorNotificationObserver --> "4" CommunicationStrategy : strategies
+PlannedState ..|> EventState
+OpenState ..|> EventState
+OngoingState ..|> EventState
+CompletedState ..|> EventState
+CancelledState ..|> EventState
+EventLifecycle --> "1" EventState : current
+EventService ..> EventLifecycle : checks actions
+EventController ..> EventLifecycle : reads permissions
+Event --> EventStatus : persisted stage
 EventService ..|> EventSubject
 EventService "1" o-- "0..*" EventObserver : observers
 AttendeeNotificationObserver ..|> EventObserver
@@ -1196,6 +1249,7 @@ StatusBar ..> Result
 |---|---|---|
 | `Contactable` | interface | Anything Ripple can message: name, email, phone. Lets communication treat donors, volunteers, attendees and beneficiaries the same way (polymorphism). |
 | `Person` | abstract class | The fields every person shares (id, name, email, phone) and their getters; implements `Contactable`. `Donor`, `Volunteer`, `Attendee` and `Beneficiary` extend it instead of repeating them. |
+| `EventStatus` | enum | Stage stored with each event. |
 | `ContactChannel` | enum | `EMAIL`, `SMS`, `SOCIAL`, `WHATSAPP`. |
 | `DonationMethod` | enum | `CASH`, `ONLINE`, `IN_KIND`, `CHEQUE` — the key of the creators map built in `Main`. |
 | `Donor` | class | `extends Person`. A person or company that donates; has a preferred channel (CR5). |
@@ -1296,6 +1350,17 @@ StatusBar ..> Result
 | `VolunteerCertificate` | class | Concrete class: a volunteer's name, total hours and events. Overrides the `footer()` hook with a signature line. |
 
 (`TaxStatement`, in `receipt`, is the other concrete class.)
+### `com.ripple.state` — State pattern
+
+| Class | Role |
+|---|---|
+| `EventLifecycle` | Context that delegates permissions and validates transitions. |
+| `EventState` | Interface for allowed actions and destinations. |
+| `PlannedState` | Allows edits, opening and cancellation. |
+| `OpenState` | Allows edits, ticket registration, starting and cancellation. |
+| `OngoingState` | Allows attendance changes and completion. |
+| `CompletedState`, `CancelledState` | Terminal states with read-only records. |
+
 ### `com.ripple.command` — Command pattern
 | Class | Responsibility |
 |---|---|
@@ -2106,3 +2171,32 @@ UserManagementProxy --> "1" Session : checks isAdmin()
 - **How Ripple solves it:** the proxy is the only `UserManagement` the controller gets, so every call passes the check. `UserService` only has the user rules, and the proxy only has the access rule.
 - **Why not an `if` inside `UserService`:** the check would be repeated in every method next to rules it has nothing to do with, and creating the demo Admin before anyone is logged in would need a way around it.
 - **Proxy or Decorator:** both wrap an object with the same interface. A Proxy **controls access** and may never call the real object. A Decorator (`ReceiptDecorator`) always calls it and **adds** something.
+
+### 5.12 State — event stages, tickets and attendance
+
+`EventService` reloads the saved stage before each action. The Events screen uses the same permissions
+to enable controls. Cancellation invokes the existing attendee observer after the stage is saved.
+
+```mermaid
+classDiagram
+class EventState {
+    <<interface>>
+    +nextStages() Set~EventStatus~
+    +canEdit() boolean
+    +canRegister() boolean
+    +canMarkAttendance() boolean
+}
+class EventLifecycle {
+    <<Context>>
+    +transitionTo(EventStatus target) void
+}
+PlannedState ..|> EventState
+OpenState ..|> EventState
+OngoingState ..|> EventState
+CompletedState ..|> EventState
+CancelledState ..|> EventState
+EventLifecycle --> "1" EventState : current
+EventService ..> EventLifecycle : checks actions
+EventController ..> EventLifecycle : reads permissions
+Event --> EventStatus : persisted stage
+```

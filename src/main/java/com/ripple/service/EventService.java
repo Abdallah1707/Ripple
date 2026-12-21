@@ -2,6 +2,9 @@ package com.ripple.service;
 
 import com.ripple.logging.ApplicationLogger;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
+import com.ripple.model.Attendee;
+import com.ripple.state.EventLifecycle;
 import com.ripple.observer.EventObserver;
 import com.ripple.observer.EventSubject;
 import com.ripple.repository.EventRepository;
@@ -11,7 +14,7 @@ import java.util.List;
 
 /**
  * Saves events. Also the observer subject for events: notifies observers
- * when an event's date or location changes.
+ * when the date or location changes or an event is cancelled.
  */
 public class EventService implements EventSubject {
 
@@ -63,10 +66,47 @@ public class EventService implements EventSubject {
         return eventRepository.insert(event);
     }
 
+    private Event load(int id) {
+        return eventRepository.findById(id)
+                .orElseThrow(() -> new ValidationException("This event no longer exists"));
+    }
+
+    public void changeStage(int id, EventStatus target) {
+        Event event = load(id);
+        EventLifecycle lifecycle = new EventLifecycle(event.getStatus());
+        lifecycle.transitionTo(target);
+        if (!eventRepository.changeStatus(id, event.getStatus(), lifecycle.current().status())) {
+            throw new ValidationException("The event changed. Refresh and try again.");
+        }
+        if (target == EventStatus.CANCELLED) {
+            notifyObservers(event.withStatus(target), "event cancelled");
+        }
+    }
+
+    public Attendee registerAttendee(Attendee attendee) {
+        new EventLifecycle(load(attendee.getEventId()).getStatus()).requireRegistration();
+        return eventRepository.addAttendee(attendee);
+    }
+
+    public void markAttendance(int eventId, int attendeeId, boolean attended) {
+        new EventLifecycle(load(eventId).getStatus()).requireAttendance();
+        if (!eventRepository.markAttendance(eventId, attendeeId, attended)) {
+            throw new ValidationException("Select an attendee of this ongoing event");
+        }
+    }
+
+    public String deleteEvent(int id) {
+        Event event = load(id);
+        new EventLifecycle(event.getStatus()).requireEdit();
+        eventRepository.delete(id);
+        return event.getName();
+    }
+
     /** Updates an event. Returns true if the date or location changed and observers were notified. */
     public boolean updateEvent(Event event) {
-        Event before = eventRepository.findById(event.getId())
-                .orElseThrow(() -> new ValidationException("This event no longer exists"));
+        Event before = load(event.getId());
+        new EventLifecycle(before.getStatus()).requireEdit();
+        event = event.withStatus(before.getStatus());
         eventRepository.update(event);
 
         String change = describeChange(before, event);
