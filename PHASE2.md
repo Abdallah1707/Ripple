@@ -14,7 +14,7 @@ Phase 2 adds **6 design patterns**, **admin pages** and the features the assignm
 | 1 | Proxy | Login, roles, Users admin page | Abdallah | Mireille | In review |
 | 2 | Command | Distributions to beneficiaries, with Undo/Redo | Sandra | Abdallah | Done |
 | 3 | Template Method | Volunteer hours and certificates | Nouran | Sandra | Done |
-| 4 | State | Event stages, tickets, attendance | Sohila | Nouran | Not started |
+| 4 | State | Event stages, tickets, attendance | Sohila | Nouran | In review |
 | 5 | Adapter | WhatsApp channel, event reminders | Habeba | Sohila | In review |
 | 6 | Facade | Impact report, Reports admin page | Mireille | Habeba | Not started |
 | 7 | — | Integration and oral practice | everyone | everyone | Not started |
@@ -217,20 +217,20 @@ Log 3 + 5 hours → open the certificate, it says 8 → open a tax statement →
 | Cancelled | none | no | no | no |
 
 ### Steps
-- [ ] `EventStatus` in `model`, with one value per stage. This is what's saved in `events.status`.
-- [ ] The state classes. An action that isn't allowed throws a `ValidationException` with a clear reason.
-- [ ] New events are saved as **Planned**. Write the status explicitly, because the column's default is `OPEN`.
-- [ ] Editing an event must **keep its stage**. `EventController.saveEvent` builds a new `Event` from the form, so this is easy to break.
-- [ ] Registering gives the attendee a ticket number like `TKT-0003-0012` (event id, attendee id).
-- [ ] Mark an attendee as attended.
-- [ ] Cancelling an event notifies its attendees through the existing `EventService` observers.
-- [ ] On the Events screen: a Stage column, buttons to move to the next stage, ticket numbers, and an attendance checkbox. Disable buttons the stage doesn't allow.
-- [ ] Update existing tests that register attendees, since a new event now has to be opened first.
+- [x] `EventStatus` in `model`, with one value per stage. This is what's saved in `events.status`.
+- [x] The state classes. An action that isn't allowed throws a `ValidationException` with a clear reason.
+- [x] New events are saved as **Planned**. Write the status explicitly, because the column's default is `OPEN`.
+- [x] Editing an event must **keep its stage**. `EventController.saveEvent` builds a new `Event` from the form, so this is easy to break.
+- [x] Registering gives the attendee a ticket number like `TKT-0003-0012` (event id, attendee id).
+- [x] Mark an attendee as attended.
+- [x] Cancelling an event notifies its attendees through the existing `EventService` observers.
+- [x] On the Events screen: a Stage column, buttons to move to the next stage, ticket numbers, and an attendance checkbox. Disable buttons the stage doesn't allow.
+- [x] Update existing tests that register attendees, since a new event now has to be opened first.
 
 ### Tests
-- [ ] Every allowed move works and every other move is refused.
-- [ ] Registration only in Open, attendance only in Ongoing.
-- [ ] The stage survives an edit and a reload.
+- [x] Every allowed move works and every other move is refused.
+- [x] Registration only in Open, attendance only in Ongoing.
+- [x] The stage survives an edit and a reload.
 
 ### Demo
 Create an event → registering is refused → Open it → register, ticket appears → Start it → mark attendance → Complete it → nothing can be changed.
