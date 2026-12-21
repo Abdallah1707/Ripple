@@ -93,21 +93,24 @@ public class LookupTablePanel extends JPanel implements Refreshable {
 
     private JPanel buildForm() {
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Add or edit"));
+        form.setBorder(BorderFactory.createTitledBorder("Add or edit (* required)"));
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(4, 6, 4, 6);
         c.anchor = GridBagConstraints.WEST;
 
         c.gridx = 0;
         c.gridy = 0;
-        form.add(new JLabel("Name:"), c);
+        form.add(new JLabel("Name: *"), c);
+        // both fields stretch, so neither shrinks in a small window
         c.gridx = 1;
+        c.weightx = 1;
+        c.fill = GridBagConstraints.HORIZONTAL;
         form.add(nameField, c);
         c.gridx = 2;
+        c.weightx = 0;
         form.add(new JLabel("Description:"), c);
         c.gridx = 3;
         c.weightx = 1;
-        c.fill = GridBagConstraints.HORIZONTAL;
         form.add(descriptionField, c);
         c.weightx = 0;
         c.fill = GridBagConstraints.NONE;

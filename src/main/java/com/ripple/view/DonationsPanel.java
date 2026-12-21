@@ -64,11 +64,14 @@ public class DonationsPanel extends JPanel implements Refreshable {
     private final JTextField itemField = new JTextField(12);
     private final JTextField quantityField = new JTextField(12);
     private final JTextField valueField = new JTextField(12);
-    private final JLabel amountLabel = new JLabel("Amount (EGP)");
-    private final JLabel referenceLabel = new JLabel("Transaction reference");
-    private final JLabel itemLabel = new JLabel("Item");
-    private final JLabel quantityLabel = new JLabel("Quantity");
-    private final JLabel valueLabel = new JLabel("Estimated value (EGP)");
+    private final JLabel donorEmailLabel = new JLabel();
+    private final JLabel donorPhoneLabel = new JLabel();
+    private final JLabel donorSocialLabel = new JLabel();
+    private final JLabel amountLabel = new JLabel("Amount (EGP) *");
+    private final JLabel referenceLabel = new JLabel("Transaction reference *");
+    private final JLabel itemLabel = new JLabel("Item *");
+    private final JLabel quantityLabel = new JLabel("Quantity *");
+    private final JLabel valueLabel = new JLabel("Estimated value (EGP) *");
     // extras, each one becomes a decorator
     private final JCheckBox urgentCheckBox = new JCheckBox("Urgent need");
     private final JCheckBox anonymousCheckBox = new JCheckBox("Anonymous (hide the donor's name in lists)");
@@ -172,10 +175,10 @@ public class DonationsPanel extends JPanel implements Refreshable {
     /** Form for recording a donation. Only shows fields for the chosen method. */
     private JPanel buildDonationForm() {
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Record donation"));
-        addRow(form, 0, new JLabel("Donor"), donorBox);
-        addRow(form, 1, new JLabel("Donation type"), typeBox);
-        addRow(form, 2, new JLabel("Method"), methodBox);
+        form.setBorder(BorderFactory.createTitledBorder("Record donation (* required)"));
+        addRow(form, 0, new JLabel("Donor *"), donorBox);
+        addRow(form, 1, new JLabel("Donation type *"), typeBox);
+        addRow(form, 2, new JLabel("Method *"), methodBox);
         addRow(form, 3, amountLabel, amountField);
         addRow(form, 4, referenceLabel, referenceField);
         addRow(form, 5, itemLabel, itemField);
@@ -198,7 +201,7 @@ public class DonationsPanel extends JPanel implements Refreshable {
         boolean cheque = method == DonationMethod.CHEQUE;
         setVisible(cash || online || cheque, amountLabel, amountField);
         // online and cheque share this field, only the label changes
-        referenceLabel.setText(cheque ? "Cheque no." : "Transaction reference");
+        referenceLabel.setText(cheque ? "Cheque no. *" : "Transaction reference *");
         FormHelper.placeholder(referenceField, cheque ? "e.g. 000123" : "e.g. TX-1001");
         setVisible(online || cheque, referenceLabel, referenceField);
         setVisible(inKind, itemLabel, itemField, quantityLabel, quantityField, valueLabel, valueField);
@@ -263,12 +266,14 @@ public class DonationsPanel extends JPanel implements Refreshable {
     /** Form for adding or editing a donor. */
     private JPanel buildDonorForm() {
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Add or edit a donor"));
-        addRow(form, 0, new JLabel("Name"), donorNameField);
-        addRow(form, 1, new JLabel("Email"), donorEmailField);
-        addRow(form, 2, new JLabel("Phone"), donorPhoneField);
-        addRow(form, 3, new JLabel("Social handle"), donorSocialField);
-        addRow(form, 4, new JLabel("Preferred channel"), channelBox);
+        form.setBorder(BorderFactory.createTitledBorder("Add or edit a donor (* required)"));
+        addRow(form, 0, new JLabel("Name *"), donorNameField);
+        addRow(form, 1, donorEmailLabel, donorEmailField);
+        addRow(form, 2, donorPhoneLabel, donorPhoneField);
+        addRow(form, 3, donorSocialLabel, donorSocialField);
+        addRow(form, 4, new JLabel("Preferred channel *"), channelBox);
+        channelBox.addActionListener(e -> showRequiredContact());
+        showRequiredContact();
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         buttons.add(FormHelper.button("Add", "Save the form as a new donor", this::onAddDonor));
@@ -280,6 +285,15 @@ public class DonationsPanel extends JPanel implements Refreshable {
                 "Show the selected donor's tax-deductible donations for one year", this::showTaxStatement));
         addRow(form, 5, new JLabel(), buttons);
         return form;
+    }
+
+    /** Puts the star on the contact field the preferred channel needs. */
+    private void showRequiredContact() {
+        ContactChannel channel = (ContactChannel) channelBox.getSelectedItem();
+        boolean phone = channel == ContactChannel.SMS || channel == ContactChannel.WHATSAPP;
+        donorEmailLabel.setText(channel == ContactChannel.EMAIL ? "Email *" : "Email");
+        donorPhoneLabel.setText(phone ? "Phone *" : "Phone");
+        donorSocialLabel.setText(channel == ContactChannel.SOCIAL ? "Social handle *" : "Social handle");
     }
 
     /** Updates the selected donor, or adds a new one if nothing is selected. */

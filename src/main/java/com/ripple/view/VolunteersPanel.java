@@ -9,6 +9,7 @@ import com.ripple.model.VolunteerHours;
 
 import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -103,6 +104,11 @@ public class VolunteersPanel extends JPanel implements Refreshable {
         FormHelper.placeholder(hoursNotesField, "Optional notes");
         FormHelper.onEnter(this::onLogHours, hoursField, hoursDateField, hoursNotesField);
 
+        // fixed width, so a long event name can't push the buttons out of the window
+        eventBox.setPreferredSize(new Dimension(320, eventBox.getPreferredSize().height));
+        hoursEventBox.setPreferredSize(new Dimension(200, hoursEventBox.getPreferredSize().height));
+        hoursEventBox.setMinimumSize(new Dimension(100, hoursEventBox.getPreferredSize().height));
+
         JPanel details = new JPanel(new BorderLayout(0, 8));
         details.add(buildForm(), BorderLayout.CENTER);
         details.add(buildAssignPanel(), BorderLayout.SOUTH);
@@ -135,12 +141,12 @@ public class VolunteersPanel extends JPanel implements Refreshable {
 
     private JPanel buildForm() {
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Add or edit a volunteer"));
+        form.setBorder(BorderFactory.createTitledBorder("Add or edit a volunteer (* required)"));
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(4, 6, 4, 6);
         c.anchor = GridBagConstraints.WEST;
 
-        addRow(form, c, 0, "Name:", nameField, "Email:", emailField);
+        addRow(form, c, 0, "Name: *", nameField, "Email:", emailField);
         addRow(form, c, 1, "Phone:", phoneField, "Skills:", skillsField);
         addRow(form, c, 2, "Availability:", availabilityField, null, null);
 
@@ -168,24 +174,27 @@ public class VolunteersPanel extends JPanel implements Refreshable {
 
     private JPanel buildHoursPanel() {
         JPanel panel = new JPanel(new BorderLayout(0, 6));
-        panel.setBorder(BorderFactory.createTitledBorder("Hours of the selected volunteer"));
+        panel.setBorder(BorderFactory.createTitledBorder("Log hours for the volunteer selected in the table (* required)"));
         JTable hoursTable = new JTable(hoursModel);
         hoursTable.setRowHeight(22);
         JScrollPane scroll = new JScrollPane(hoursTable);
-        scroll.setPreferredSize(new Dimension(400, 110));
+        scroll.setPreferredSize(new Dimension(400, 80));
 
-        JPanel entry = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
-        entry.add(new JLabel("Event:"));
-        entry.add(hoursEventBox);
-        entry.add(new JLabel("Hours:"));
-        entry.add(hoursField);
-        entry.add(new JLabel("Date:"));
-        entry.add(hoursDateField);
-        entry.add(new JLabel("Notes:"));
-        entry.add(hoursNotesField);
-        entry.add(FormHelper.button("Log hours", "Save these hours for the selected volunteer", this::onLogHours));
-        entry.add(FormHelper.button("View certificate", "Show the selected volunteer's certificate",
+        JPanel entry = new JPanel(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(3, 6, 3, 6);
+        c.anchor = GridBagConstraints.WEST;
+        addRow(entry, c, 0, "Hours: *", hoursField, "Date: *", hoursDateField);
+        addRow(entry, c, 1, "Event:", hoursEventBox, "Notes:", hoursNotesField);
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        buttons.add(FormHelper.button("Log hours", "Save these hours for the selected volunteer", this::onLogHours));
+        buttons.add(FormHelper.button("View certificate", "Show the selected volunteer's certificate",
                 this::onViewCertificate));
+        c.gridx = 0;
+        c.gridy = 2;
+        c.gridwidth = 4;
+        entry.add(buttons, c);
 
         JPanel top = new JPanel(new BorderLayout());
         top.add(entry, BorderLayout.CENTER);
@@ -195,8 +204,8 @@ public class VolunteersPanel extends JPanel implements Refreshable {
         return panel;
     }
 
-    private static void addRow(JPanel form, GridBagConstraints c, int row, String label1, JTextField field1,
-                               String label2, JTextField field2) {
+    private static void addRow(JPanel form, GridBagConstraints c, int row, String label1, JComponent field1,
+                               String label2, JComponent field2) {
         c.gridy = row;
         c.gridwidth = 1;
         c.gridx = 0;
@@ -212,7 +221,7 @@ public class VolunteersPanel extends JPanel implements Refreshable {
     }
 
     /** Adds a field that stretches with the form. */
-    private static void addStretched(JPanel form, GridBagConstraints c, JTextField field) {
+    private static void addStretched(JPanel form, GridBagConstraints c, JComponent field) {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 1;
         form.add(field, c);
