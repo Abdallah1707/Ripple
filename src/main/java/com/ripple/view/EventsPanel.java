@@ -5,6 +5,10 @@ import com.ripple.controller.LookupController;
 import com.ripple.controller.Result;
 import com.ripple.model.Attendee;
 import com.ripple.model.Event;
+import com.ripple.model.EventStatus;
+import javax.swing.JButton;
+import java.util.EnumMap;
+import java.util.Map;
 import com.ripple.model.EventCategory;
 import com.ripple.model.Volunteer;
 
@@ -49,6 +53,13 @@ public class EventsPanel extends JPanel implements Refreshable {
     /** Events in the same order as the table. */
     private List<Event> events = new ArrayList<>();
 
+    private final Map<EventStatus, JButton> stageButtons = new EnumMap<>(EventStatus.class);
+    private final JButton update = FormHelper.button("Update", "Save changes", this::onUpdate);
+    private final JButton delete = FormHelper.button("Delete", "Delete the selected event", this::onDelete);
+    private final JButton register = FormHelper.button("Register attendee", "Issue a ticket", this::onRegisterAttendee);
+    private List<Attendee> attendees = List.of();
+    private boolean attendanceEnabled;
+
     // selected event details
     private final JLabel detailsTitle = new JLabel("Select an event to see its attendees and volunteers.");
     private final DefaultTableModel attendeesModel;
@@ -65,12 +76,16 @@ public class EventsPanel extends JPanel implements Refreshable {
         this.statusBar = statusBar;
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
-        eventsModel = readOnlyModel("Name", "Category", "Date", "Location");
+        eventsModel = readOnlyModel("Name", "Category", "Date", "Location", "Stage");
         eventsTable = new JTable(eventsModel);
+        eventsTable.getColumnModel().getColumn(4).setMinWidth(88);
         eventsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         eventsTable.setRowHeight(24);
         eventsTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
+                attendeeNameField.setText("");
+                attendeeEmailField.setText("");
+                attendeePhoneField.setText("");
                 fillFormFromSelection();
                 showDetails();
             }
@@ -86,7 +101,30 @@ public class EventsPanel extends JPanel implements Refreshable {
         FormHelper.placeholder(attendeePhoneField, "01012345678");
         FormHelper.onEnter(this::onSave, nameField, dateField, locationField, descriptionField);
         FormHelper.onEnter(this::onRegisterAttendee, attendeeNameField, attendeeEmailField, attendeePhoneField);
-        attendeesModel = readOnlyModel("Name", "Email", "Phone");
+        attendeesModel = new DefaultTableModel(new String[]{"Name", "Email", "Phone", "Ticket", "Attended"}, 0) {
+            @Override
+            public Class<?> getColumnClass(int column) {
+                return column == 4 ? Boolean.class : String.class;
+            }
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return column == 4 && attendanceEnabled;
+            }
+
+            @Override
+            public void setValueAt(Object value, int row, int column) {
+                if (!isCellEditable(row, column)) {
+                    return;
+                }
+                Attendee person = attendees.get(row);
+                Result result = eventController.markAttendance(person.getEventId(), person.getId(), (Boolean) value);
+                statusBar.showResult(result);
+                if (result.success()) {
+                    super.setValueAt(value, row, column);
+                }
+            }
+        };
         volunteersModel = readOnlyModel("Name", "Email", "Phone");
 
         JPanel left = new JPanel(new BorderLayout(0, 8));
@@ -95,8 +133,10 @@ public class EventsPanel extends JPanel implements Refreshable {
 
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, buildDetailsPanel());
         split.setResizeWeight(0.55);
+        split.setDividerLocation(420);
         split.setBorder(null);
         add(split, BorderLayout.CENTER);
+        showDetails();
     }
 
     @Override
@@ -109,7 +149,7 @@ public class EventsPanel extends JPanel implements Refreshable {
         eventsModel.setRowCount(0);
         for (Event event : events) {
             eventsModel.addRow(new Object[]{event.getName(), event.getCategory().getName(),
-                    event.getEventDate().toString(), event.getLocation()});
+                    event.getEventDate().toString(), event.getLocation(), event.getStatus()});
         }
         clearForm();
     }
@@ -133,14 +173,54 @@ public class EventsPanel extends JPanel implements Refreshable {
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         buttons.add(FormHelper.button("Add", "Save the form as a new event", this::onAdd));
-        buttons.add(FormHelper.button("Update", "Save the form over the selected event", this::onUpdate));
-        buttons.add(FormHelper.button("Delete", "Delete the selected event", this::onDelete));
-        buttons.add(FormHelper.button("Clear", "Empty the form and unselect the row", this::clearForm));
+        buttons.add(update);
+        buttons.add(delete);
+        buttons.add(FormHelper.button("Clear", "Empty the form and unselect the row", () -> {
+            clearForm();
+            statusBar.showResult(Result.ok("Form cleared"));
+        }));
         c.gridx = 0;
         c.gridy = 5;
         c.gridwidth = 2;
         form.add(buttons, c);
+        JPanel stages = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        addStageButton(stages, "Open", EventStatus.OPEN);
+        addStageButton(stages, "Start", EventStatus.ONGOING);
+        addStageButton(stages, "Complete", EventStatus.COMPLETED);
+        addStageButton(stages, "Cancel event", EventStatus.CANCELLED);
+        c.gridy = 6;
+        form.add(stages, c);
         return form;
+    }
+
+    private void addStageButton(JPanel panel, String label, EventStatus target) {
+        JButton button = FormHelper.button(label, "Move selected event to " + target, () -> {
+            Event event = selectedEvent();
+            if (event == null) {
+                return;
+            }
+            if (target == EventStatus.CANCELLED && javax.swing.JOptionPane.showConfirmDialog(this,
+                    "Cancel this event and notify attendees? This cannot be undone.",
+                    "Cancel event", javax.swing.JOptionPane.YES_NO_OPTION) != javax.swing.JOptionPane.YES_OPTION) {
+                statusBar.showResult(Result.ok("Event unchanged"));
+                return;
+            }
+            Result result = eventController.changeStage(event.getId(), target);
+            showAndRefresh(result);
+            if (result.success()) {
+                for (int i = 0; i < events.size(); i++) {
+                    if (events.get(i).getId() == event.getId()) {
+                        int row = eventsTable.convertRowIndexToView(i);
+                        if (row >= 0) {
+                            eventsTable.setRowSelectionInterval(row, row);
+                        }
+                        break;
+                    }
+                }
+            }
+        });
+        stageButtons.put(target, button);
+        panel.add(button);
     }
 
     private JPanel buildDetailsPanel() {
@@ -151,13 +231,22 @@ public class EventsPanel extends JPanel implements Refreshable {
         panel.add(detailsTitle);
         panel.add(javax.swing.Box.createVerticalStrut(6));
 
-        JScrollPane attendeesScroll = new JScrollPane(new JTable(attendeesModel));
+        JTable attendeeTable = new JTable(attendeesModel);
+        attendeeTable.setRowHeight(24);
+        attendeeTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        int[] widths = {110, 145, 105, 135, 85};
+        for (int i = 0; i < widths.length; i++) {
+            attendeeTable.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+        attendeeTable.moveColumn(3, 1);
+        attendeeTable.moveColumn(4, 2);
+        JScrollPane attendeesScroll = new JScrollPane(attendeeTable);
         attendeesScroll.setBorder(BorderFactory.createTitledBorder("Attendees"));
         attendeesScroll.setAlignmentX(LEFT_ALIGNMENT);
         attendeesScroll.setPreferredSize(new Dimension(300, 150));
         panel.add(attendeesScroll);
 
-        JPanel attendeeForm = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 2));
+        JPanel attendeeForm = new JPanel(new java.awt.GridLayout(4, 2, 4, 2));
         attendeeForm.setAlignmentX(LEFT_ALIGNMENT);
         attendeeForm.add(new JLabel("Name:"));
         attendeeForm.add(attendeeNameField);
@@ -165,8 +254,9 @@ public class EventsPanel extends JPanel implements Refreshable {
         attendeeForm.add(attendeeEmailField);
         attendeeForm.add(new JLabel("Phone:"));
         attendeeForm.add(attendeePhoneField);
-        attendeeForm.add(FormHelper.button("Register attendee", "Register this person for the selected event",
-                this::onRegisterAttendee));
+        attendeeForm.add(new JLabel());
+        attendeeForm.add(register);
+        attendeeForm.setMaximumSize(new Dimension(Integer.MAX_VALUE, attendeeForm.getPreferredSize().height));
         panel.add(attendeeForm);
         panel.add(javax.swing.Box.createVerticalStrut(6));
 
@@ -296,13 +386,26 @@ public class EventsPanel extends JPanel implements Refreshable {
         attendeesModel.setRowCount(0);
         volunteersModel.setRowCount(0);
         Event selected = selectedEvent();
+        var permissions = selected == null ? null : eventController.permissions(selected);
+        stageButtons.forEach((target, button) ->
+                button.setEnabled(permissions != null && permissions.nextStages().contains(target)));
+        update.setEnabled(permissions != null && permissions.canEdit());
+        delete.setEnabled(update.isEnabled());
+        register.setEnabled(permissions != null && permissions.canRegister());
+        attendeeNameField.setEnabled(register.isEnabled());
+        attendeeEmailField.setEnabled(register.isEnabled());
+        attendeePhoneField.setEnabled(register.isEnabled());
+        attendanceEnabled = permissions != null && permissions.canMarkAttendance();
+        attendees = List.of();
         if (selected == null) {
             detailsTitle.setText("Select an event to see its attendees and volunteers.");
             return;
         }
-        detailsTitle.setText("Event: " + selected.getName());
-        for (Attendee a : eventController.listAttendees(selected.getId())) {
-            attendeesModel.addRow(new Object[]{a.getName(), a.getEmail(), a.getPhone()});
+        detailsTitle.setText(selected.getStatus() + " — " + selected.getName());
+        attendees = eventController.listAttendees(selected.getId());
+        for (Attendee a : attendees) {
+            attendeesModel.addRow(new Object[]{a.getName(), a.getEmail(), a.getPhone(),
+                    a.getTicketNumber(), a.isAttended()});
         }
         for (Volunteer v : eventController.listVolunteers(selected.getId())) {
             volunteersModel.addRow(new Object[]{v.getName(), v.getEmail(), v.getPhone()});
