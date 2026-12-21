@@ -748,6 +748,16 @@ namespace facade {
     }
 }
 
+%% ===================== proxy =====================
+namespace proxy {
+    class UserManagementProxy {
+        <<Proxy>>
+        -UserManagement realUsers
+        -Session session
+        -requireAdmin(String action) void
+    }
+}
+
 %% ===================== controller =====================
 namespace controller {
     class Result {
@@ -854,6 +864,13 @@ namespace controller {
         +Result result
         +ImpactReport report
         +fail(String message)$ ReportOutcome
+    }
+    class UserController {
+        +listUsers() List~User~
+        +addUser(String username, char[] password, UserRole role) Result
+        +changeRole(int userId, UserRole role) Result
+        +setActive(int userId, boolean active) Result
+        +resetPassword(int userId, char[] newPassword) Result
     }
 }
 
@@ -998,6 +1015,12 @@ CommunicationService ..> DeliveryResult
 CommunicationStrategy ..> Contactable
 CommunicationStrategy ..> ContactChannel
 
+%% ---------- Proxy ----------
+UserManagementProxy ..|> UserManagement
+UserManagementProxy --> "1" UserManagement : realUsers
+UserManagementProxy --> "1" Session : checks isAdmin()
+UserManagementProxy ..> ApplicationLogger : logs refusals
+
 %% ---------- repositories ----------
 DonationTypeRepository ..|> LookupRepository
 EventCategoryRepository ..|> LookupRepository
@@ -1062,6 +1085,10 @@ VolunteerController ..> Result
 EventController ..> Result
 BeneficiaryController ..> Result
 CommunicationController ..> Result
+UserController --> "1" UserManagement
+UserController --> "1" Session
+UserController ..> Result
+UserController ..> ApplicationLogger : logs errors
 
 %% ---------- views ----------
 MainFrame *-- "1" StatusBar
@@ -1265,6 +1292,11 @@ StatusBar ..> Result
 | `ImpactReportFacade` | The Facade. `buildReport(year)` asks the donation, event, distribution and volunteer-hours repositories for their figures and combines them. Collects only; the rules stay in the services. |
 | `ImpactReport` | The result: one year's counts, values, donation value per type, beneficiaries helped and volunteer hours. |
 
+### `com.ripple.proxy` — Proxy pattern
+| Class | Responsibility |
+|---|---|
+| `UserManagementProxy` | The protection Proxy. Has the same interface as `UserService`, checks on every call that an Admin is logged in, then passes the call on or refuses and logs it. |
+
 ### `com.ripple.controller` — Controllers
 | Class | Responsibility |
 |---|---|
@@ -1272,6 +1304,7 @@ StatusBar ..> Result
 | `DistributionController` | Parses the distribution form and sends commands to the history. |
 | `ReportController` | The Facade's client. Checks that the user is an Admin and that the year is valid, makes one call to `ImpactReportFacade`, and turns the outcome into a `Result`. |
 | `ReportOutcome` | A `Result` plus the `ImpactReport` (none when the request failed). |
+| `UserController` | The Proxy's client. Turns the Users screen's actions into `Result`s, and updates the `Session` when Admins change themselves. |
 | `Result` | Success flag + message for the status bar (CR6). |
 | `DashboardSummary` | Numbers and recent activity for the Dashboard. |
 | `LookupKind`, `Audience` | Which lookup table / which recipient group the user picked. |
@@ -1340,6 +1373,7 @@ One small diagram per design pattern (sized for a slide), cut out of the complet
 | MVC | 2 | all | Keep UI, coordination and business rules apart | all, checked in 6 |
 | Template Method | 1 | `document`, `receipt` | Certificates and tax statements share one document layout; each only writes its own parts | 3 |
 | Adapter | 1 | `communication` | Use an outside WhatsApp service whose interface doesn't match ours, without changing it or `CommunicationService` | 5 |
+| Proxy | 1 | `proxy`, `service` | Only an Admin may manage users, without mixing that check into the code that does the work | 1 |
 ### 5.1 Strategy — communication channels
 
 **Roles:** Strategy = `CommunicationStrategy` · Concrete strategies = `EmailStrategy`, `SmsStrategy`, `SocialMediaStrategy` · Context = `CommunicationService` · Clients = `CommunicationController`, `DonorNotificationObserver`.
@@ -2001,3 +2035,53 @@ ImpactReportFacade ..> ImpactReport : «create»
 - **How Ripple solves it:** `ImpactReportFacade` is the one class that talks to those repositories. The controller gives it a year and gets back one `ImpactReport`. The facade only collects and combines; the rules stay in the services.
 - **Why not just call the repositories from the controller:** the controller would have to know four classes and how to combine them, and the same code would be copied into any other screen that wants a report.
 - **Facade or Adapter:** an Adapter changes an interface into one we already expect (`WhatsAppAdapter`). A Facade gives a simpler interface to many classes.
+
+### 5.11 Proxy — user management for Admins only
+
+**Roles:** Subject = `UserManagement` · Real Subject = `UserService` · Proxy = `UserManagementProxy` · Client = `UserController`.
+
+```mermaid
+classDiagram
+direction LR
+class UserController {
+    <<Client>>
+}
+class UserManagement {
+    <<interface>>
+    +listUsers() List~User~
+    +addUser(String username, char[] password, UserRole role) User
+    +changeRole(int userId, UserRole role) User
+    +setActive(int userId, boolean active) User
+    +resetPassword(int userId, char[] newPassword) void
+}
+class UserManagementProxy {
+    <<Proxy>>
+    -UserManagement realUsers
+    -Session session
+    -requireAdmin(String action) void
+}
+class UserService {
+    <<Real Subject>>
+}
+class Session {
+    +isAdmin() boolean
+}
+UserController --> "1" UserManagement
+UserManagementProxy ..|> UserManagement
+UserService ..|> UserManagement
+UserManagementProxy --> "1" UserManagement : realUsers
+UserManagementProxy --> "1" Session : checks isAdmin()
+```
+
+**How it works:** `Main` gives `UserController` a `UserManagementProxy` that wraps the real `UserService`. Every call first asks the `Session` whether an Admin is logged in. If so, the proxy passes the call on unchanged. If not, it logs the attempt and throws a `ValidationException`, which becomes a red message, and `UserService` is never called.
+
+- **In the code:** [UserManagement.java](../src/main/java/com/ripple/service/UserManagement.java), [UserManagementProxy.java](../src/main/java/com/ripple/proxy/UserManagementProxy.java), [UserService.java](../src/main/java/com/ripple/service/UserService.java), [UserController.java](../src/main/java/com/ripple/controller/UserController.java), [Session.java](../src/main/java/com/ripple/service/Session.java).
+- **Demo:** log in as Admin and add a Staff user. Log in as them: Users and Reports are gone from the sidebar. The proxy test shows that a Staff user is refused even without the screen.
+- **Test:** `UserManagementProxyTest` (Admin passed on, Staff and logged out refused, the real service never called, refusals logged) and `UserControllerTest`.
+
+**Presentation note**
+
+- **Problem:** only an Admin may manage users. Hiding the Users button isn't security, because any other code could still call the service.
+- **How Ripple solves it:** the proxy is the only `UserManagement` the controller gets, so every call passes the check. `UserService` only has the user rules, and the proxy only has the access rule.
+- **Why not an `if` inside `UserService`:** the check would be repeated in every method next to rules it has nothing to do with, and creating the demo Admin before anyone is logged in would need a way around it.
+- **Proxy or Decorator:** both wrap an object with the same interface. A Proxy **controls access** and may never call the real object. A Decorator (`ReceiptDecorator`) always calls it and **adds** something.
