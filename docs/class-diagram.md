@@ -216,6 +216,19 @@ namespace model {
         +double hours
         +String notes
     }
+    class UserRole {
+        <<enumeration>>
+        ADMIN
+        STAFF
+        +getLabel() String
+    }
+    class User {
+        <<record>>
+        +int id
+        +String username
+        +UserRole role
+        +boolean active
+    }
 }
 
 %% ===================== extras =====================
@@ -594,6 +607,17 @@ namespace repository {
         +save(ContactChannel channel, Message message, DeliveryResult result) void
         +findAll() List~MessageLogEntry~
     }
+    class UserRepository {
+        +findAll() List~User~
+        +findById(int id) Optional~User~
+        +findByUsername(String username) Optional~User~
+        +insert(User user, String passwordHash) User
+        +update(User user) void
+        +findPasswordHash(int userId) Optional~String~
+        +updatePasswordHash(int userId, String passwordHash) void
+        +count() int
+        +countActiveAdmins() int
+    }
 }
 
 %% ===================== service =====================
@@ -645,6 +669,34 @@ namespace service {
     class ReminderService {
         +sendReminder(Integer eventId, CommunicationStrategy strategy) List~DeliveryResult~
     }
+    class PasswordHasher {
+        -int iterations
+        +hash(char[] password) String
+        +verify(char[] password, String stored) boolean
+    }
+    class Session {
+        -User user
+        +logIn(User user) void
+        +logOut() void
+        +currentUser() Optional~User~
+        +isLoggedIn() boolean
+        +isAdmin() boolean
+        +userChanged(User updated) void
+    }
+    class AuthenticationService {
+        +authenticate(String username, char[] password) User
+    }
+    class UserManagement {
+        <<interface>>
+        +listUsers() List~User~
+        +addUser(String username, char[] password, UserRole role) User
+        +changeRole(int userId, UserRole role) User
+        +setActive(int userId, boolean active) User
+        +resetPassword(int userId, char[] newPassword) void
+    }
+    class UserService {
+        +createDemoAdminIfNoUsers() boolean
+    }
 }
 
 %% ===================== command =====================
@@ -693,6 +745,16 @@ namespace facade {
         +double distributionValue
         +int beneficiariesHelped
         +double volunteerHours
+    }
+}
+
+%% ===================== proxy =====================
+namespace proxy {
+    class UserManagementProxy {
+        <<Proxy>>
+        -UserManagement realUsers
+        -Session session
+        -requireAdmin(String action) void
     }
 }
 
@@ -803,6 +865,16 @@ namespace controller {
         +ImpactReport report
         +fail(String message)$ ReportOutcome
     }
+    class LoginController {
+        +logIn(String username, char[] password) Result
+    }
+    class UserController {
+        +listUsers() List~User~
+        +addUser(String username, char[] password, UserRole role) Result
+        +changeRole(int userId, UserRole role) Result
+        +setActive(int userId, boolean active) Result
+        +resetPassword(int userId, char[] newPassword) Result
+    }
 }
 
 %% ===================== view =====================
@@ -813,6 +885,9 @@ namespace view {
     }
     class StatusBar {
         +showResult(Result result) void
+    }
+    class LoginDialog {
+        +showAndWait() Result
     }
     class MainFrame {
         +addScreen(String name, JPanel screen) void
@@ -842,6 +917,9 @@ namespace view {
     class ReportsPanel {
         +refresh() void
     }
+    class UsersPanel {
+        +refresh() void
+    }
     class LookupPanel {
         +refresh() void
     }
@@ -869,6 +947,7 @@ EventCategory --|> LookupEntry
 Event "*" --> "1" EventCategory : category
 Attendee "*" --> "1" Event : eventId
 Event "*" -- "*" Volunteer : assigned via event_volunteers
+User "*" --> "1" UserRole : role
 
 %% ---------- Factory Method ----------
 CashDonationFactory --|> DonationFactory
@@ -945,6 +1024,12 @@ CommunicationService ..> DeliveryResult
 CommunicationStrategy ..> Contactable
 CommunicationStrategy ..> ContactChannel
 
+%% ---------- Proxy ----------
+UserManagementProxy ..|> UserManagement
+UserManagementProxy --> "1" UserManagement : realUsers
+UserManagementProxy --> "1" Session : checks isAdmin()
+UserManagementProxy ..> ApplicationLogger : logs refusals
+
 %% ---------- repositories ----------
 DonationTypeRepository ..|> LookupRepository
 EventCategoryRepository ..|> LookupRepository
@@ -959,6 +1044,8 @@ EventRepository --> Database
 BeneficiaryRepository --> Database
 MessageLogRepository --> Database
 MessageLogRepository ..> MessageLogEntry
+UserRepository --> Database
+UserRepository ..> User
 
 %% ---------- services ----------
 LookupService o-- "1" LookupRepository
@@ -967,6 +1054,13 @@ DonationService o-- "1" DonorRepository
 DonationService --> "1" DonationRepository
 DonationService --> "1" LookupRepository : donation types
 DonationService ..> ApplicationLogger : failing observer
+AuthenticationService --> "1" UserRepository
+AuthenticationService --> "1" PasswordHasher
+Session --> "0..1" User : logged in
+UserService ..|> UserManagement
+UserService --> "1" UserRepository
+UserService --> "1" PasswordHasher
+UserService ..> ApplicationLogger : logs changes
 
 %% ---------- controllers ----------
 LookupController --> "2" LookupService
@@ -1000,8 +1094,18 @@ VolunteerController ..> Result
 EventController ..> Result
 BeneficiaryController ..> Result
 CommunicationController ..> Result
+LoginController --> "1" AuthenticationService
+LoginController --> "1" Session
+LoginController ..> Result
+LoginController ..> ApplicationLogger : logs logins
+UserController --> "1" UserManagement
+UserController --> "1" Session
+UserController ..> Result
+UserController ..> ApplicationLogger : logs errors
 
 %% ---------- views ----------
+LoginDialog --> "1" LoginController
+LoginDialog *-- "1" StatusBar
 MainFrame *-- "1" StatusBar
 MainFrame --> "1" DashboardPanel
 MainFrame --> "1" DonationsPanel
@@ -1010,6 +1114,7 @@ MainFrame --> "1" EventsPanel
 MainFrame --> "1" BeneficiariesPanel
 MainFrame --> "1" CommunicationPanel
 MainFrame --> "1" ReportsPanel
+MainFrame --> "0..1" UsersPanel : Admin only
 MainFrame --> "1" LookupPanel
 LookupPanel *-- "2" LookupTablePanel
 DashboardPanel ..|> Refreshable
@@ -1019,6 +1124,7 @@ EventsPanel ..|> Refreshable
 BeneficiariesPanel ..|> Refreshable
 CommunicationPanel ..|> Refreshable
 ReportsPanel ..|> Refreshable
+UsersPanel ..|> Refreshable
 LookupPanel ..|> Refreshable
 LookupTablePanel ..|> Refreshable
 DashboardPanel --> DashboardController
@@ -1063,6 +1169,7 @@ Volunteer "1" -- "0..*" VolunteerHours : works
 CommunicationPanel --> CommunicationController
 CommunicationPanel --> EventController
 ReportsPanel --> ReportController
+UsersPanel --> UserController
 ReportController --> "1" ImpactReportFacade
 ReportController ..> ReportOutcome : «create»
 ReportController ..> ApplicationLogger : logs reports
@@ -1101,6 +1208,8 @@ StatusBar ..> Result
 | `Distribution` | record | A beneficiary's item, quantity, estimated value, date and outcome. |
 | `Event` | class | An event of the Events module. |
 | `VolunteerHours` | record | One entry of volunteer work: volunteer, optional event, date, hours and notes. |
+| `User` | record | Someone who can log in: username, role and whether they are active. Has no password hash, so a screen or a log line can't show it. |
+| `UserRole` | enum | `ADMIN`, `STAFF`. |
 
 ### `com.ripple.factory` — Factory Method pattern
 | Class | Kind | Responsibility |
@@ -1162,6 +1271,7 @@ StatusBar ..> Result
 | `DonorRepository`, `DonationRepository`, `ReceiptRepository`, `VolunteerRepository`, `EventRepository`, `BeneficiaryRepository`, `MessageLogRepository` | SQL for each table group. `DonationRepository` uses the creator for each row's method to rebuild the right subclass. |
 | `DistributionRepository` | Reads, inserts and deletes distribution rows. Can restore the original row id. |
 | `VolunteerHoursRepository` | Saves a volunteer's hours, lists them, adds them up and finds the events they worked at. |
+| `UserRepository` | Saves, finds and updates users, and counts the active Admins. Password hashes have their own methods. |
 | Year figures for the report | `DonationRepository`, `EventRepository`, `DistributionRepository` and `VolunteerHoursRepository` each have `...InYear(year)` methods that count or add up one calendar year. `ImpactReportFacade` is their only caller. |
 
 ### `com.ripple.service` — business rules (Model)
@@ -1173,6 +1283,11 @@ StatusBar ..> Result
 | `DistributionService` | The Command receiver. Checks distribution rules and saves or removes rows. |
 | `ReminderService` | Reminds all attendees of an event on one channel. Refuses missing or past events and events with no attendees. Has its own `CommunicationService`, so it never changes the channel chosen on the screen. |
 | `VolunteerService` | Checks the hours rules (above 0, at most 24, not in the future, volunteer and event exist) and builds a volunteer's certificate. |
+| `PasswordHasher` | Turns a password into a salted PBKDF2 hash and checks a typed password against a saved hash. |
+| `Session` | Holds the logged-in user and says whether they are an Admin. Passed through constructors, not a Singleton. |
+| `AuthenticationService` | Checks a username and password. Gives the same message for an unknown user and a wrong password, and refuses deactivated users. |
+| `UserManagement` | interface, the Proxy's **Subject**: list and add users, change a role, activate or deactivate, reset a password. |
+| `UserService` | The Proxy's **Real Subject**. Checks the user rules (unique username, password length, the last active Admin stays) and creates the demo Admin on first run. |
 
 ### `com.ripple.document` — Template Method pattern
 | Class | Kind | Responsibility |
@@ -1195,6 +1310,11 @@ StatusBar ..> Result
 | `ImpactReportFacade` | The Facade. `buildReport(year)` asks the donation, event, distribution and volunteer-hours repositories for their figures and combines them. Collects only; the rules stay in the services. |
 | `ImpactReport` | The result: one year's counts, values, donation value per type, beneficiaries helped and volunteer hours. |
 
+### `com.ripple.proxy` — Proxy pattern
+| Class | Responsibility |
+|---|---|
+| `UserManagementProxy` | The protection Proxy. Has the same interface as `UserService`, checks on every call that an Admin is logged in, then passes the call on or refuses and logs it. |
+
 ### `com.ripple.controller` — Controllers
 | Class | Responsibility |
 |---|---|
@@ -1202,6 +1322,8 @@ StatusBar ..> Result
 | `DistributionController` | Parses the distribution form and sends commands to the history. |
 | `ReportController` | The Facade's client. Checks that the user is an Admin and that the year is valid, makes one call to `ImpactReportFacade`, and turns the outcome into a `Result`. |
 | `ReportOutcome` | A `Result` plus the `ImpactReport` (none when the request failed). |
+| `LoginController` | Checks a login through `AuthenticationService` and saves the user in the `Session`. |
+| `UserController` | The Proxy's client. Turns the Users screen's actions into `Result`s, and updates the `Session` when Admins change themselves. |
 | `Result` | Success flag + message for the status bar (CR6). |
 | `DashboardSummary` | Numbers and recent activity for the Dashboard. |
 | `LookupKind`, `Audience` | Which lookup table / which recipient group the user picked. |
@@ -1209,10 +1331,12 @@ StatusBar ..> Result
 ### `com.ripple.view` — Views (Swing)
 | Class | Responsibility |
 |---|---|
-| `MainFrame` | `extends JFrame`. The **User Control Panel**: sidebar, `CardLayout` content area, status bar. |
+| `LoginDialog` | `extends JDialog`. The login window, shown before `MainFrame`. Closing it closes the app. |
+| `MainFrame` | `extends JFrame`. The **User Control Panel**: sidebar, `CardLayout` content area, status bar. Staff don't get the Users and Reports buttons. |
 | `DashboardPanel`, `DonationsPanel`, `VolunteersPanel`, `EventsPanel`, `BeneficiariesPanel`, `CommunicationPanel`, `LookupPanel` | `extends JPanel`. One screen each. |
 | `DistributionsPanel` | Displays distribution records, the form and the four command buttons inside the Beneficiaries screen. |
 | `ReportsPanel` | `extends JPanel`. The Reports screen: year chooser, *Build report* button, the figures, donation value by type and recent activity. |
+| `UsersPanel` | `extends JPanel`. The Users screen, for Admins only: the user list, a form to add a user, and buttons to change the selected one. |
 | `LookupTablePanel` | `extends JPanel`. Reusable list/add/edit/delete table, used once per `LookupKind`. |
 | `StatusBar` | `extends JLabel`. Shows a `Result` in green or red. |
 | `Refreshable` | Implemented by every screen so `MainFrame` can reload data when a screen is shown. |
@@ -1270,6 +1394,7 @@ One small diagram per design pattern (sized for a slide), cut out of the complet
 | MVC | 2 | all | Keep UI, coordination and business rules apart | all, checked in 6 |
 | Template Method | 1 | `document`, `receipt` | Certificates and tax statements share one document layout; each only writes its own parts | 3 |
 | Adapter | 1 | `communication` | Use an outside WhatsApp service whose interface doesn't match ours, without changing it or `CommunicationService` | 5 |
+| Proxy | 1 | `proxy`, `service` | Only an Admin may manage users, without mixing that check into the code that does the work | 1 |
 ### 5.1 Strategy — communication channels
 
 **Roles:** Strategy = `CommunicationStrategy` · Concrete strategies = `EmailStrategy`, `SmsStrategy`, `SocialMediaStrategy` · Context = `CommunicationService` · Clients = `CommunicationController`, `DonorNotificationObserver`.
@@ -1931,3 +2056,53 @@ ImpactReportFacade ..> ImpactReport : «create»
 - **How Ripple solves it:** `ImpactReportFacade` is the one class that talks to those repositories. The controller gives it a year and gets back one `ImpactReport`. The facade only collects and combines; the rules stay in the services.
 - **Why not just call the repositories from the controller:** the controller would have to know four classes and how to combine them, and the same code would be copied into any other screen that wants a report.
 - **Facade or Adapter:** an Adapter changes an interface into one we already expect (`WhatsAppAdapter`). A Facade gives a simpler interface to many classes.
+
+### 5.11 Proxy — user management for Admins only
+
+**Roles:** Subject = `UserManagement` · Real Subject = `UserService` · Proxy = `UserManagementProxy` · Client = `UserController`.
+
+```mermaid
+classDiagram
+direction LR
+class UserController {
+    <<Client>>
+}
+class UserManagement {
+    <<interface>>
+    +listUsers() List~User~
+    +addUser(String username, char[] password, UserRole role) User
+    +changeRole(int userId, UserRole role) User
+    +setActive(int userId, boolean active) User
+    +resetPassword(int userId, char[] newPassword) void
+}
+class UserManagementProxy {
+    <<Proxy>>
+    -UserManagement realUsers
+    -Session session
+    -requireAdmin(String action) void
+}
+class UserService {
+    <<Real Subject>>
+}
+class Session {
+    +isAdmin() boolean
+}
+UserController --> "1" UserManagement
+UserManagementProxy ..|> UserManagement
+UserService ..|> UserManagement
+UserManagementProxy --> "1" UserManagement : realUsers
+UserManagementProxy --> "1" Session : checks isAdmin()
+```
+
+**How it works:** `Main` gives `UserController` a `UserManagementProxy` that wraps the real `UserService`. Every call first asks the `Session` whether an Admin is logged in. If so, the proxy passes the call on unchanged. If not, it logs the attempt and throws a `ValidationException`, which becomes a red message, and `UserService` is never called.
+
+- **In the code:** [UserManagement.java](../src/main/java/com/ripple/service/UserManagement.java), [UserManagementProxy.java](../src/main/java/com/ripple/proxy/UserManagementProxy.java), [UserService.java](../src/main/java/com/ripple/service/UserService.java), [UserController.java](../src/main/java/com/ripple/controller/UserController.java), [Session.java](../src/main/java/com/ripple/service/Session.java), [UsersPanel.java](../src/main/java/com/ripple/view/UsersPanel.java).
+- **Demo:** log in as Admin and add a Staff user. Log in as them: Users and Reports are gone from the sidebar. The proxy test shows that a Staff user is refused even without the screen.
+- **Test:** `UserManagementProxyTest` (Admin passed on, Staff and logged out refused, the real service never called, refusals logged) and `UserControllerTest`.
+
+**Presentation note**
+
+- **Problem:** only an Admin may manage users. Hiding the Users button isn't security, because any other code could still call the service.
+- **How Ripple solves it:** the proxy is the only `UserManagement` the controller gets, so every call passes the check. `UserService` only has the user rules, and the proxy only has the access rule.
+- **Why not an `if` inside `UserService`:** the check would be repeated in every method next to rules it has nothing to do with, and creating the demo Admin before anyone is logged in would need a way around it.
+- **Proxy or Decorator:** both wrap an object with the same interface. A Proxy **controls access** and may never call the real object. A Decorator (`ReceiptDecorator`) always calls it and **adds** something.
