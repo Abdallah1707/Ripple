@@ -41,13 +41,16 @@ Example: `Donation "*" --> "1" Donor` — each donation has exactly one donor; a
 | `+` / `-` / `#` | public / private / protected |
 | `name()*` | abstract method |
 | `name()$` / `field$` | static method / static field |
+| `name() «implements»` | the class **implements** a method that has no body where it is inherited from: an interface method or an abstract method (e.g. `EmailStrategy.send(...)`, `CashDonation.getValue()`, `PlannedState.status()`) |
+| `name() «overrides»` | the class **overrides** a method that already has a body in its parent: a concrete method of the superclass or an interface `default` method (e.g. `VolunteerCertificate.footer()`, `UrgentDonation.describe()`, `OpenState.canRegister()`) |
+| `name()` with no tag | a method the class adds itself, not inherited from anywhere |
 | `List~T~` | generic type, i.e. `List<T>` |
 | `<<interface>>`, `<<abstract>>`, `<<enumeration>>`, `<<record>>` | kind of type |
 | `<<Singleton>>`, `<<Subject>>`, `<<Observer>>`, `<<Strategy>>`, `<<Context>>`, `<<Component>>`, `<<Decorator>>`, `<<ConcreteCreator>>` | the design-pattern role the class plays |
 
 ### What is left out on purpose
 
-- **Plain getters and setters** (`getName()`, `setName(...)`) for the attributes shown — they would double the diagram's size and add nothing. Getters with real logic (e.g. `getReceiptNumber()`) **are** shown.
+- **Plain getters and setters** (`getName()`, `setName(...)`) for the attributes shown — they would double the diagram's size and add nothing. Getters with real logic (e.g. `getReceiptNumber()`) **are** shown, and so is every method a class implements or overrides from an interface or parent class, even a getter (e.g. `Person.getName()` implements `Contactable`), so each subclass shows exactly what it fills in.
 - **Constructors**, except where the constructor is part of the pattern (the Singleton's private constructor, the decorator's protected constructor) and for `EventCategory`, whose constructor is its only own member (no empty classes).
 - **`Main`**, the composition root that only creates and wires objects. It is a "system" class, so it is described in [architecture.md §4](architecture.md#4-composition-root-object-wiring) instead of drawn (common-mistakes rule 8).
 - **Fields that only point to another drawn class** (e.g. a controller's `-eventRepository: EventRepository`). The arrow already shows that relationship, and UML draws it as an attribute *or* an arrow, not both. Fields that hold data (`-amount: double`) or that *are* the pattern (`observers`, `strategy`, `wrapped`, `uniqueInstance`) are shown, and entities keep all their fields.
@@ -97,6 +100,9 @@ namespace model {
         -String name
         -String email
         -String phone
+        +getName() String «implements»
+        +getEmail() String «implements»
+        +getPhone() String «implements»
     }
     class ContactChannel {
         <<enumeration>>
@@ -117,7 +123,7 @@ namespace model {
     class Donor {
         -String socialHandle
         -ContactChannel preferredChannel
-        +getSocialHandle() String
+        +getSocialHandle() String «overrides»
     }
     class Donation {
         <<abstract>>
@@ -139,31 +145,31 @@ namespace model {
     }
     class CashDonation {
         -double amount
-        +getMethod() DonationMethod
-        +getValue() double
-        +describe() String
+        +getMethod() DonationMethod «implements»
+        +getValue() double «implements»
+        +describe() String «implements»
     }
     class OnlineDonation {
         -double amount
         -String transactionReference
-        +getMethod() DonationMethod
-        +getValue() double
-        +describe() String
+        +getMethod() DonationMethod «implements»
+        +getValue() double «implements»
+        +describe() String «implements»
     }
     class InKindDonation {
         -String itemDescription
         -int quantity
         -double estimatedValue
-        +getMethod() DonationMethod
-        +getValue() double
-        +describe() String
+        +getMethod() DonationMethod «implements»
+        +getValue() double «implements»
+        +describe() String «implements»
     }
     class ChequeDonation {
         -double amount
         -String chequeNumber
-        +getMethod() DonationMethod
-        +getValue() double
-        +describe() String
+        +getMethod() DonationMethod «implements»
+        +getValue() double «implements»
+        +describe() String «implements»
     }
     class LookupEntry {
         <<abstract>>
@@ -248,25 +254,37 @@ namespace extras {
         <<abstract>>
         #Donation wrapped
         #DonationDecorator(Donation wrapped)
-        +describe() String
-        +getBase() Donation
+        +describe() String «implements»
+        +getBase() Donation «overrides»
+        +getMethod() DonationMethod «implements»
+        +getValue() double «implements»
+        +getReceiptNumber() String «overrides»
+        +isTaxDeductible() boolean «overrides»
+        +getDonorDisplayName() String «overrides»
+        +isUrgent() boolean «overrides»
+        +getHonoree() String «overrides»
+        +isAnonymous() boolean «overrides»
+        +getOptions() List~String~ «overrides»
     }
     class UrgentDonation {
         <<Decorator>>
-        +isUrgent() boolean
-        +describe() String
+        +isUrgent() boolean «overrides»
+        +describe() String «overrides»
+        +getOptions() List~String~ «overrides»
     }
     class GiftDonation {
         <<Decorator>>
         -String honoree
-        +getHonoree() String
-        +describe() String
+        +getHonoree() String «overrides»
+        +describe() String «overrides»
+        +getOptions() List~String~ «overrides»
     }
     class AnonymousDonation {
         <<Decorator>>
         +String DISPLAY_NAME$
-        +getDonorDisplayName() String
-        +isAnonymous() boolean
+        +getDonorDisplayName() String «overrides»
+        +isAnonymous() boolean «overrides»
+        +getOptions() List~String~ «overrides»
     }
     class DonationOptions {
         <<record>>
@@ -290,23 +308,23 @@ namespace factory {
     }
     class CashDonationFactory {
         <<ConcreteCreator>>
-        #createDonation(Donor donor, DonationType type, DonationRequest request, LocalDateTime createdAt) Donation
-        +getMethod() DonationMethod
+        #createDonation(Donor donor, DonationType type, DonationRequest request, LocalDateTime createdAt) Donation «implements»
+        +getMethod() DonationMethod «implements»
     }
     class OnlineDonationFactory {
         <<ConcreteCreator>>
-        #createDonation(Donor donor, DonationType type, DonationRequest request, LocalDateTime createdAt) Donation
-        +getMethod() DonationMethod
+        #createDonation(Donor donor, DonationType type, DonationRequest request, LocalDateTime createdAt) Donation «implements»
+        +getMethod() DonationMethod «implements»
     }
     class InKindDonationFactory {
         <<ConcreteCreator>>
-        #createDonation(Donor donor, DonationType type, DonationRequest request, LocalDateTime createdAt) Donation
-        +getMethod() DonationMethod
+        #createDonation(Donor donor, DonationType type, DonationRequest request, LocalDateTime createdAt) Donation «implements»
+        +getMethod() DonationMethod «implements»
     }
     class ChequeDonationFactory {
         <<ConcreteCreator>>
-        #createDonation(Donor donor, DonationType type, DonationRequest request, LocalDateTime createdAt) Donation
-        +getMethod() DonationMethod
+        #createDonation(Donor donor, DonationType type, DonationRequest request, LocalDateTime createdAt) Donation «implements»
+        +getMethod() DonationMethod «implements»
     }
     class DonationRequest {
         <<record>>
@@ -333,16 +351,16 @@ namespace observer {
     }
     class DonationLogObserver {
         <<Observer>>
-        +update(Donation donation) void
+        +update(Donation donation) void «implements»
     }
     class ReceiptObserver {
         <<Observer>>
-        +update(Donation donation) void
+        +update(Donation donation) void «implements»
         +buildReceipt(Donation donation) Receipt
     }
     class DonorNotificationObserver {
         <<Observer>>
-        +update(Donation donation) void
+        +update(Donation donation) void «implements»
     }
     class EventSubject {
         <<interface>>
@@ -356,7 +374,7 @@ namespace observer {
     }
     class AttendeeNotificationObserver {
         <<Observer>>
-        +update(Event event, String change) void
+        +update(Event event, String change) void «implements»
     }
 }
 
@@ -369,32 +387,32 @@ namespace receipt {
     class BasicReceipt {
         <<Component>>
         -Donation donation
-        +render() String
+        +render() String «implements»
     }
     class ReceiptDecorator {
         <<abstract>>
         #Receipt wrapped
         #ReceiptDecorator(Receipt wrapped)
-        +render() String
+        +render() String «implements»
     }
     class ThankYouMessageDecorator {
         <<Decorator>>
         -String donorName
-        +render() String
+        +render() String «overrides»
     }
     class TaxInformationDecorator {
         <<Decorator>>
         -Donation donation
-        +render() String
+        +render() String «overrides»
     }
     class TaxStatement {
         <<Concrete Class>>
         -int year
         +getTotalDeductible() double
-        #title() String
-        #recipient() String
-        #body() String
-        #summary() String
+        #title() String «implements»
+        #recipient() String «implements»
+        #body() String «implements»
+        #summary() String «implements»
     }
 }
 
@@ -414,11 +432,11 @@ namespace document {
         -double totalHours
         -List~String~ eventNames
         -LocalDate issuedOn
-        #title() String
-        #recipient() String
-        #body() String
-        #summary() String
-        #footer() String
+        #title() String «implements»
+        #recipient() String «implements»
+        #body() String «implements»
+        #summary() String «implements»
+        #footer() String «overrides»
     }
 }
 
@@ -433,35 +451,35 @@ namespace communication {
     }
     class EmailStrategy {
         <<Strategy>>
-        +getChannel() ContactChannel
-        +addressOf(Contactable recipient) String
-        +isValidAddress(String address) boolean
-        +send(Message message) DeliveryResult
+        +getChannel() ContactChannel «implements»
+        +addressOf(Contactable recipient) String «implements»
+        +isValidAddress(String address) boolean «implements»
+        +send(Message message) DeliveryResult «implements»
     }
     class SmsStrategy {
         <<Strategy>>
         +int MAX_LENGTH$
-        +getChannel() ContactChannel
-        +addressOf(Contactable recipient) String
-        +isValidAddress(String address) boolean
-        +send(Message message) DeliveryResult
+        +getChannel() ContactChannel «implements»
+        +addressOf(Contactable recipient) String «implements»
+        +isValidAddress(String address) boolean «implements»
+        +send(Message message) DeliveryResult «implements»
     }
     class SocialMediaStrategy {
         <<Strategy>>
         +int MAX_LENGTH$
-        +getChannel() ContactChannel
-        +addressOf(Contactable recipient) String
-        +isValidAddress(String address) boolean
-        +send(Message message) DeliveryResult
+        +getChannel() ContactChannel «implements»
+        +addressOf(Contactable recipient) String «implements»
+        +isValidAddress(String address) boolean «implements»
+        +send(Message message) DeliveryResult «implements»
     }
     class WhatsAppAdapter {
         <<Adapter>>
         +String COUNTRY_CODE$
         -WhatsAppGateway gateway
-        +getChannel() ContactChannel
-        +addressOf(Contactable recipient) String
-        +isValidAddress(String address) boolean
-        +send(Message message) DeliveryResult
+        +getChannel() ContactChannel «implements»
+        +addressOf(Contactable recipient) String «implements»
+        +isValidAddress(String address) boolean «implements»
+        +send(Message message) DeliveryResult «implements»
         ~toInternational(String phone)$ String
         ~toText(String subject, String body)$ String
     }
@@ -508,6 +526,92 @@ namespace communication {
     }
 }
 
+%% ===================== payment =====================
+namespace payment {
+    class PaymentProcessor {
+        <<interface>>
+        +getMethod() PaymentMethod
+        +check(PaymentDetails details) void
+        +charge(PaymentDetails details, double amount) PaymentResult
+        +refund(String reference) boolean
+    }
+    class CardPaymentAdapter {
+        <<Adapter>>
+        -CardGateway gateway
+        +getMethod() PaymentMethod «implements»
+        +check(PaymentDetails details) void «implements»
+        +charge(PaymentDetails details, double amount) PaymentResult «implements»
+        +refund(String reference) boolean «implements»
+        ~parseExpiry(String text)$ YearMonth
+        ~passesLuhn(String digits)$ boolean
+    }
+    class CardGateway {
+        <<Adaptee>>
+        +String APPROVED$
+        +String NO_FUNDS$
+        +String BAD_AMOUNT$
+        +String DECLINED_CARD$
+        +authorize(String cardNumber, int month, int year, String cvv, long piastres) String
+        +reverse(String reference) boolean
+    }
+    class WalletPaymentAdapter {
+        <<Adapter>>
+        -WalletGateway gateway
+        +getMethod() PaymentMethod «implements»
+        +check(PaymentDetails details) void «implements»
+        +charge(PaymentDetails details, double amount) PaymentResult «implements»
+        +refund(String reference) boolean «implements»
+    }
+    class WalletGateway {
+        <<Adaptee>>
+        +long WRONG_CODE$
+        +long BAD_AMOUNT$
+        +String REFUSED_CODE$
+        +transfer(String internationalNumber, String oneTimeCode, BigDecimal pounds) long
+        +cancel(long transferNumber) boolean
+    }
+    class PaymentMethod {
+        <<enumeration>>
+        CARD
+        WALLET
+        +getLabel() String
+    }
+    class PaymentStatus {
+        <<enumeration>>
+        PAID
+        DECLINED
+        REFUNDED
+    }
+    class PaymentDetails {
+        <<record>>
+        +PaymentMethod method
+        +String account
+        +String expiry
+        +String code
+        +maskedAccount() String
+    }
+    class PaymentResult {
+        <<record>>
+        +boolean approved
+        +String reference
+        +String reason
+        +approved(String reference)$ PaymentResult
+        +declined(String reason)$ PaymentResult
+    }
+    class Payment {
+        <<record>>
+        +String donorName
+        +String paidWith
+        +String maskedAccount
+        +double amount
+        +PaymentStatus status
+        +String reference
+        +String reason
+        +String receiptNumber
+        +LocalDateTime createdAt
+    }
+}
+
 %% ===================== logging =====================
 namespace logging {
     class ApplicationLogger {
@@ -543,10 +647,22 @@ namespace repository {
         +countUsages(int id) int
     }
     class DonationTypeRepository {
-        +countUsages(int id) int
+        +countUsages(int id) int «implements»
+        +findAll() List~DonationType~ «implements»
+        +findById(int id) Optional~DonationType~ «implements»
+        +existsByName(String name, int excludeId) boolean «implements»
+        +insert(DonationType entry) DonationType «implements»
+        +update(DonationType entry) void «implements»
+        +delete(int id) void «implements»
     }
     class EventCategoryRepository {
-        +countUsages(int id) int
+        +countUsages(int id) int «implements»
+        +findAll() List~EventCategory~ «implements»
+        +findById(int id) Optional~EventCategory~ «implements»
+        +existsByName(String name, int excludeId) boolean «implements»
+        +insert(EventCategory entry) EventCategory «implements»
+        +update(EventCategory entry) void «implements»
+        +delete(int id) void «implements»
     }
     class DonorRepository {
         +findAll() List~Donor~
@@ -623,6 +739,12 @@ namespace repository {
         +save(ContactChannel channel, Message message, DeliveryResult result) void
         +findAll() List~MessageLogEntry~
     }
+    class PaymentRepository {
+        +insert(String donorName, PaymentDetails details, double amount, PaymentResult result) int
+        +linkReceipt(int id, String receiptNumber) void
+        +markRefunded(int id, String reason) void
+        +findAll() List~Payment~
+    }
     class UserRepository {
         +findAll() List~User~
         +findById(int id) Optional~User~
@@ -648,9 +770,9 @@ namespace service {
     class DonationService {
         <<Subject>>
         -List~DonationObserver~ observers
-        +registerObserver(DonationObserver observer) void
-        +removeObserver(DonationObserver observer) void
-        +notifyObservers(Donation donation) void
+        +registerObserver(DonationObserver observer) void «implements»
+        +removeObserver(DonationObserver observer) void «implements»
+        +notifyObservers(Donation donation) void «implements»
         +isRegistered(DonationObserver observer) boolean
         +registerDonor(String name, String email, String phone, String socialHandle, ContactChannel channel) Donor
         +updateDonor(int id, String name, String email, String phone, String socialHandle, ContactChannel channel) Donor
@@ -658,15 +780,20 @@ namespace service {
         +findAllDonors() List~Donor~
         +recordDonation(DonationMethod method, int donorId, int donationTypeId, DonationRequest request) Donation
         +recordDonation(DonationMethod method, int donorId, int donationTypeId, DonationRequest request, DonationOptions options) Donation
+        +checkDonation(DonationMethod method, int donorId, int donationTypeId, DonationRequest request, DonationOptions options) Donation
         +findAllDonations() List~Donation~
         +buildTaxStatement(int donorId, int year) TaxStatement
+    }
+    class PaymentService {
+        +payForDonation(int donorId, int donationTypeId, double amount, PaymentDetails details, DonationOptions options) Donation
+        +findAllPayments() List~Payment~
     }
     class EventService {
         <<Subject>>
         -List~EventObserver~ observers
-        +registerObserver(EventObserver observer) void
-        +removeObserver(EventObserver observer) void
-        +notifyObservers(Event event, String change) void
+        +registerObserver(EventObserver observer) void «implements»
+        +removeObserver(EventObserver observer) void «implements»
+        +notifyObservers(Event event, String change) void «implements»
         +isRegistered(EventObserver observer) boolean
         +changeStage(int id, EventStatus target) void
         +registerAttendee(Attendee attendee) Attendee
@@ -717,6 +844,11 @@ namespace service {
     }
     class UserService {
         +createDemoAdminIfNoUsers() boolean
+        +listUsers() List~User~ «implements»
+        +addUser(String username, char[] password, UserRole role) User «implements»
+        +changeRole(int userId, UserRole role) User «implements»
+        +setActive(int userId, boolean active) User «implements»
+        +resetPassword(int userId, char[] newPassword) void «implements»
     }
 }
 
@@ -740,11 +872,31 @@ namespace state {
         +requireAttendance() void
         +requireVolunteerAssignment() void
     }
-    class PlannedState
-    class OpenState
-    class OngoingState
-    class CompletedState
-    class CancelledState
+    class PlannedState {
+        +status() EventStatus «implements»
+        +nextStages() Set~EventStatus~ «overrides»
+        +canEdit() boolean «overrides»
+        +canAssignVolunteers() boolean «overrides»
+    }
+    class OpenState {
+        +status() EventStatus «implements»
+        +nextStages() Set~EventStatus~ «overrides»
+        +canEdit() boolean «overrides»
+        +canRegister() boolean «overrides»
+        +canAssignVolunteers() boolean «overrides»
+    }
+    class OngoingState {
+        +status() EventStatus «implements»
+        +nextStages() Set~EventStatus~ «overrides»
+        +canMarkAttendance() boolean «overrides»
+        +canAssignVolunteers() boolean «overrides»
+    }
+    class CompletedState {
+        +status() EventStatus «implements»
+    }
+    class CancelledState {
+        +status() EventStatus «implements»
+    }
 }
 
 namespace command {
@@ -765,10 +917,16 @@ namespace command {
     }
     class RecordDistributionCommand {
         -Distribution distribution
+        +execute() void «implements»
+        +undo() void «implements»
+        +describe() String «implements»
     }
     class RemoveDistributionCommand {
         -int id
         -Distribution removed
+        +execute() void «implements»
+        +undo() void «implements»
+        +describe() String «implements»
     }
 }
 
@@ -806,6 +964,11 @@ namespace proxy {
         -UserManagement realUsers
         -Session session
         -requireAdmin(String action) void
+        +listUsers() List~User~ «implements»
+        +addUser(String username, char[] password, UserRole role) User «implements»
+        +changeRole(int userId, UserRole role) User «implements»
+        +setActive(int userId, boolean active) User «implements»
+        +resetPassword(int userId, char[] newPassword) void «implements»
     }
 }
 
@@ -861,6 +1024,10 @@ namespace controller {
         +getTaxStatement(int donorId, String year) Result
         +setDonorNotifications(boolean enabled) void
         +isDonorNotificationsEnabled() boolean
+    }
+    class PaymentController {
+        +payOnline(int donorId, int typeId, String amount, PaymentMethod method, String account, String expiry, String code, boolean urgent, String honoree, boolean anonymous) Result
+        +listPayments() List~Payment~
     }
     class VolunteerController {
         +listVolunteers() List~Volunteer~
@@ -948,37 +1115,40 @@ namespace view {
         +getStatusBar() StatusBar
     }
     class DashboardPanel {
-        +refresh() void
+        +refresh() void «implements»
     }
     class DonationsPanel {
-        +refresh() void
+        +refresh() void «implements»
+    }
+    class PaymentsPanel {
+        +refresh() void «implements»
     }
     class VolunteersPanel {
-        +refresh() void
+        +refresh() void «implements»
     }
     class EventsPanel {
-        +refresh() void
+        +refresh() void «implements»
     }
     class BeneficiariesPanel {
-        +refresh() void
+        +refresh() void «implements»
     }
     class DistributionsPanel {
-        +refresh() void
+        +refresh() void «implements»
     }
     class CommunicationPanel {
-        +refresh() void
+        +refresh() void «implements»
     }
     class ReportsPanel {
-        +refresh() void
+        +refresh() void «implements»
     }
     class UsersPanel {
-        +refresh() void
+        +refresh() void «implements»
     }
     class LookupPanel {
-        +refresh() void
+        +refresh() void «implements»
     }
     class LookupTablePanel {
-        +refresh() void
+        +refresh() void «implements»
     }
 }
 
@@ -1081,6 +1251,27 @@ CommunicationService --> "1" MessageLogRepository
 %% ---------- Adapter ----------
 WhatsAppAdapter ..|> CommunicationStrategy
 WhatsAppAdapter --> "1" WhatsAppGateway : adaptee
+CardPaymentAdapter ..|> PaymentProcessor
+WalletPaymentAdapter ..|> PaymentProcessor
+CardPaymentAdapter --> "1" CardGateway : adaptee
+WalletPaymentAdapter --> "1" WalletGateway : adaptee
+PaymentProcessor ..> PaymentDetails
+PaymentProcessor ..> PaymentResult
+PaymentDetails --> "1" PaymentMethod
+Payment --> "1" PaymentStatus
+PaymentService --> "2" PaymentProcessor : processors
+PaymentService --> "1" PaymentRepository
+PaymentService --> "1" DonationService : checkDonation / recordDonation / findAllDonations
+PaymentService ..> DonationRequest : «create»
+PaymentService ..> ApplicationLogger : logs payments
+PaymentRepository --> Database
+PaymentRepository ..> Payment : «create»
+PaymentService ..> Payment : «create»
+PaymentController --> "1" PaymentService
+PaymentController ..> PaymentDetails : «create»
+PaymentController ..> DonationOptions : «create»
+PaymentController ..> ApplicationLogger : logs errors
+PaymentController ..> Result
 ReminderService --> "1" EventRepository
 ReminderService --> "1" CommunicationService : own instance
 ReminderService ..> EventStatus : refuses ended events
@@ -1091,7 +1282,7 @@ CommunicationStrategy ..> ContactChannel
 
 %% ---------- Proxy ----------
 UserManagementProxy ..|> UserManagement
-UserManagementProxy --> "1" UserManagement : realUsers
+UserManagementProxy --> "1" UserService : realUsers
 UserManagementProxy --> "1" Session : checks isAdmin()
 UserManagementProxy ..> ApplicationLogger : logs refusals
 
@@ -1195,6 +1386,11 @@ LookupTablePanel ..|> Refreshable
 DashboardPanel --> DashboardController
 DonationsPanel o-- DonationController
 DonationsPanel --> LookupController
+DonationsPanel --> PaymentController
+DonationsPanel *-- PaymentsPanel
+PaymentsPanel ..|> Refreshable
+PaymentsPanel --> PaymentController
+PaymentsPanel ..> Payment
 VolunteersPanel --> VolunteerController
 VolunteersPanel --> EventController
 EventsPanel o-- EventController
@@ -1323,6 +1519,16 @@ StatusBar ..> Result
 | `CommunicationService` | class | Context: holds the current strategy, validates, sends, writes the message log. |
 | `Message`, `DeliveryResult`, `MessageLogEntry` | records | Data passed in and out. |
 
+### `com.ripple.payment` — payment module (Adapter pattern)
+| Class | Kind | Responsibility |
+|---|---|---|
+| `PaymentProcessor` | interface | **Target**: checks the details, charges and refunds. |
+| `CardPaymentAdapter`, `WalletPaymentAdapter` | classes | **Adapters**: check the typed details and translate the call and the answer for one company. |
+| `CardGateway`, `WalletGateway` | classes | **Adaptees**: simulated outside companies, each with its own interface. No real money is taken. |
+| `PaymentDetails` | record | What the donor typed. Never saved or logged; only `maskedAccount()` is kept. |
+| `PaymentResult`, `Payment` | records | The answer to a charge, and one row of the payment history. |
+| `PaymentMethod`, `PaymentStatus` | enums | `CARD`, `WALLET` and `PAID`, `DECLINED`, `REFUNDED`. |
+
 ### `com.ripple.logging` — Singleton pattern
 | Class | Kind | Responsibility |
 |---|---|---|
@@ -1335,6 +1541,7 @@ StatusBar ..> Result
 | `LookupRepository<T>` | Common contract for both lookup tables, including `countUsages` for CR2. |
 | `DonationTypeRepository`, `EventCategoryRepository` | SQL for the two lookup tables. |
 | `DonorRepository`, `DonationRepository`, `ReceiptRepository`, `VolunteerRepository`, `EventRepository`, `BeneficiaryRepository`, `MessageLogRepository` | SQL for each table group. `DonationRepository` uses the creator for each row's method to rebuild the right subclass. |
+| `PaymentRepository` | Saves payment attempts with a masked account, links them to a receipt number and marks refunds. |
 | `DistributionRepository` | Reads, inserts and deletes distribution rows. Can restore the original row id. |
 | `VolunteerHoursRepository` | Saves a volunteer's hours, lists them, adds them up and finds the events they worked at. |
 | `UserRepository` | Saves, finds and updates users, and counts the active Admins. Password hashes have their own methods. |
@@ -1345,6 +1552,7 @@ StatusBar ..> Result
 |---|---|
 | `LookupService<T>` | One implementation of the lookup rules (CR1, CR2) used for both tables. |
 | `DonationService` | Registers donors, records donations through the creator for the chosen method, builds yearly tax statements, and is the Observer **Subject** for donations. |
+| `PaymentService` | Charges the donor, then records the online donation. Refunds the payment if the donation can't be saved. Also lists all money received, including cash and cheques. |
 | `EventService` | Saves events and is the Observer **Subject** for events: notifies its observers when an event's date or location changes. |
 | `DistributionService` | The Command receiver. Checks distribution rules and saves or removes rows. |
 | `ReminderService` | Reminds all attendees of an event on one channel. Refuses missing, past, Completed and Cancelled events, and events with no attendees. Has its own `CommunicationService`, so it never changes the channel chosen on the screen. |
@@ -1396,6 +1604,7 @@ StatusBar ..> Result
 | Class | Responsibility |
 |---|---|
 | `LookupController`, `DonationController`, `VolunteerController`, `EventController`, `BeneficiaryController`, `CommunicationController`, `DashboardController` | One per screen. Parse UI strings, call services/repositories, turn exceptions into `Result`. |
+| `PaymentController` | Pays for an online donation and lists the payments. |
 | `DistributionController` | Parses the distribution form and sends commands to the history. |
 | `ReportController` | The Facade's client. Checks that the user is an Admin and that the year is valid, makes one call to `ImpactReportFacade`, and turns the outcome into a `Result`. |
 | `ReportOutcome` | A `Result` plus the `ImpactReport` (none when the request failed). |
@@ -1411,6 +1620,7 @@ StatusBar ..> Result
 | `LoginDialog` | `extends JDialog`. The login window, shown before `MainFrame`. Closing it closes the app. |
 | `MainFrame` | `extends JFrame`. The **User Control Panel**: sidebar, `CardLayout` content area, status bar. Staff don't get the Users and Reports buttons. |
 | `DashboardPanel`, `DonationsPanel`, `VolunteersPanel`, `EventsPanel`, `BeneficiariesPanel`, `CommunicationPanel`, `LookupPanel` | `extends JPanel`. One screen each. |
+| `PaymentsPanel` | The *Payments* tab inside the Donations screen: card, wallet, cash and cheque payments, and declined ones. |
 | `DistributionsPanel` | Displays distribution records, the form and the four command buttons inside the Beneficiaries screen. |
 | `ReportsPanel` | `extends JPanel`. The Reports screen: year chooser, *Build report* button, the figures, donation value by type and recent activity. |
 | `UsersPanel` | `extends JPanel`. The Users screen, for Admins only: the user list, a form to add a user, and buttons to change the selected one. |
@@ -1470,7 +1680,7 @@ One small diagram per design pattern (sized for a slide), cut out of the complet
 | Singleton | 0.5 | `logging` | Exactly one shared application log | 1 |
 | MVC | 2 | all | Keep UI, coordination and business rules apart | all, checked in 6 |
 | Template Method | 1 | `document`, `receipt` | Certificates and tax statements share one document layout; each only writes its own parts | 3 |
-| Adapter | 1 | `communication` | Use an outside WhatsApp service whose interface doesn't match ours, without changing it or `CommunicationService` | 5 |
+| Adapter | 1 | `communication`, `payment` | Use an outside WhatsApp service whose interface doesn't match ours, without changing it or `CommunicationService`. The card and wallet payments work the same way | 5 |
 | Proxy | 1 | `proxy`, `service` | Only an Admin may manage users, without mixing that check into the code that does the work | 1 |
 | Command | 1 | `command` | Each change to the distributions is an object, so it can be undone and redone | 2 |
 | Facade | 1 | `facade` | One call builds the yearly report, so the screen doesn't need to know four repositories | 6 |
@@ -1498,27 +1708,27 @@ class CommunicationStrategy {
 }
 class EmailStrategy {
     <<Strategy>>
-    +addressOf(Contactable recipient) String
-    +isValidAddress(String address) boolean
-    +send(Message message) DeliveryResult
+    +addressOf(Contactable recipient) String «implements»
+    +isValidAddress(String address) boolean «implements»
+    +send(Message message) DeliveryResult «implements»
 }
 class SmsStrategy {
     <<Strategy>>
-    +addressOf(Contactable recipient) String
-    +isValidAddress(String address) boolean
-    +send(Message message) DeliveryResult
+    +addressOf(Contactable recipient) String «implements»
+    +isValidAddress(String address) boolean «implements»
+    +send(Message message) DeliveryResult «implements»
 }
 class SocialMediaStrategy {
     <<Strategy>>
-    +addressOf(Contactable recipient) String
-    +isValidAddress(String address) boolean
-    +send(Message message) DeliveryResult
+    +addressOf(Contactable recipient) String «implements»
+    +isValidAddress(String address) boolean «implements»
+    +send(Message message) DeliveryResult «implements»
 }
 class CommunicationController {
     +sendToGroup(Audience audience, Integer eventId, String channel, String subject, String body) Result
 }
 class DonorNotificationObserver {
-    +update(Donation donation) void
+    +update(Donation donation) void «implements»
 }
 CommunicationService o-- "0..1" CommunicationStrategy : strategy
 EmailStrategy ..|> CommunicationStrategy
@@ -1570,16 +1780,16 @@ class DonationObserver {
 }
 class DonationLogObserver {
     <<Observer>>
-    +update(Donation donation) void
+    +update(Donation donation) void «implements»
 }
 class ReceiptObserver {
     <<Observer>>
-    +update(Donation donation) void
+    +update(Donation donation) void «implements»
     +buildReceipt(Donation donation) Receipt
 }
 class DonorNotificationObserver {
     <<Observer>>
-    +update(Donation donation) void
+    +update(Donation donation) void «implements»
 }
 DonationService ..|> DonationSubject
 DonationService "1" o-- "0..*" DonationObserver : observers
@@ -1603,7 +1813,7 @@ class EventObserver {
 }
 class AttendeeNotificationObserver {
     <<Observer>>
-    +update(Event event, String change) void
+    +update(Event event, String change) void «implements»
 }
 EventService ..|> EventSubject
 EventService "1" o-- "0..*" EventObserver : observers
@@ -1642,23 +1852,23 @@ class Receipt {
 class BasicReceipt {
     <<Component>>
     -Donation donation
-    +render() String
+    +render() String «implements»
 }
 class ReceiptDecorator {
     <<abstract>>
     #Receipt wrapped
     #ReceiptDecorator(Receipt wrapped)
-    +render() String
+    +render() String «implements»
 }
 class ThankYouMessageDecorator {
     <<Decorator>>
     -String donorName
-    +render() String
+    +render() String «overrides»
 }
 class TaxInformationDecorator {
     <<Decorator>>
     -Donation donation
-    +render() String
+    +render() String «overrides»
 }
 BasicReceipt ..|> Receipt
 ReceiptDecorator ..|> Receipt
@@ -1674,27 +1884,40 @@ class Donation {
 }
 class CashDonation {
     -double amount
-    +describe() String
+    +describe() String «implements»
 }
 class DonationDecorator {
     <<abstract>>
     #Donation wrapped
     #DonationDecorator(Donation wrapped)
-    +describe() String
+    +describe() String «implements»
+    +getMethod() DonationMethod «implements»
+    +getValue() double «implements»
+    +getReceiptNumber() String «overrides»
+    +isTaxDeductible() boolean «overrides»
+    +getBase() Donation «overrides»
+    +getDonorDisplayName() String «overrides»
+    +isUrgent() boolean «overrides»
+    +getHonoree() String «overrides»
+    +isAnonymous() boolean «overrides»
+    +getOptions() List~String~ «overrides»
 }
 class UrgentDonation {
     <<Decorator>>
-    +isUrgent() boolean
-    +describe() String
+    +isUrgent() boolean «overrides»
+    +describe() String «overrides»
+    +getOptions() List~String~ «overrides»
 }
 class GiftDonation {
     <<Decorator>>
     -String honoree
-    +describe() String
+    +describe() String «overrides»
+    +getOptions() List~String~ «overrides»
 }
 class AnonymousDonation {
     <<Decorator>>
-    +getDonorDisplayName() String
+    +getDonorDisplayName() String «overrides»
+    +getOptions() List~String~ «overrides»
 }
 CashDonation --|> Donation
 DonationDecorator --|> Donation
@@ -1755,23 +1978,23 @@ class DonationFactory {
 }
 class CashDonationFactory {
     <<ConcreteCreator>>
-    #createDonation(...) Donation
-    +getMethod() DonationMethod
+    #createDonation(...) Donation «implements»
+    +getMethod() DonationMethod «implements»
 }
 class OnlineDonationFactory {
     <<ConcreteCreator>>
-    #createDonation(...) Donation
-    +getMethod() DonationMethod
+    #createDonation(...) Donation «implements»
+    +getMethod() DonationMethod «implements»
 }
 class InKindDonationFactory {
     <<ConcreteCreator>>
-    #createDonation(...) Donation
-    +getMethod() DonationMethod
+    #createDonation(...) Donation «implements»
+    +getMethod() DonationMethod «implements»
 }
 class ChequeDonationFactory {
     <<ConcreteCreator>>
-    #createDonation(...) Donation
-    +getMethod() DonationMethod
+    #createDonation(...) Donation «implements»
+    +getMethod() DonationMethod «implements»
 }
 class Donation {
     <<abstract>>
@@ -1852,7 +2075,7 @@ class ApplicationLogger {
     +getRecentEntries(int limit) List~String~
 }
 class DonationLogObserver {
-    +update(Donation donation) void
+    +update(Donation donation) void «implements»
 }
 class DashboardController {
     +getSummary() DashboardSummary
@@ -1885,11 +2108,11 @@ classDiagram
 direction LR
 class DonationsPanel {
     <<View>>
-    +refresh() void
+    +refresh() void «implements»
 }
 class LookupTablePanel {
     <<View>>
-    +refresh() void
+    +refresh() void «implements»
 }
 class DonationController {
     <<Controller>>
@@ -1971,8 +2194,16 @@ class CommandHistory {
     +undo() Command
     +redo() Command
 }
-class RecordDistributionCommand
-class RemoveDistributionCommand
+class RecordDistributionCommand {
+    +execute() void «implements»
+    +undo() void «implements»
+    +describe() String «implements»
+}
+class RemoveDistributionCommand {
+    +execute() void «implements»
+    +undo() void «implements»
+    +describe() String «implements»
+}
 class DistributionService
 DistributionController --> CommandHistory : sends commands
 CommandHistory --> Command : executes or undoes
@@ -2001,17 +2232,17 @@ class OrganizationDocument {
     #footer() String
 }
 class VolunteerCertificate {
-    #title() String
-    #recipient() String
-    #body() String
-    #summary() String
-    #footer() String
+    #title() String «implements»
+    #recipient() String «implements»
+    #body() String «implements»
+    #summary() String «implements»
+    #footer() String «overrides»
 }
 class TaxStatement {
-    #title() String
-    #recipient() String
-    #body() String
-    #summary() String
+    #title() String «implements»
+    #recipient() String «implements»
+    #body() String «implements»
+    #summary() String «implements»
 }
 VolunteerCertificate --|> OrganizationDocument
 TaxStatement --|> OrganizationDocument
@@ -2051,7 +2282,7 @@ class CommunicationStrategy {
 class WhatsAppAdapter {
     <<Adapter>>
     -WhatsAppGateway gateway
-    +send(Message message) DeliveryResult
+    +send(Message message) DeliveryResult «implements»
     ~toInternational(String phone)$ String
     ~toText(String subject, String body)$ String
 }
@@ -2076,6 +2307,61 @@ WhatsAppAdapter --> "1" WhatsAppGateway : adaptee
 - **How Ripple solves it:** `WhatsAppAdapter` implements the interface Ripple expects and holds the gateway. It translates each call and each answer. To Ripple it is just one more channel.
 - **Why not change `CommunicationService`:** adding `if (channel == WHATSAPP) gateway.pushText(...)` would put one vendor's details in the class every channel shares, and it would break again with the next vendor. With the adapter, the outside code and `CommunicationService` both stay as they are.
 - **Adapter or Strategy:** `WhatsAppAdapter` is also one of the strategies, because it implements `CommunicationStrategy`. The Strategy pattern lets the screen swap channels. The Adapter pattern is how this one channel can use code with a different interface.
+
+**The same pattern in the payment module**
+
+**Roles:** Target = `PaymentProcessor` · Adapters = `CardPaymentAdapter`, `WalletPaymentAdapter` · Adaptees = `CardGateway`, `WalletGateway` · Client = `PaymentService`.
+
+```mermaid
+classDiagram
+direction LR
+class PaymentService {
+    <<Client>>
+    +payForDonation(int donorId, int donationTypeId, double amount, PaymentDetails details, DonationOptions options) Donation
+}
+class PaymentProcessor {
+    <<interface>>
+    +getMethod() PaymentMethod
+    +check(PaymentDetails details) void
+    +charge(PaymentDetails details, double amount) PaymentResult
+    +refund(String reference) boolean
+}
+class CardPaymentAdapter {
+    <<Adapter>>
+    -CardGateway gateway
+    +check(PaymentDetails details) void «implements»
+    +charge(PaymentDetails details, double amount) PaymentResult «implements»
+    +refund(String reference) boolean «implements»
+}
+class CardGateway {
+    <<Adaptee>>
+    +authorize(String cardNumber, int month, int year, String cvv, long piastres) String
+    +reverse(String reference) boolean
+}
+class WalletPaymentAdapter {
+    <<Adapter>>
+    -WalletGateway gateway
+    +check(PaymentDetails details) void «implements»
+    +charge(PaymentDetails details, double amount) PaymentResult «implements»
+    +refund(String reference) boolean «implements»
+}
+class WalletGateway {
+    <<Adaptee>>
+    +transfer(String internationalNumber, String oneTimeCode, BigDecimal pounds) long
+    +cancel(long transferNumber) boolean
+}
+PaymentService --> "2" PaymentProcessor : processors
+CardPaymentAdapter ..|> PaymentProcessor
+WalletPaymentAdapter ..|> PaymentProcessor
+CardPaymentAdapter --> "1" CardGateway : adaptee
+WalletPaymentAdapter --> "1" WalletGateway : adaptee
+```
+
+**How it works:** the card company wants piastres and answers with text (`APPROVED:...` or an error). The wallet company wants a `+20` number and answers with a transfer number or a negative code. Each adapter translates its own company, so `PaymentService` only sees `charge(details, amount)` and a `PaymentResult`. It checks the donation first, then charges, then records the donation with the payment's reference. A declined payment records no donation, and a payment whose donation can't be saved is refunded. Everything is simulated, and only the last 4 digits of an account are saved.
+
+- **In the code:** `payment/`, [PaymentService.java](../src/main/java/com/ripple/service/PaymentService.java), and one map in `Main`.
+- **Demo:** Donations → method *Online* → pay with test card `4242 4242 4242 4242`, any future expiry and any CVV. Then try `4000 0000 0000 0002`, which is declined. Both are in the *Payments* tab.
+- **Test:** `PaymentAdaptersTest`, `PaymentControllerTest`.
 
 ---
 
@@ -2163,9 +2449,19 @@ class UserManagementProxy {
     -UserManagement realUsers
     -Session session
     -requireAdmin(String action) void
+    +listUsers() List~User~ «implements»
+    +addUser(String username, char[] password, UserRole role) User «implements»
+    +changeRole(int userId, UserRole role) User «implements»
+    +setActive(int userId, boolean active) User «implements»
+    +resetPassword(int userId, char[] newPassword) void «implements»
 }
 class UserService {
     <<Real Subject>>
+    +listUsers() List~User~ «implements»
+    +addUser(String username, char[] password, UserRole role) User «implements»
+    +changeRole(int userId, UserRole role) User «implements»
+    +setActive(int userId, boolean active) User «implements»
+    +resetPassword(int userId, char[] newPassword) void «implements»
 }
 class Session {
     +isAdmin() boolean
@@ -2173,12 +2469,13 @@ class Session {
 UserController --> "1" UserManagement
 UserManagementProxy ..|> UserManagement
 UserService ..|> UserManagement
-UserManagementProxy --> "1" UserManagement : realUsers
+UserManagementProxy --> "1" UserService : realUsers
 UserManagementProxy --> "1" Session : checks isAdmin()
 ```
 
 **How it works:** `Main` gives `UserController` a `UserManagementProxy` that wraps the real `UserService`. Every call first asks the `Session` whether an Admin is logged in. If so, the proxy passes the call on unchanged. If not, it logs the attempt and throws a `ValidationException`, which becomes a red message, and `UserService` is never called.
 
+- **Why the `realUsers` arrow points at `UserService`:** the field is declared as the interface (`UserManagement realUsers`), but the object in it is always the real `UserService` (`Main` passes it in). The arrow shows that the proxy knows its Real Subject, as in the textbook Proxy diagram.
 - **In the code:** [UserManagement.java](../src/main/java/com/ripple/service/UserManagement.java), [UserManagementProxy.java](../src/main/java/com/ripple/proxy/UserManagementProxy.java), [UserService.java](../src/main/java/com/ripple/service/UserService.java), [UserController.java](../src/main/java/com/ripple/controller/UserController.java), [Session.java](../src/main/java/com/ripple/service/Session.java), [UsersPanel.java](../src/main/java/com/ripple/view/UsersPanel.java).
 - **Demo:** log in as Admin and add a Staff user. Log in as them: Users and Reports are gone from the sidebar. The proxy test shows that a Staff user is refused even without the screen.
 - **Test:** `UserManagementProxyTest` (Admin passed on, Staff and logged out refused, the real service never called, refusals logged) and `UserControllerTest`.
