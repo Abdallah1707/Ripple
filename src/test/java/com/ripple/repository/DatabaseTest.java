@@ -19,10 +19,10 @@ class DatabaseTest {
     Path tempDir;
 
     @Test
-    void initializeCreatesAllFourteenTables() throws SQLException {
+    void initializeCreatesAllFifteenTables() throws SQLException {
         Database db = TestDatabase.create(tempDir);
 
-        assertEquals(14, count(db,
+        assertEquals(15, count(db,
                 "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' "
                         + "AND name NOT LIKE 'sqlite_%'"));
     }

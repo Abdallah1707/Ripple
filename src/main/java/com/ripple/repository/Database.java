@@ -167,6 +167,19 @@ public class Database {
                 anonymous        INTEGER NOT NULL DEFAULT 0
             )""",
             """
+            CREATE TABLE IF NOT EXISTS payments (
+                id             INTEGER PRIMARY KEY AUTOINCREMENT,
+                donor_name     TEXT NOT NULL,
+                method         TEXT NOT NULL,
+                account        TEXT NOT NULL,
+                amount         REAL NOT NULL,
+                status         TEXT NOT NULL,
+                reference      TEXT NOT NULL,
+                reason         TEXT NOT NULL,
+                receipt_number TEXT NOT NULL,
+                created_at     TEXT NOT NULL
+            )""",
+            """
             CREATE TABLE IF NOT EXISTS receipts (
                 id          INTEGER PRIMARY KEY AUTOINCREMENT,
                 donation_id INTEGER NOT NULL UNIQUE REFERENCES donations(id) ON DELETE CASCADE,

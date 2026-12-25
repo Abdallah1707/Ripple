@@ -163,6 +163,18 @@ public class DonationService implements DonationSubject {
      */
     public Donation recordDonation(DonationMethod method, int donorId, int donationTypeId,
                                    DonationRequest request, DonationOptions options) {
+        Donation donation = checkDonation(method, donorId, donationTypeId, request, options);
+        donationRepository.insert(donation);
+        notifyObservers(donation);
+        return donation;
+    }
+
+    /**
+     * Checks and builds the donation without saving it.
+     * PaymentService uses it before it takes the money.
+     */
+    public Donation checkDonation(DonationMethod method, int donorId, int donationTypeId,
+                                  DonationRequest request, DonationOptions options) {
         if (options == null) {
             throw new ValidationException("Donation options are required");
         }
@@ -182,10 +194,7 @@ public class DonationService implements DonationSubject {
             throw new ValidationException("Unsupported donation method: " + method.getLabel());
         }
         Donation base = factory.orderDonation(donor, type, request); // checks the details
-        Donation donation = options.decorate(base);                  // add the extras
-        donationRepository.insert(donation);
-        notifyObservers(donation);
-        return donation;
+        return options.decorate(base);                               // add the extras
     }
 
     /** All donations, newest first. */

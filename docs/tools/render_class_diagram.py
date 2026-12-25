@@ -18,6 +18,7 @@ CLUSTERS = {
     "observer": ("OBSERVER  |  OBSERVER", "#fff8dc", "#f7e7a6"),
     "factory": ("FACTORY  |  FACTORY METHOD", "#f1ecfb", "#dcd1f4"),
     "communication": ("COMMUNICATION  |  STRATEGY  ·  ADAPTER", "#e6f6fa", "#bde5f0"),
+    "payment": ("PAYMENT MODULE  |  ADAPTER", "#e8f8f1", "#bfe8d5"),
     "receipt": ("RECEIPT  |  DECORATOR", "#fdebef", "#f7c6d0"),
     "extras": ("DONATION EXTRAS  |  DECORATOR", "#fdebef", "#f7c6d0"),
     "model": ("MODEL  |  ENTITIES  ·  FACTORY PRODUCTS", "#e7f7ed", "#bce6cb"),
@@ -40,10 +41,13 @@ COLUMNS = [
     ["service", "logging"],
     ["observer", "repository"],
     ["communication", "receipt", "extras", "factory"],
-    ["command", "document", "state", "proxy", "facade"],
+    ["command", "document", "state", "proxy", "facade", "payment"],
     ["model"],
 ]
 
+
+# colour of the «implements» / «overrides» tag after a method
+TAG_COLORS = {"implements": "#1b7f3b", "overrides": "#b35900"}
 
 # used by many classes, so only draw one arrow into each
 HELPERS = {"ApplicationLogger", "Result"}
@@ -90,6 +94,9 @@ def member(line):
     m = re.match(r"(\w+)\((.*)\)([*$]?)\s*(.*)$", body)
     if m:  # method
         name, params, flag, ret = m.groups()
+        tag = re.search(r"\s*«(implements|overrides)»$", ret)
+        if tag:
+            ret = ret[:tag.start()]
         text = f"{vis}{name}({', '.join(uml_param(p) for p in split_top(params))})"
         if ret:
             text += f": {ret}"
@@ -98,6 +105,9 @@ def member(line):
             text = f"<U>{text}</U>"
         elif flag == "*":
             text = f"<I>{text}</I>"
+        if tag:  # inherited method the class fills in: green = implements, orange = overrides
+            color = TAG_COLORS[tag.group(1)]
+            text += f' <FONT POINT-SIZE="9" COLOR="{color}"><I>«{tag.group(1)}»</I></FONT>'
         return text, True
     static = body.endswith("$")
     body = body.rstrip("$")
@@ -216,7 +226,11 @@ def render(classes, rels):
            'Template Method  ·  State  ·  Proxy</FONT><BR ALIGN="LEFT"/>'
            '<FONT POINT-SIZE="12" COLOR="#6a7489">Arrows: hollow triangle = inheritance (dashed = implements) · '
            'open arrow = association · hollow diamond = aggregation (&gt;5 methods used) · filled diamond = '
-           'composition · dashed open arrow = dependency. Dashed arrows into the shared helpers '
+           'composition · dashed open arrow = dependency. '
+           'Methods: <I>italic</I> = abstract, <U>underlined</U> = static, '
+           f'<FONT COLOR="{TAG_COLORS["implements"]}"><I>«implements»</I></FONT> = fills in an interface or abstract method, '
+           f'<FONT COLOR="{TAG_COLORS["overrides"]}"><I>«overrides»</I></FONT> = replaces a method that already had a body.'
+           '</FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="12" COLOR="#6a7489">Dashed arrows into the shared helpers '
            f'({", ".join(sorted(HELPERS))}) are drawn once; docs/class-diagram.md lists them all.'
            '</FONT><BR ALIGN="LEFT"/> >];',
            '  node [fontname="Helvetica" fontsize=11];',
@@ -230,22 +244,26 @@ def render(classes, rels):
         out.append(f'    style="rounded,filled" fillcolor="{fill}" color="{header}" penwidth=2 margin=16')
         out += ["  " + node(n, classes[n], header) for n in members]
         out.append("  }")
-    out += column_order(classes)
+    out += column_order(classes, rels)
     out += [edge(classes, *r) for r in rels]
     out.append("}")
     return "\n".join(out)
 
 
-def column_order(classes):
-    """Invisible nodes between columns that keep each package in its column."""
+def column_order(classes, rels):
+    """Invisible nodes between columns that keep each package in its column.
+    A subclass whose parent is in the same column needs no gate edge in front of it: its inheritance
+    edge already keeps it right of the parent (and the extra edges make Graphviz's newrank fail)."""
     out = []
+    children = {r[0] for r in rels if r[2] in ("--|>", "..|>") and r[4] in classes
+                and column(classes[r[0]]["ns"]) == column(classes[r[4]]["ns"])}
     for i in range(len(COLUMNS) - 1):
         gate = f"gate{i}"
         out.append(f'  "{gate}" [shape=point style=invis width=0];')
         left = [n for n, info in classes.items() if info["ns"] in COLUMNS[i]]
         right = [n for n, info in classes.items() if info["ns"] in COLUMNS[i + 1]]
         out += [f'  "{n}" -> "{gate}" [style=invis];' for n in left]
-        out += [f'  "{gate}" -> "{n}" [style=invis];' for n in right]
+        out += [f'  "{gate}" -> "{n}" [style=invis];' for n in right if n not in children]
     return out
 
 

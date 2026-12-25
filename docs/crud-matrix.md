@@ -9,7 +9,7 @@ Related: [class-diagram.md](class-diagram.md) (classes and patterns) · [README]
 
 ## 1. The Donations matrix
 
-Rows are the functions a staff member can use on the **Donations** screen (two tabs: *Donations* and *Donors*). Columns are the entities (database tables) the module touches.
+Rows are the functions a staff member can use on the **Donations** screen (three tabs: *Donations*, *Donors* and *Payments*). Columns are the entities (database tables) the module touches.
 
 | # | Function (user requirement) | Donor | Donation | DonationType | Receipt | MessageLog |
 |---|---|:---:|:---:|:---:|:---:|:---:|
@@ -31,6 +31,15 @@ Notes on the cells:
 - **F6 — Receipt C and MessageLog C** are done by **observers**, not by the donation code itself (Observer pattern): `ReceiptObserver` saves the decorated receipt, and `DonorNotificationObserver` sends the thank-you and logs it. MessageLog **C** only happens while "Notify donors on new donation" is ticked. The new donation itself is created by the creator for its method (Factory Method pattern).
 - **F7 — Donor R, DonationType R:** each donation row is loaded together with its donor and type (one SQL join).
 - **F9 — Donor R, Donation R, DonationType R:** the tax statement is built when it is asked for and is not saved. It reads the donor, their donations of the chosen year, and each donation's type, and keeps only the donations whose type is tax-deductible.
+
+**Payments.** Two more functions use the `payments` table:
+
+| # | Function | Donor | Donation | DonationType | Receipt | MessageLog | Payment |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| F10 | Pay for an online donation by card or mobile wallet (then F6 runs) | **R** | **C** | **R** | **C** | **C** | **C U** |
+| F11 | View the payment history (*Payments* tab): card, wallet, cash and cheque | **R** | **R** | **R** | | | **R** |
+
+Cash and cheque payments are read from the donations, so nothing is saved twice. Payment **U** only adds the receipt number or marks a payment as refunded. Payments are never deleted. Code: `PaymentController` → `PaymentService` → `PaymentRepository`. Tests: `PaymentControllerTest`, `PaymentAdaptersTest`.
 
 ## 2. Why some cells are empty
 

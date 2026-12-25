@@ -117,8 +117,8 @@ To keep the picture readable, these links are left out:
 - `app` creates the objects, so it uses almost every package.
 - Almost every package uses the entities in `model`.
 - Several packages use the `logging` Singleton.
-- `factory`, `communication` and `state` use small helpers from `service` (`InputValidator`, `ValidationException`).
-- `view` reads two result types: `ImpactReport` from `facade`, and `MessageLogEntry` from `communication`.
+- `factory`, `communication`, `payment` and `state` use small helpers from `service` (`InputValidator`, `ValidationException`).
+- `view` reads these types from pattern packages: `ImpactReport` from `facade`, `MessageLogEntry` from `communication`, and `Payment` and `PaymentMethod` from `payment`.
 
 `controller` never uses `proxy`: `UserController` only knows the `UserManagement` interface, and `Main` gives it the proxy.
 
@@ -131,6 +131,7 @@ To keep the picture readable, these links are left out:
 | `com.ripple.receipt` | **Decorator**: `Receipt`, `BasicReceipt`, `ReceiptDecorator` and two decorators. Also `TaxStatement`, a donor's yearly tax document (a **Template Method** subclass). |
 | `com.ripple.extras` | **Decorator** on the donation itself: `DonationDecorator` and `UrgentDonation`, `GiftDonation`, `AnonymousDonation`; `DonationOptions` applies them. |
 | `com.ripple.communication` | **Strategy**: `CommunicationStrategy`, `EmailStrategy`, `SmsStrategy`, `SocialMediaStrategy`, context `CommunicationService`. **Adapter**: `WhatsAppAdapter` makes `WhatsAppGateway` work as a strategy. |
+| `com.ripple.payment` | **Payment module**, using **Adapter**: `PaymentProcessor`, `CardPaymentAdapter` around `CardGateway`, `WalletPaymentAdapter` around `WalletGateway`, and the payment records and enums. |
 | `com.ripple.logging` | **Singleton**: `ApplicationLogger`. |
 | `com.ripple.proxy` | **Proxy**: `UserManagementProxy`, which only lets an Admin manage users. The interface `UserManagement` and the real `UserService` are in `service`. |
 | `com.ripple.command` | **Command**: `Command`, `RecordDistributionCommand`, `RemoveDistributionCommand`, and the invoker `CommandHistory` with undo and redo. |
@@ -138,7 +139,7 @@ To keep the picture readable, these links are left out:
 | `com.ripple.state` | **State**: `EventState`, one class per event stage, and the context `EventLifecycle`. |
 | `com.ripple.facade` | **Facade**: `ImpactReportFacade` and its result `ImpactReport`. |
 | `com.ripple.repository` | `Database` and one repository per table group. |
-| `com.ripple.service` | Business rules (`LookupService`, `DonationService`, `EventService`, `VolunteerService`, `DistributionService`, `ReminderService`), login and users (`Session`, `AuthenticationService`, `PasswordHasher`, `UserManagement`, `UserService`), `InputValidator`, `ValidationException`. |
+| `com.ripple.service` | Business rules (`LookupService`, `DonationService`, `PaymentService`, `EventService`, `VolunteerService`, `DistributionService`, `ReminderService`), login and users (`Session`, `AuthenticationService`, `PasswordHasher`, `UserManagement`, `UserService`), `InputValidator`, `ValidationException`. |
 | `com.ripple.controller` | One controller per screen, plus `DistributionController`, `LoginController`, `Result`, `ReportOutcome` and `DashboardSummary`. |
 | `com.ripple.view` | `LoginDialog`, `MainFrame` (the control panel), one panel per screen, `StatusBar`, `Refreshable`. |
 
@@ -151,7 +152,7 @@ To keep the picture readable, these links are left out:
 1. `Database` (reads `RIPPLE_DB_PATH`, default `data/ripple.db`) → `initialize()` creates tables and seed data.
 2. Login and users: `PasswordHasher`, `UserRepository`, `UserService` (adds the demo Admin when there are no users), one `Session`, and `LoginController`. `UserController` gets a `UserManagementProxy` around `UserService`, never the real service.
 3. `LookupService` ×2. Then the donation creators, one `DonationFactory` subclass per method, in a `Map<DonationMethod, DonationFactory>`, and `DonationService`. The donation repository gets the same map, so it can rebuild donations from rows.
-4. The other repositories and services: `EventService`, `DistributionService` and `VolunteerService`. `DistributionController` gets one `CommandHistory`, which keeps the undo and redo steps until the app closes.
+4. The other repositories and services: `EventService`, `DistributionService` and `VolunteerService`. `DistributionController` gets one `CommandHistory`, which keeps the undo and redo steps until the app closes. `PaymentService` gets one `PaymentProcessor` per payment method and the `DonationService`.
 5. Strategies: one `CommunicationStrategy` per channel (Email, SMS, Social and WhatsApp). WhatsApp is `new WhatsAppAdapter(new WhatsAppGateway())`.
 6. Observers. Attached to `DonationService`: `DonationLogObserver`, `ReceiptObserver`, `DonorNotificationObserver`. Attached to `EventService`: `AttendeeNotificationObserver` (Email then SMS).
 7. The other controllers. `ReportController` gets the `ImpactReportFacade` and `session::isAdmin`.
@@ -171,7 +172,7 @@ To keep the picture readable, these links are left out:
 sequenceDiagram
     actor Staff
     participant V as DonationsPanel (View)
-    participant C as DonationController
+    participant C as PaymentController + PaymentService
     participant S as DonationService (Subject)
     participant F as OnlineDonationFactory (creator)
     participant DR as DonationRepository
@@ -182,8 +183,8 @@ sequenceDiagram
     participant ST as EmailStrategy / SmsStrategy / SocialMediaStrategy
 
     Staff->>V: fill form, click "Record donation"
-    V->>C: recordDonation(donorId, typeId, "ONLINE", "500", "TX-991", ...)
-    C->>C: parse strings → DonationRequest
+    V->>C: PaymentController.payOnline(donorId, typeId, "500", CARD, ...)
+    C->>C: PaymentService: check the donation, charge the card, save the payment
     C->>S: recordDonation(method, donorId, typeId, request, options)
     S->>S: factory = factories.get(ONLINE)
     S->>F: orderDonation(donor, type, request)
@@ -205,11 +206,13 @@ sequenceDiagram
     ST-->>CS: DeliveryResult SIMULATED
     CS->>CS: save to message_log
     S-->>C: donation
-    C-->>V: Result.ok("Donation RCP-2026-0012 recorded")
+    C-->>V: Result.ok("Payment approved. Donation RCP-2026-0012 recorded")
     V->>Staff: green status message, table refreshed
 ```
 
-If the creator rejects the input (e.g. online donation without a transaction reference), it throws `ValidationException`; nothing is saved, no observer runs, and the controller returns `Result.fail(message)`.
+Cash, in-kind and cheque donations skip the payment: `DonationController.recordDonation(...)` calls `DonationService` directly. If a payment is declined, no donation is recorded. If the donation can't be saved after the charge, `PaymentService` refunds it.
+
+If the creator rejects the input (e.g. an amount of 0), it throws `ValidationException`; nothing is saved, no observer runs, and the controller returns `Result.fail(message)`.
 
 ### 5.2 Delete a lookup value that is in use (CR2)
 
@@ -350,6 +353,18 @@ erDiagram
         TEXT address
         TEXT needs
     }
+    PAYMENTS {
+        INTEGER id PK
+        TEXT donor_name "hidden if anonymous"
+        TEXT method "CARD or WALLET"
+        TEXT account "last 4 digits only"
+        REAL amount
+        TEXT status "PAID, DECLINED or REFUNDED"
+        TEXT reference
+        TEXT reason
+        TEXT receipt_number "empty if no donation"
+        TEXT created_at
+    }
     MESSAGE_LOG {
         INTEGER id PK
         TEXT channel
@@ -404,6 +419,7 @@ Foreign keys are switched on (`PRAGMA foreign_keys = ON`) as a safety net under 
 | Strategies chosen per donor in `DonorNotificationObserver` | Branching on channel inside `CommunicationService` | Branching would undo the Strategy pattern; the context must not know concrete channels. |
 | `TaxInformationDecorator` applied conditionally | A `boolean showTax` flag inside `BasicReceipt` | Flags inside the base class are what Decorator replaces; the base receipt never changes. |
 | Generic `LookupService<T>` + `LookupRepository<T>` | Copy-pasting code for both lookup tables | Both tables follow the same rules (CR1, CR2); one implementation removes duplication. |
+| Simulated payments, and only the last 4 digits are saved | A real payment company | Real payments need a merchant account, and saving card numbers is unsafe. The adapters are where a real company would plug in. |
 | Simulated communication | Real SMTP/SMS | Real sending needs accounts and passwords, and tests must not use the network. The simulation is labelled honestly. |
 | `Session` is passed through constructors | A Singleton for the logged-in user | Each test gets its own session, for the same reason `Database` isn't a Singleton. |
 | Users are deactivated, not deleted | A Delete button on the Users screen | A mistake is easy to undo, and the last active Admin is always protected. |
@@ -428,4 +444,4 @@ Phase 2 added six patterns without changing the layers. Each one is explained wi
 
 **Older databases.** `Database.initialize()` creates the missing tables and adds the missing columns, so a Phase 1 database keeps its data. Events saved in Phase 1 become *Open*.
 
-**Not included:** real email, SMS, WhatsApp or social media sending, online payments, and web or mobile versions.
+**Not included:** real email, SMS, WhatsApp or social media sending, real money transfers (payments are simulated), and web or mobile versions.

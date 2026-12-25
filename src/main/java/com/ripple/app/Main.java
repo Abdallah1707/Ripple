@@ -25,6 +25,7 @@ import com.ripple.controller.DonationController;
 import com.ripple.controller.EventController;
 import com.ripple.controller.LoginController;
 import com.ripple.controller.LookupController;
+import com.ripple.controller.PaymentController;
 import com.ripple.controller.ReportController;
 import com.ripple.controller.Result;
 import com.ripple.controller.UserController;
@@ -44,6 +45,12 @@ import com.ripple.observer.AttendeeNotificationObserver;
 import com.ripple.observer.DonationLogObserver;
 import com.ripple.observer.DonorNotificationObserver;
 import com.ripple.observer.ReceiptObserver;
+import com.ripple.payment.CardGateway;
+import com.ripple.payment.CardPaymentAdapter;
+import com.ripple.payment.PaymentMethod;
+import com.ripple.payment.PaymentProcessor;
+import com.ripple.payment.WalletGateway;
+import com.ripple.payment.WalletPaymentAdapter;
 import com.ripple.proxy.UserManagementProxy;
 import com.ripple.repository.BeneficiaryRepository;
 import com.ripple.repository.Database;
@@ -54,6 +61,7 @@ import com.ripple.repository.DonorRepository;
 import com.ripple.repository.EventCategoryRepository;
 import com.ripple.repository.EventRepository;
 import com.ripple.repository.MessageLogRepository;
+import com.ripple.repository.PaymentRepository;
 import com.ripple.repository.ReceiptRepository;
 import com.ripple.repository.UserRepository;
 import com.ripple.repository.VolunteerHoursRepository;
@@ -64,6 +72,7 @@ import com.ripple.service.DonationService;
 import com.ripple.service.EventService;
 import com.ripple.service.LookupService;
 import com.ripple.service.PasswordHasher;
+import com.ripple.service.PaymentService;
 import com.ripple.service.ReminderService;
 import com.ripple.service.Session;
 import com.ripple.service.UserService;
@@ -145,6 +154,12 @@ public final class Main {
         // Section 3: receipts
         ReceiptRepository receiptRepository = new ReceiptRepository(database);
         donationService.registerObserver(new ReceiptObserver(receiptRepository));
+        // Phase 2 - payment module: one adapter per payment company
+        Map<PaymentMethod, PaymentProcessor> paymentProcessors = Map.of(
+                PaymentMethod.CARD, new CardPaymentAdapter(new CardGateway()),
+                PaymentMethod.WALLET, new WalletPaymentAdapter(new WalletGateway()));
+        PaymentService paymentService =
+                new PaymentService(paymentProcessors, new PaymentRepository(database), donationService);
         // Section 4: volunteers, events, beneficiaries
         VolunteerRepository volunteerRepository = new VolunteerRepository(database);
         EventRepository eventRepository = new EventRepository(database);
@@ -186,6 +201,7 @@ public final class Main {
         // Section 2/3
         DonationController donationController =
                 new DonationController(donationService, receiptRepository, donorNotifier);
+        PaymentController paymentController = new PaymentController(paymentService);
         // Section 4
         VolunteerController volunteerController = new VolunteerController(volunteerRepository, volunteerService);
         EventController eventController = new EventController(eventService, eventRepository, volunteerRepository);
@@ -232,7 +248,7 @@ public final class Main {
             frame.addScreen(MainFrame.LOOKUPS, new LookupPanel(lookupController, frame.getStatusBar()));
             // Section 2
             frame.addScreen(MainFrame.DONATIONS,
-                    new DonationsPanel(donationController, lookupController, frame.getStatusBar()));
+                    new DonationsPanel(donationController, paymentController, lookupController, frame.getStatusBar()));
             // Section 4
             frame.addScreen(MainFrame.VOLUNTEERS,
                     new VolunteersPanel(volunteerController, eventController, frame.getStatusBar()));
